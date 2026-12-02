@@ -554,7 +554,7 @@ int main(void) {
                 ccsds_pus_a_tm_encode(&a, &ta, bytes, sizeof(bytes), &written),
                 CCSDS_STATUS_CUC_COARSE_OVERFLOW);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-a-tm-encode-atomic-coarse-overflow: output mutated\\n");
+                fprintf(stderr, "pus-a-tm-encode-atomic-coarse-overflow: output mutated\n");
                 failed = 1;
             }
 
@@ -563,7 +563,7 @@ int main(void) {
                 ccsds_pus_c_tm_encode(&c, &tc, bytes, sizeof(bytes), &written),
                 CCSDS_STATUS_CUC_COARSE_OVERFLOW);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-c-tm-encode-atomic-coarse-overflow: output mutated\\n");
+                fprintf(stderr, "pus-c-tm-encode-atomic-coarse-overflow: output mutated\n");
                 failed = 1;
             }
 
@@ -579,7 +579,7 @@ int main(void) {
                 ccsds_pus_a_tm_encode(&a, &ta, bytes, sizeof(bytes), &written),
                 CCSDS_STATUS_CUC_FINE_OVERFLOW);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-a-tm-encode-atomic-fine-overflow: output mutated\\n");
+                fprintf(stderr, "pus-a-tm-encode-atomic-fine-overflow: output mutated\n");
                 failed = 1;
             }
 
@@ -588,7 +588,7 @@ int main(void) {
                 ccsds_pus_c_tm_encode(&c, &tc, bytes, sizeof(bytes), &written),
                 CCSDS_STATUS_CUC_FINE_OVERFLOW);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-c-tm-encode-atomic-fine-overflow: output mutated\\n");
+                fprintf(stderr, "pus-c-tm-encode-atomic-fine-overflow: output mutated\n");
                 failed = 1;
             }
 
@@ -600,7 +600,7 @@ int main(void) {
                 ccsds_pus_a_tm_encode(&a, &ta, bytes, 2U, &written),
                 CCSDS_STATUS_BUFFER_TOO_SMALL);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-a-tm-encode-atomic-short-capacity: output mutated\\n");
+                fprintf(stderr, "pus-a-tm-encode-atomic-short-capacity: output mutated\n");
                 failed = 1;
             }
 
@@ -609,7 +609,7 @@ int main(void) {
                 ccsds_pus_c_tm_encode(&c, &tc, bytes, 2U, &written),
                 CCSDS_STATUS_BUFFER_TOO_SMALL);
             if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
-                fprintf(stderr, "pus-c-tm-encode-atomic-short-capacity: output mutated\\n");
+                fprintf(stderr, "pus-c-tm-encode-atomic-short-capacity: output mutated\n");
                 failed = 1;
             }
         }
