@@ -571,6 +571,39 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
            && field.getApplicationData() == std::vector<std::uint8_t>({0x11U, 0x22U});
   });
 
+  tester->unitTest("C++ capacity subset respects CCSDS maximum and optional CRC trailer.", [] {
+    ccsds::Packet packet;
+    packet.setDataFieldSize(UINT16_MAX);
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setApplicationData(
+      std::vector<std::uint8_t>(static_cast<std::size_t>(UINT16_MAX), 0x5AU)));
+    const auto noCrc = packet.serialize();
+    if (!noCrc || noCrc.value().size() != 6U + static_cast<std::size_t>(UINT16_MAX)
+        || packet.getPrimaryHeader().getDataLength() != UINT16_MAX - 1U)
+      return false;
+
+    // Packet Data Length counts optional CRC bytes as part of the 65,536
+    // octets that the six-byte primary header can represent.
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    const auto tooLong = packet.serialize();
+    if (tooLong || tooLong.error().code() != ccsds::INVALID_DATA) return false;
+
+    TEST_VOID(packet.setApplicationData(
+      std::vector<std::uint8_t>(static_cast<std::size_t>(UINT16_MAX - 1U), 0x5AU)));
+    const auto maximumWire = packet.serialize();
+    if (!maximumWire || maximumWire.value().size() != 65542U
+        || packet.getPrimaryHeader().getDataLength() != UINT16_MAX)
+      return false;
+
+    // The existing 16-bit C++ content budget is deliberately narrower
+    // than C11's complete legal 65,536-octet no-CRC data-field range.
+    const auto overflow = packet.setApplicationData(
+      std::vector<std::uint8_t>(65536U, 0x5AU));
+    const auto after = packet.serialize();
+    return !overflow && overflow.error().code() == ccsds::INVALID_APPLICATION_DATA
+        && after && after.value() == maximumWire.value();
+  });
+
   tester->unitTest("Packet Data Length overflow is rejected", []() {
     ccsds::Packet packet;
     packet.setDataFieldSize(0xFFFFU);
