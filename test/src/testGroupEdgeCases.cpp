@@ -569,14 +569,26 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
         || packet.getDataFieldMaximumSize() != originalSize
         || packet.getPacketErrorControlMode() != originalMode
         || packet.getCRC() != originalCRC
-        || after.value() != before.value()) return false;
+        || after.value() != before.value()) {
+      std::fprintf(stderr,
+        "config-atomic rejection: unexpected-success=%d after-valid=%d "
+        "header-same=%d size-same=%d mode-same=%d crc-same=%d bytes-same=%d\n",
+        static_cast<int>(static_cast<bool>(rejected)),
+        static_cast<int>(static_cast<bool>(after)),
+        static_cast<int>(originalHeader == packet.getSecondaryHeader()),
+        static_cast<int>(packet.getDataFieldMaximumSize() == originalSize),
+        static_cast<int>(packet.getPacketErrorControlMode() == originalMode),
+        static_cast<int>(packet.getCRC() == originalCRC),
+        static_cast<int>(after && after.value() == before.value()));
+      return false;
+    }
 
     // A valid configuration must commit all changes as one transaction.
     if (!writeConfig("[0xA5]")) return false;
     const auto accepted = packet.loadFromConfigFile(path);
     std::remove(path.c_str());
     const auto validWire = packet.serialize();
-    return accepted && validWire
+    const bool pass = accepted && validWire
         && packet.getPrimaryHeader().getAPID() == 77U
         && packet.getPacketErrorControlMode()
              == ccsds::PacketErrorControlMode::None
@@ -584,6 +596,20 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
         && !packet.getSecondaryHeader()
         && packet.getApplicationDataBytes()
              == std::vector<std::uint8_t>{0xA5U};
+    if (!pass) {
+      std::fprintf(stderr,
+        "config-atomic commit: accepted=%d serialized=%d apid=%u mode=%d "
+        "capacity=%u secondary=%d app-size=%zu\n",
+        static_cast<int>(static_cast<bool>(accepted)),
+        static_cast<int>(static_cast<bool>(validWire)),
+        static_cast<unsigned>(packet.getPrimaryHeader().getAPID()),
+        static_cast<int>(packet.getPacketErrorControlMode()
+              == ccsds::PacketErrorControlMode::None),
+        static_cast<unsigned>(packet.getDataFieldMaximumSize()),
+        static_cast<int>(static_cast<bool>(packet.getSecondaryHeader())),
+        packet.getApplicationDataBytes().size());
+    }
+    return pass;
   });
 
   tester->unitTest("Maximum Packet Data Length value is encoded", []() {
