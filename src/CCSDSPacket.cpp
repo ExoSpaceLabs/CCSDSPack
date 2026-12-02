@@ -339,7 +339,18 @@ ccsds::ResultBool ccsds::Packet::loadFromConfigFile(const std::string &configPat
 }
 
 ccsds::ResultBool ccsds::Packet::loadFromConfig(const ccsds::Config &cfg) {
-  m_wireFinalized = false;  // hosted config can partially mutate on error
+  // Stage all ordinary Packet, DataField, header, CRC and capacity mutations.
+  // This retains the registered custom-header factory and any existing
+  // mission policy while guaranteeing that validation errors leave *this
+  // unchanged. The in-place path never invokes a legacy update callback.
+  Packet staged = *this;
+  FORWARD_RESULT(staged.loadFromConfigInPlace(cfg));
+  *this = std::move(staged);
+  return true;
+}
+
+ccsds::ResultBool ccsds::Packet::loadFromConfigInPlace(const ccsds::Config &cfg) {
+  m_wireFinalized = false;
   int versionNumber{};
   int APID{};
   bool segmented{};

@@ -63,7 +63,11 @@ size_t ccsds_pus_a_tm_encoded_size(const ccsds_pus_a_tm_tailoring_t *tailoring);
 /** @brief Returns exact encoded size for valid PUS-C TM tailoring, otherwise zero. */
 size_t ccsds_pus_c_tm_encoded_size(const ccsds_pus_c_tm_tailoring_t *tailoring);
 
-/** @brief Encodes one PUS-A TM secondary header into caller-owned storage. */
+/**
+ * @brief Encodes one PUS-A TM secondary header into caller-owned storage.
+ * @note On any reported failure, output bytes and *written_out are unchanged.
+ *       Invalid numeric CUC timestamps are checked before writing wire data.
+ */
 ccsds_status_t ccsds_pus_a_tm_encode(
     const ccsds_pus_a_tm_fields_t *fields,
     const ccsds_pus_a_tm_tailoring_t *tailoring,
@@ -78,7 +82,11 @@ ccsds_status_t ccsds_pus_a_tm_decode(
     const ccsds_pus_a_tm_tailoring_t *tailoring,
     ccsds_pus_a_tm_fields_t *fields_out);
 
-/** @brief Encodes one PUS-C TM secondary header into caller-owned storage. */
+/**
+ * @brief Encodes one PUS-C TM secondary header into caller-owned storage.
+ * @note On any reported failure, output bytes and *written_out are unchanged.
+ *       Invalid numeric CUC timestamps are checked before writing wire data.
+ */
 ccsds_status_t ccsds_pus_c_tm_encode(
     const ccsds_pus_c_tm_fields_t *fields,
     const ccsds_pus_c_tm_tailoring_t *tailoring,
