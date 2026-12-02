@@ -49,6 +49,33 @@ hosted configuration mutation; A-12 C/C++ data-field capacity discrepancy;
 documentation audit A-09; and the v2.2 hardware/release gates. Keep parent
 issue #187 open pending these dispositions and the final integration audit.
 
+## Second integration disposition: v2.2 P2 protocol and API contracts (2026-12-02)
+
+[PR #208](https://github.com/ExoSpaceLabs/CCSDSPack/pull/208) was
+**squash-merged to `develop` at
+`acfece808be7a82bc351904e1f435ba8fad5fb3b`**. The audited baseline
+defect descriptions further below are historical observations, not current
+defects in this merged implementation.
+
+| Finding | v2.2 disposition | Scope |
+| --- | --- | --- |
+| A-06 | **Fixed by #208** (#204): PUS-A/C C11 TM encode preflights numeric CUC in eight local octets before modifying caller output; `output` and `written_out` are unchanged on failure. C11 coarse/fine/capacity sentinels verify this contract. | Transactional C11 API policy; unchanged PUS wire |
+| A-08 | **Fixed by #208** (#205): exact `size_t` Manager count and full-width index methods added; legacy 16-bit count saturates at 65,535 instead of wrapping. | Additive, backwards-compatible C++ API |
+| A-10 | **Fixed by #208** (#206): hosted Packet configuration is staged and committed only on complete success; existing primary/header/CRC/application state remains on failure. | C++ object transactionality, hosted only |
+| A-12 | **Policy accepted and bounded by #208** (#207): retain 65,535-octet C++ content capacity without CRC16, or 65,534 with CRC16, while C11 retains the full 65,536-octet legal **wire** data field. Exact last-valid/first-invalid tests cover both modes. | Deliberate, documented C++ facade subset |
+| A-09 | Historical v2.1 docs audited: verified tag/promotion status separated from unverified artifact/GHCR publication; historical hardware source identities preserved. | Documentation, not a new code requirement |
+| A-05 | **Still open as C11-authority cleanup:** classify each C++ preflight as object-state/diagnostic policy versus duplicated wire rules, and remove only unjustified duplication. | Do not compromise early error diagnostics or allocation determinism |
+| A-07 | **Residual performance follow-up:** CUC/PUS setter optimization already integrated via #202. Validator temporary CRC vector concatenation and repeated C11 preflights require independent matched allocations/timing before changes. | Not a demonstrated normative defect |
+
+**Evidence:** integration PR head
+`b24d35e75c65619ed60b5349f4b625f323ace134` passed Linux
+(22.04/24.04/26.04), Windows, ASan/UBSan/fuzz and Doxygen, including
+169/169 C++ tests on Ubuntu 24.04, C-only consumers, package tests,
+and H755 firmware cross-build. Post-merge `develop` push CI is a
+separate gate. Neither this nor a cross-build is native Raspberry Pi 5
+or physically exercised STM32H755 evidence. Keep issue #187 open for the
+remaining A-05/A-07 and release compliance/hardware acceptance.
+
 ## Evidence discipline and scope
 
 This is a **source/documentation audit**, not a test execution. Inspected current
