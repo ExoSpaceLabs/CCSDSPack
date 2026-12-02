@@ -280,6 +280,10 @@ namespace ccsds {
       std::size_t size,
       const std::shared_ptr<SecondaryHeaderAbstract> &prototype,
       std::int32_t customHeaderSize = -1);
+#ifndef CCSDS_MCU
+    /** @brief Apply hosted config to a private staged packet only. */
+    [[nodiscard]] ResultBool loadFromConfigInPlace(const ccsds::Config &cfg);
+#endif
     [[nodiscard]] ResultBool finalizeDataFieldParts(
       const std::vector<std::uint8_t> &secondaryHeader,
       ccsds_buffer_view_t applicationData);
