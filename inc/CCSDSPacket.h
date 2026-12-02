@@ -270,7 +270,9 @@ namespace ccsds {
     [[nodiscard]] ResultBool update();
 #ifndef CCSDS_MCU
     /** @brief Loads hosted packet configuration from a file. Not available in MCU builds. */
+    /** @brief Load a hosted config transactionally; leave Packet unchanged on error. */
     ResultBool loadFromConfigFile(const std::string &configPath);
+    /** @brief Stage configuration changes then commit only when all checks pass. */
     ResultBool loadFromConfig(const ccsds::Config &cfg);
 #endif
 
