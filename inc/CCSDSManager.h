@@ -74,10 +74,17 @@ namespace ccsds {
 
     [[nodiscard]] ResultBuffer getPacketTemplate();
     [[nodiscard]] ResultBuffer getPacketBufferAtIndex(std::uint16_t index);
+    /** @brief Full-width packet index for collections beyond 65,535 entries. */
+    [[nodiscard]] ResultBuffer getPacketBufferAt(std::size_t index);
     [[nodiscard]] ResultBuffer getPacketsBuffer() const;
     [[nodiscard]] ResultBuffer getApplicationDataBuffer();
     ResultBuffer getApplicationDataBufferAtIndex(std::uint16_t index);
+    /** @brief Full-width application-data index for large collections. */
+    [[nodiscard]] ResultBuffer getApplicationDataBufferAt(std::size_t index);
+    /** @brief Legacy 16-bit count. Saturates at UINT16_MAX; never wraps. */
     [[nodiscard]] std::uint16_t getTotalPackets() const;
+    /** @brief Exact number of packets retained in the Manager. */
+    [[nodiscard]] std::size_t getTotalPacketsSize() const noexcept;
     [[nodiscard]] bool getAutoUpdateEnable() const { return m_updateEnable; }
 
     Packet getTemplate() { return m_templatePacket; }
