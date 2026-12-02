@@ -201,6 +201,10 @@ ccsds::ResultBuffer ccsds::Manager::getPacketTemplate() {
 }
 
 ccsds::ResultBuffer ccsds::Manager::getPacketBufferAtIndex(const std::uint16_t index) {
+  return getPacketBufferAt(static_cast<std::size_t>(index));
+}
+
+ccsds::ResultBuffer ccsds::Manager::getPacketBufferAt(const std::size_t index) {
   RET_IF_ERR_MSG(index >= m_packets.size(), ErrorCode::INVALID_DATA,
                  "Cannot get packet, index is out of bounds");
   // The validation copy must never call a mutating custom-header callback:
@@ -309,12 +313,24 @@ ccsds::ResultBuffer ccsds::Manager::getApplicationDataBuffer() {
 }
 
 ccsds::ResultBuffer ccsds::Manager::getApplicationDataBufferAtIndex(const std::uint16_t index) {
+  return getApplicationDataBufferAt(static_cast<std::size_t>(index));
+}
+
+ccsds::ResultBuffer ccsds::Manager::getApplicationDataBufferAt(const std::size_t index) {
   RET_IF_ERR_MSG(index >= m_packets.size(), ErrorCode::INVALID_DATA,
                  "Cannot get Application data, index is out of bounds");
   return m_packets[index].getApplicationDataBytes();
 }
 
-std::uint16_t ccsds::Manager::getTotalPackets() const { return static_cast<std::uint16_t>(m_packets.size()); }
+std::uint16_t ccsds::Manager::getTotalPackets() const {
+  const auto total = getTotalPacketsSize();
+  return total > static_cast<std::size_t>(UINT16_MAX)
+    ? UINT16_MAX : static_cast<std::uint16_t>(total);
+}
+
+std::size_t ccsds::Manager::getTotalPacketsSize() const noexcept {
+  return m_packets.size();
+}
 std::vector<ccsds::Packet> ccsds::Manager::getPackets() { return m_packets; }
 std::vector<ccsds::Packet> ccsds::Manager::getPackets() const { return m_packets; }
 
