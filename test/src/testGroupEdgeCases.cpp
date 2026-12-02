@@ -592,7 +592,7 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
         && packet.getPrimaryHeader().getAPID() == 77U
         && packet.getPacketErrorControlMode()
              == ccsds::PacketErrorControlMode::None
-        && packet.getDataFieldMaximumSize() == 16U
+        && packet.getDataField().getDataFieldAbsoluteBytesSize() == 16U
         && !packet.getSecondaryHeader()
         && packet.getApplicationDataBytes()
              == std::vector<std::uint8_t>{0xA5U};
@@ -605,7 +605,7 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
         static_cast<unsigned>(packet.getPrimaryHeader().getAPID()),
         static_cast<int>(packet.getPacketErrorControlMode()
               == ccsds::PacketErrorControlMode::None),
-        static_cast<unsigned>(packet.getDataFieldMaximumSize()),
+        static_cast<unsigned>(packet.getDataField().getDataFieldAbsoluteBytesSize()),
         static_cast<int>(static_cast<bool>(packet.getSecondaryHeader())),
         packet.getApplicationDataBytes().size());
     }
