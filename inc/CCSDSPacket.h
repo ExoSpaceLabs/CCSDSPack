@@ -270,7 +270,9 @@ namespace ccsds {
     [[nodiscard]] ResultBool update();
 #ifndef CCSDS_MCU
     /** @brief Loads hosted packet configuration from a file. Not available in MCU builds. */
+    /** @brief Load a hosted config transactionally; leave Packet unchanged on error. */
     ResultBool loadFromConfigFile(const std::string &configPath);
+    /** @brief Stage configuration changes then commit only when all checks pass. */
     ResultBool loadFromConfig(const ccsds::Config &cfg);
 #endif
 
@@ -280,6 +282,10 @@ namespace ccsds {
       std::size_t size,
       const std::shared_ptr<SecondaryHeaderAbstract> &prototype,
       std::int32_t customHeaderSize = -1);
+#ifndef CCSDS_MCU
+    /** @brief Apply hosted config to a private staged packet only. */
+    [[nodiscard]] ResultBool loadFromConfigInPlace(const ccsds::Config &cfg);
+#endif
     [[nodiscard]] ResultBool finalizeDataFieldParts(
       const std::vector<std::uint8_t> &secondaryHeader,
       ccsds_buffer_view_t applicationData);
