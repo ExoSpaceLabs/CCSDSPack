@@ -54,6 +54,8 @@ define_secondary_header:bool=false
 
 The Secondary Header Flag is derived from the installed secondary-header object. `data_field_size` is capacity; Packet Data Length is calculated from the actual serialized content.
 
+`Packet::loadFromConfig()` and `Packet::loadFromConfigFile()` stage changes and only replace the live Packet after all requested values, PUS tailoring, content capacity and Idle Packet policy checks succeed. On any failure, existing packet fields, installed secondary header, application data, CRC policy and previously finalized wire state remain unchanged. Configuration loading is a hosted-only operation and does not invoke custom secondary-header update callbacks.
+
 ## PUS identity
 
 A PUS configuration selects one concrete header:
