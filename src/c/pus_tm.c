@@ -3,6 +3,7 @@
 
 #include "ccsdspack/c/pus_tm.h"
 #include "ccsdspack/c/bytes.h"
+#include <string.h>
 
 static int cuc_is_empty(const ccsds_cuc_config_t *config) {
     return config->epoch == CCSDS_CUC_EPOCH_UNSPECIFIED
@@ -85,6 +86,7 @@ ccsds_status_t ccsds_pus_a_tm_encode(
     size_t offset = 0U;
     size_t required;
     size_t cuc_written = 0U;
+    uint8_t cuc_bytes[8U] = {0U};
     ccsds_status_t status;
 
     if (fields == NULL || tailoring == NULL || written_out == NULL) {
@@ -101,6 +103,16 @@ ccsds_status_t ccsds_pus_a_tm_encode(
     required = ccsds_pus_a_tm_encoded_size(tailoring);
     if (capacity < required) return CCSDS_STATUS_BUFFER_TOO_SMALL;
     if (output == NULL) return CCSDS_STATUS_NULL_POINTER;
+    /*
+     * Qualify the entire numeric CUC timestamp before writing any caller
+     * bytes. The supported one-octet basic P-field plus 4 coarse and
+     * 3 fine octets requires at most eight bytes of stack storage.
+     */
+    if (tailoring->timestamp_present != 0U) {
+        status = ccsds_cuc_encode(&fields->timestamp, &tailoring->cuc,
+                                  cuc_bytes, sizeof(cuc_bytes), &cuc_written);
+        if (status != CCSDS_STATUS_OK) return status;
+    }
 
     output[offset++] = 0x10U;
     output[offset++] = fields->service_type;
@@ -115,13 +127,7 @@ ccsds_status_t ccsds_pus_a_tm_encode(
     offset += (size_t)tailoring->destination_id_octets;
 
     if (tailoring->timestamp_present != 0U) {
-        status = ccsds_cuc_encode(
-            &fields->timestamp,
-            &tailoring->cuc,
-            output + offset,
-            capacity - offset,
-            &cuc_written);
-        if (status != CCSDS_STATUS_OK) return status;
+        memcpy(output + offset, cuc_bytes, cuc_written);
         offset += cuc_written;
     }
 
@@ -195,6 +201,7 @@ ccsds_status_t ccsds_pus_c_tm_encode(
     size_t offset = 0U;
     size_t required;
     size_t cuc_written = 0U;
+    uint8_t cuc_bytes[8U] = {0U};
     ccsds_status_t status;
 
     if (fields == NULL || tailoring == NULL || written_out == NULL) {
@@ -213,6 +220,16 @@ ccsds_status_t ccsds_pus_c_tm_encode(
     required = ccsds_pus_c_tm_encoded_size(tailoring);
     if (capacity < required) return CCSDS_STATUS_BUFFER_TOO_SMALL;
     if (output == NULL) return CCSDS_STATUS_NULL_POINTER;
+    /*
+     * Qualify the entire numeric CUC timestamp before writing any caller
+     * bytes. The supported one-octet basic P-field plus 4 coarse and
+     * 3 fine octets requires at most eight bytes of stack storage.
+     */
+    if (tailoring->timestamp_present != 0U) {
+        status = ccsds_cuc_encode(&fields->timestamp, &tailoring->cuc,
+                                  cuc_bytes, sizeof(cuc_bytes), &cuc_written);
+        if (status != CCSDS_STATUS_OK) return status;
+    }
 
     output[offset++] = (uint8_t)(0x20U | fields->time_reference_status);
     output[offset++] = fields->service_type;
@@ -223,13 +240,7 @@ ccsds_status_t ccsds_pus_c_tm_encode(
     offset += 2U;
 
     if (tailoring->timestamp_present != 0U) {
-        status = ccsds_cuc_encode(
-            &fields->timestamp,
-            &tailoring->cuc,
-            output + offset,
-            capacity - offset,
-            &cuc_written);
-        if (status != CCSDS_STATUS_OK) return status;
+        memcpy(output + offset, cuc_bytes, cuc_written);
         offset += cuc_written;
     }
 
