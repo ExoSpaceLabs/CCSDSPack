@@ -526,6 +526,41 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
            && payload2.value() == payload1.value();
   });
 
+  tester->unitTest("Manager full-width packet count and indices do not wrap at 65536.", [] {
+    ccsds::Manager manager;
+    if (manager.getTotalPackets() != 0U || manager.getTotalPacketsSize() != 0U)
+      return false;
+
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    packet.setDataFieldSize(1U);
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    const auto expected = packet.serialize();
+    if (!expected) return false;
+
+    // The Manager exposes caller-owned storage by reference. Populate the
+    // boundary directly without running an artificial 65k-packet ingestion.
+    manager.getPacketsReference().resize(65535U);
+    if (manager.getTotalPacketsSize() != 65535U
+        || manager.getTotalPackets() != 65535U) return false;
+    manager.getPacketsReference().resize(65537U);
+    manager.getPacketsReference().back() = packet;
+    manager.setAutoValidateEnable(false);
+
+    if (manager.getTotalPacketsSize() != 65537U
+        || manager.getTotalPackets() != UINT16_MAX) return false;
+    const auto payload = manager.getApplicationDataBufferAt(65536U);
+    const auto buffer = manager.getPacketBufferAt(65536U);
+    const auto invalid = manager.getApplicationDataBufferAt(65537U);
+    if (!payload || !buffer || invalid
+        || invalid.error().code() != ccsds::INVALID_DATA
+        || payload.value() != std::vector<std::uint8_t>{0xA5U}
+        || buffer.value() != expected.value()) return false;
+    manager.clearPackets();
+    return manager.getTotalPacketsSize() == 0U
+        && manager.getTotalPackets() == 0U;
+  });
+
   tester->unitTest("Maximum Packet Data Length value is encoded", []() {
     ccsds::Packet packet;
     packet.setDataFieldSize(0xFFFEU);
