@@ -320,12 +320,18 @@ the full CCSDS range. With CRC enabled, the two trailer bytes count toward
 the wire Packet Data Field and must be included in the 65,536-byte limit;
 the budget currently does not directly reserve those two bytes.
 
-**Required:** explicitly distinguish the normative wire range, C11 core
-capability and C++ configured capacity. Either preserve the intentional
-C++ limit and document it, or widen C++ capacity/accounting in a
-separately reviewed compatibility change. Test exact last-successful
-sizes with both PEC modes and the next invalid size. Avoid wrapping
-the 16-bit legacy size accessors.
+**v2.2 API decision:** preserve the existing `uint16_t` C++ configured
+secondary/application content limit (65,535 octets) for ABI/API stability.
+This is explicitly a **C++ facade subset**, not the normative CCSDS range.
+The authoritative C11 codec continues to support the complete 65,536-octet
+data-field wire range (including optional packet error-control bytes).
+Effective maximum C++ content is 65,535 octets without CRC16, or 65,534
+with CRC16. The C11 finalizer must reject content+trailer >65,536 and must
+never mask/truncate Packet Data Length. The [capacity-scoping PR](https://github.com/ExoSpaceLabs/CCSDSPack/pulls)
+adds C++ exact last-successful size/first-error negative tests for both modes.
+A future full-width owning C++ API, if demanded by actual consumers, requires
+a separately reviewed compatibility and MCU-memory assessment. The current
+public 16-bit accessors are not silently widened.
 
 ### A-09 | P2/documentation | Historical v2.1 release text is stale
 
