@@ -13,6 +13,7 @@
 #include "CCSDSUtils.h"
 #include "CCSDSConfig.h"
 #include "CCSDSResult.h"
+#include "PusSecondaryHeaders.h"
 #include "tests.h"
 
 namespace {
@@ -526,6 +527,126 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
            && payload2.value() == payload1.value();
   });
 
+  tester->unitTest("Manager full-width packet count and indices do not wrap at 65536.", [] {
+    ccsds::Manager manager;
+    if (manager.getTotalPackets() != 0U || manager.getTotalPacketsSize() != 0U)
+      return false;
+
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    packet.setDataFieldSize(1U);
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    const auto expected = packet.serialize();
+    if (!expected) return false;
+
+    // The Manager exposes caller-owned storage by reference. Populate the
+    // boundary directly without running an artificial 65k-packet ingestion.
+    manager.getPacketsReference().resize(65535U);
+    if (manager.getTotalPacketsSize() != 65535U
+        || manager.getTotalPackets() != 65535U) return false;
+    manager.getPacketsReference().resize(65537U);
+    manager.getPacketsReference().back() = packet;
+    manager.setAutoValidateEnable(false);
+
+    if (manager.getTotalPacketsSize() != 65537U
+        || manager.getTotalPackets() != UINT16_MAX) return false;
+    const auto payload = manager.getApplicationDataBufferAt(65536U);
+    const auto buffer = manager.getPacketBufferAt(65536U);
+    const auto invalid = manager.getApplicationDataBufferAt(65537U);
+    if (!payload || !buffer || invalid
+        || invalid.error().code() != ccsds::INVALID_DATA
+        || payload.value() != std::vector<std::uint8_t>{0xA5U}
+        || buffer.value() != expected.value()) return false;
+    manager.clearPackets();
+    return manager.getTotalPacketsSize() == 0U
+        && manager.getTotalPackets() == 0U;
+  });
+
+  tester->unitTest("Packet hosted configuration is transactional on late failure.", [] {
+    const std::string path{"ccsdspack_atomic_packet_config.cfg"};
+    const auto writeConfig = [&](const char *payload) {
+      std::ofstream out(path, std::ios::trunc);
+      out << "ccsds_version_number:int=0\n"
+          << "ccsds_APID:int=77\n"
+          << "ccsds_segmented:bool=false\n"
+          << "ccsds_type:bool=false\n"
+          << "ccsds_packet_error_control:string=none\n"
+          << "data_field_size:int=16\n"
+          << "define_secondary_header:bool=false\n"
+          << "application_data:bytes=" << payload << '\n';
+      return static_cast<bool>(out);
+    };
+
+    ccsds::Packet packet;
+    packet.setDataFieldSize(32U);
+    TEST_VOID(packet.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(
+        17U, 1U, 0x1234U, 0x0FU)));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0x42U}));
+    const auto before = packet.serialize();
+    if (!before) return false;
+    const auto originalHeader = packet.getSecondaryHeader();
+    const auto originalCRC = packet.getCRC();
+    const auto originalMode = packet.getPacketErrorControlMode();
+    const auto originalSize = packet.getDataFieldMaximumSize();
+
+    // Mutates type, APID, CRC mode, sequence and secondary-header selection
+    // inside the staged packet, then fails on oversized application data.
+    const char *oversized =
+      "[0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,"
+      "0x0A,0x0B,0x0C,0x0D,0x0E,0x0F,0x10,0x11]";
+    if (!writeConfig(oversized)) return false;
+    const auto rejected = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    const auto after = packet.serialize();
+    if (rejected || !after
+        || originalHeader != packet.getSecondaryHeader()
+        || packet.getDataFieldMaximumSize() != originalSize
+        || packet.getPacketErrorControlMode() != originalMode
+        || packet.getCRC() != originalCRC
+        || after.value() != before.value()) {
+      std::fprintf(stderr,
+        "config-atomic rejection: unexpected-success=%d after-valid=%d "
+        "header-same=%d size-same=%d mode-same=%d crc-same=%d bytes-same=%d\n",
+        static_cast<int>(static_cast<bool>(rejected)),
+        static_cast<int>(static_cast<bool>(after)),
+        static_cast<int>(originalHeader == packet.getSecondaryHeader()),
+        static_cast<int>(packet.getDataFieldMaximumSize() == originalSize),
+        static_cast<int>(packet.getPacketErrorControlMode() == originalMode),
+        static_cast<int>(packet.getCRC() == originalCRC),
+        static_cast<int>(after && after.value() == before.value()));
+      return false;
+    }
+
+    // A valid configuration must commit all changes as one transaction.
+    if (!writeConfig("[0xA5]")) return false;
+    const auto accepted = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    const auto validWire = packet.serialize();
+    const bool pass = accepted && validWire
+        && packet.getPrimaryHeader().getAPID() == 77U
+        && packet.getPacketErrorControlMode()
+             == ccsds::PacketErrorControlMode::None
+        && packet.getDataField().getDataFieldAbsoluteBytesSize() == 16U
+        && !packet.getSecondaryHeader()
+        && packet.getApplicationDataBytes()
+             == std::vector<std::uint8_t>{0xA5U};
+    if (!pass) {
+      std::fprintf(stderr,
+        "config-atomic commit: accepted=%d serialized=%d apid=%u mode=%d "
+        "capacity=%u secondary=%d app-size=%zu\n",
+        static_cast<int>(static_cast<bool>(accepted)),
+        static_cast<int>(static_cast<bool>(validWire)),
+        static_cast<unsigned>(packet.getPrimaryHeader().getAPID()),
+        static_cast<int>(packet.getPacketErrorControlMode()
+              == ccsds::PacketErrorControlMode::None),
+        static_cast<unsigned>(packet.getDataField().getDataFieldAbsoluteBytesSize()),
+        static_cast<int>(static_cast<bool>(packet.getSecondaryHeader())),
+        packet.getApplicationDataBytes().size());
+    }
+    return pass;
+  });
+
   tester->unitTest("Maximum Packet Data Length value is encoded", []() {
     ccsds::Packet packet;
     packet.setDataFieldSize(0xFFFEU);
@@ -569,6 +690,39 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
            && tooLarge.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
            && field.getSecondaryHeaderBytes() == std::vector<std::uint8_t>({0x33U})
            && field.getApplicationData() == std::vector<std::uint8_t>({0x11U, 0x22U});
+  });
+
+  tester->unitTest("C++ capacity subset respects CCSDS maximum and optional CRC trailer.", [] {
+    ccsds::Packet packet;
+    packet.setDataFieldSize(UINT16_MAX);
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setApplicationData(
+      std::vector<std::uint8_t>(static_cast<std::size_t>(UINT16_MAX), 0x5AU)));
+    const auto noCrc = packet.serialize();
+    if (!noCrc || noCrc.value().size() != 6U + static_cast<std::size_t>(UINT16_MAX)
+        || packet.getPrimaryHeader().getDataLength() != UINT16_MAX - 1U)
+      return false;
+
+    // Packet Data Length counts optional CRC bytes as part of the 65,536
+    // octets that the six-byte primary header can represent.
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    const auto tooLong = packet.serialize();
+    if (tooLong || tooLong.error().code() != ccsds::INVALID_DATA) return false;
+
+    TEST_VOID(packet.setApplicationData(
+      std::vector<std::uint8_t>(static_cast<std::size_t>(UINT16_MAX - 1U), 0x5AU)));
+    const auto maximumWire = packet.serialize();
+    if (!maximumWire || maximumWire.value().size() != 65542U
+        || packet.getPrimaryHeader().getDataLength() != UINT16_MAX)
+      return false;
+
+    // The existing 16-bit C++ content budget is deliberately narrower
+    // than C11's complete legal 65,536-octet no-CRC data-field range.
+    const auto overflow = packet.setApplicationData(
+      std::vector<std::uint8_t>(65536U, 0x5AU));
+    const auto after = packet.serialize();
+    return !overflow && overflow.error().code() == ccsds::INVALID_APPLICATION_DATA
+        && after && after.value() == maximumWire.value();
   });
 
   tester->unitTest("Packet Data Length overflow is rejected", []() {
