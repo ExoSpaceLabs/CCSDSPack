@@ -30,8 +30,15 @@ Consolidate any remaining duplicated protocol *decisions* instead.
 
 ## Architecture disposition decisions (2026-12-02)
 
-These are v2.2 scope/compatibility decisions, **not claims of merged
-implementation or physical release qualification**. The decisions follow
+These v2.2 scope/compatibility decisions were implemented through
+[PR #208](https://github.com/ExoSpaceLabs/CCSDSPack/pull/208),
+**squash-merged to `develop` at
+`acfece808be7a82bc351904e1f435ba8fad5fb3b`**. The pre-merge
+integration head `b24d35e75c65619ed60b5349f4b625f323ace134`
+passed Linux, Windows, ASan/UBSan/fuzz and Doxygen, including 169/169
+C++ tests on Ubuntu 24.04 and H755 firmware cross-build. Post-merge
+`develop` push CI is a separate acceptance check. No real-target
+qualification or release is claimed. The decisions follow
 the original transition acceptance priorities: normative wire correctness,
 bounded operation, independent vectors, and API continuity. Current C11
 protocol authority supersedes the historical v2.0 roadmap's C++-only
@@ -47,9 +54,11 @@ implementation plan.
 | **A-10, hosted configuration mutation** | Make `Packet::loadFromConfig*` transactional, stage a copy and commit only on success. [PR #206](https://github.com/ExoSpaceLabs/CCSDSPack/pull/206) covers late error and valid commit with public APIs unchanged. |
 | **A-12, C++ versus C11 capacity** | Preserve the C++ `uint16_t` content-capacity subset in v2.2: 65,535 secondary/application octets without CRC, 65,534 with CRC16. The authoritative C11 codec retains the full CCSDS 65,536-octet wire data-field limit. [PR #207](https://github.com/ExoSpaceLabs/CCSDSPack/pull/207) adds negative/maximum tests and documentation; a wider owning C++ API is an explicit future compatibility review, not an implicit version bump. |
 
-**Integration acceptance:** Every focused implementation must pass
-Linux/Windows, C-only consumers, ASan/UBSan/fuzz, Doxygen and H755
-cross-build; re-run these on the **combined** `develop` source. All
+**Integration acceptance:** Focused PRs #204–#207 were reconciled
+and merged via PR #208; the exact integration PR head passed Linux/Windows,
+C-only consumers, ASan/UBSan/fuzz, Doxygen, 169/169 C++ tests on Ubuntu
+24.04 and H755 firmware cross-build. Post-merge `develop` CI is recorded
+separately. All
 remaining normative and safety findings must be resolved or deliberately
 classified in [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187).
 Native Raspberry Pi 5 and physical H755 acceptance require the eventual
