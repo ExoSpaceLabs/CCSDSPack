@@ -534,6 +534,87 @@ int main(void) {
         }
 
         {
+            /* A-06: invalid CUC must leave both PUS-A and PUS-C output
+             * and written_out untouched, including after early fields.
+             */
+            uint8_t bytes[32];
+            uint8_t before[sizeof(bytes)];
+            size_t written;
+            ccsds_pus_a_tm_fields_t a = fields_a_tm;
+            ccsds_pus_c_tm_fields_t c = fields_c_tm_time;
+            ccsds_pus_a_tm_tailoring_t ta = tailoring_a_tm;
+            ccsds_pus_c_tm_tailoring_t tc = tailoring_c_tm_time;
+
+            a.timestamp.coarse = UINT64_C(0x100000000);
+            c.timestamp.coarse = UINT64_C(0x100000000);
+            memset(bytes, 0xA5, sizeof(bytes));
+            memcpy(before, bytes, sizeof(bytes));
+            written = (size_t)1234U;
+            failed |= expect_status("pus-a-tm-encode-atomic-coarse-overflow",
+                ccsds_pus_a_tm_encode(&a, &ta, bytes, sizeof(bytes), &written),
+                CCSDS_STATUS_CUC_COARSE_OVERFLOW);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-a-tm-encode-atomic-coarse-overflow: output mutated\\n");
+                failed = 1;
+            }
+
+            written = (size_t)1234U;
+            failed |= expect_status("pus-c-tm-encode-atomic-coarse-overflow",
+                ccsds_pus_c_tm_encode(&c, &tc, bytes, sizeof(bytes), &written),
+                CCSDS_STATUS_CUC_COARSE_OVERFLOW);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-c-tm-encode-atomic-coarse-overflow: output mutated\\n");
+                failed = 1;
+            }
+
+            /* Exercise fine overflow independently; coarse time now fits. */
+            ta.cuc.fine_octets = 1U;
+            tc.cuc.fine_octets = 1U;
+            a.timestamp.coarse = UINT64_C(0x01020304);
+            c.timestamp.coarse = UINT64_C(0x01020304);
+            a.timestamp.fine = UINT64_C(0x100);
+            c.timestamp.fine = UINT64_C(0x100);
+            written = (size_t)1234U;
+            failed |= expect_status("pus-a-tm-encode-atomic-fine-overflow",
+                ccsds_pus_a_tm_encode(&a, &ta, bytes, sizeof(bytes), &written),
+                CCSDS_STATUS_CUC_FINE_OVERFLOW);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-a-tm-encode-atomic-fine-overflow: output mutated\\n");
+                failed = 1;
+            }
+
+            written = (size_t)1234U;
+            failed |= expect_status("pus-c-tm-encode-atomic-fine-overflow",
+                ccsds_pus_c_tm_encode(&c, &tc, bytes, sizeof(bytes), &written),
+                CCSDS_STATUS_CUC_FINE_OVERFLOW);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-c-tm-encode-atomic-fine-overflow: output mutated\\n");
+                failed = 1;
+            }
+
+            /* Capacity checks must precede all writes and leave count intact. */
+            a.timestamp.fine = UINT64_C(0x56);
+            c.timestamp.fine = UINT64_C(0x56);
+            written = (size_t)1234U;
+            failed |= expect_status("pus-a-tm-encode-atomic-short-capacity",
+                ccsds_pus_a_tm_encode(&a, &ta, bytes, 2U, &written),
+                CCSDS_STATUS_BUFFER_TOO_SMALL);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-a-tm-encode-atomic-short-capacity: output mutated\\n");
+                failed = 1;
+            }
+
+            written = (size_t)1234U;
+            failed |= expect_status("pus-c-tm-encode-atomic-short-capacity",
+                ccsds_pus_c_tm_encode(&c, &tc, bytes, 2U, &written),
+                CCSDS_STATUS_BUFFER_TOO_SMALL);
+            if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U) {
+                fprintf(stderr, "pus-c-tm-encode-atomic-short-capacity: output mutated\\n");
+                failed = 1;
+            }
+        }
+
+        {
             ccsds_pus_a_tm_tailoring_t invalid_width = tailoring_a_tm;
             invalid_width.destination_id_octets = 3U;
             failed |= expect_status("pus-a-tm-invalid-width",
