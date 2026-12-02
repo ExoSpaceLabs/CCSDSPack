@@ -13,6 +13,7 @@
 #include "CCSDSUtils.h"
 #include "CCSDSConfig.h"
 #include "CCSDSResult.h"
+#include "PusSecondaryHeaders.h"
 #include "tests.h"
 
 namespace {
@@ -524,6 +525,65 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return payload1 && payload2
            && payload1.value() == std::vector<std::uint8_t>({0xAAU, 0xBBU, 0xCCU})
            && payload2.value() == payload1.value();
+  });
+
+  tester->unitTest("Packet hosted configuration is transactional on late failure.", [] {
+    const std::string path{"ccsdspack_atomic_packet_config.cfg"};
+    const auto writeConfig = [&](const char *payload) {
+      std::ofstream out(path, std::ios::trunc);
+      out << "ccsds_version_number:int=0\n"
+          << "ccsds_APID:int=77\n"
+          << "ccsds_segmented:bool=false\n"
+          << "ccsds_type:bool=false\n"
+          << "ccsds_packet_error_control:string=none\n"
+          << "data_field_size:int=16\n"
+          << "define_secondary_header:bool=false\n"
+          << "application_data:bytes=" << payload << '\n';
+      return static_cast<bool>(out);
+    };
+
+    ccsds::Packet packet;
+    packet.setDataFieldSize(32U);
+    TEST_VOID(packet.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(
+        17U, 1U, 0x1234U, 0x0FU)));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0x42U}));
+    const auto before = packet.serialize();
+    if (!before) return false;
+    const auto originalHeader = packet.getSecondaryHeader();
+    const auto originalCRC = packet.getCRC();
+    const auto originalMode = packet.getPacketErrorControlMode();
+    const auto originalSize = packet.getDataFieldMaximumSize();
+
+    // Mutates type, APID, CRC mode, sequence and secondary-header selection
+    // inside the staged packet, then fails on oversized application data.
+    const char *oversized =
+      "[0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,"
+      "0x0A,0x0B,0x0C,0x0D,0x0E,0x0F,0x10,0x11]";
+    if (!writeConfig(oversized)) return false;
+    const auto rejected = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    const auto after = packet.serialize();
+    if (rejected || !after
+        || originalHeader != packet.getSecondaryHeader()
+        || packet.getDataFieldMaximumSize() != originalSize
+        || packet.getPacketErrorControlMode() != originalMode
+        || packet.getCRC() != originalCRC
+        || after.value() != before.value()) return false;
+
+    // A valid configuration must commit all changes as one transaction.
+    if (!writeConfig("[0xA5]")) return false;
+    const auto accepted = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    const auto validWire = packet.serialize();
+    return accepted && validWire
+        && packet.getPrimaryHeader().getAPID() == 77U
+        && packet.getPacketErrorControlMode()
+             == ccsds::PacketErrorControlMode::None
+        && packet.getDataFieldMaximumSize() == 16U
+        && !packet.getSecondaryHeader()
+        && packet.getApplicationDataBytes()
+             == std::vector<std::uint8_t>{0xA5U};
   });
 
   tester->unitTest("Maximum Packet Data Length value is encoded", []() {
