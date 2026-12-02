@@ -28,6 +28,34 @@ Consolidate any remaining duplicated protocol *decisions* instead.
 | Maintenance | [#176: retire obsolete v1 test configuration](https://github.com/ExoSpaceLabs/CCSDSPack/issues/176) | **Merged via PR #185** (`b0a55f0`), issue closed. Retired unused PVN=1 config and installed tester fixtures now explicit. All native/CLI/package/hosted gates passed. |
 | Future | CFDP #39–#41, Python #37 | **Outside the v2.2 core migration** unless separately scoped and justified. |
 
+## Architecture disposition decisions (2026-12-02)
+
+These are v2.2 scope/compatibility decisions, **not claims of merged
+implementation or physical release qualification**. The decisions follow
+the original transition acceptance priorities: normative wire correctness,
+bounded operation, independent vectors, and API continuity. Current C11
+protocol authority supersedes the historical v2.0 roadmap's C++-only
+implementation plan.
+
+| Audit item | Decision and implementation gate |
+| --- | --- |
+| **A-05, duplicated C++ wire checks** | C11 remains the only wire source of truth. C++ object-state checks and historical diagnostic translation are legitimate, but wire range constants, identifier packing, and PUS fixed-width policy should delegate to existing C11 validators/codecs when refactored. Avoid an additional heap-allocating validation encode. Audit as a separate narrow cleanup; no wire semantics change. |
+| **A-06, C11 TM encode failure** | **Require failure-atomic caller output and byte count.** Focused [PR #204](https://github.com/ExoSpaceLabs/CCSDSPack/pull/204) stages at-most-eight numeric CUC octets on the stack, preflights them before caller writes and adds A/C sentinel tests. |
+| **A-07, remaining performance overhead** | Bounded CUC/PUS setter change already integrated in #202. Validator temporary CRC concatenation is a genuine performance opportunity; use C11 `ccsds_crc16_update()` over separate spans only in a separate measured change, retaining packet-specific CRC16 parameters and error behavior. Do not block normative v2.2 compliance for an unmeasured optimization. |
+| **A-08, large Manager collections** | Keep the `uint16_t` legacy accessor with saturation, expose exact `size_t` count and full-width index methods without ambiguous overloads. [PR #205](https://github.com/ExoSpaceLabs/CCSDSPack/pull/205) implements it with boundary tests. |
+| **A-09, stale v2.1 status text** | Existing release/changelog/compliance documents already distinguish the verified merged PR #178 and `v2.1.0` tag from unverified artifact/GHCR publication. Retain dated frozen hardware records; re-audit release-asset identities at release time rather than rewriting history. |
+| **A-10, hosted configuration mutation** | Make `Packet::loadFromConfig*` transactional, stage a copy and commit only on success. [PR #206](https://github.com/ExoSpaceLabs/CCSDSPack/pull/206) covers late error and valid commit with public APIs unchanged. |
+| **A-12, C++ versus C11 capacity** | Preserve the C++ `uint16_t` content-capacity subset in v2.2: 65,535 secondary/application octets without CRC, 65,534 with CRC16. The authoritative C11 codec retains the full CCSDS 65,536-octet wire data-field limit. [PR #207](https://github.com/ExoSpaceLabs/CCSDSPack/pull/207) adds negative/maximum tests and documentation; a wider owning C++ API is an explicit future compatibility review, not an implicit version bump. |
+
+**Integration acceptance:** Every focused implementation must pass
+Linux/Windows, C-only consumers, ASan/UBSan/fuzz, Doxygen and H755
+cross-build; re-run these on the **combined** `develop` source. All
+remaining normative and safety findings must be resolved or deliberately
+classified in [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187).
+Native Raspberry Pi 5 and physical H755 acceptance require the eventual
+frozen release candidate's exact source/build hashes. Do not promote
+`main`, change `VERSION`, or tag from these candidate branches.
+
 ## Stream recovery contract
 
 The new `ccsds_stream_receiver_t` is the **sync-prefixed, incremental**
