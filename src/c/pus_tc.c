@@ -3,6 +3,7 @@
 
 #include "ccsdspack/c/pus_tc.h"
 #include "ccsdspack/c/bytes.h"
+#include "pus_layout.h"
 
 static ccsds_status_t validate_fields(const ccsds_pus_tc_fields_t *fields,
                                       const uint8_t source_id_octets) {
@@ -39,9 +40,8 @@ ccsds_status_t ccsds_pus_a_tc_validate_tailoring(
 
 /* Only called after successful tailoring validation in this translation unit. */
 static size_t pus_a_tc_size_validated(const ccsds_pus_a_tc_tailoring_t *tailoring) {
-    return (size_t)3U
-         + (size_t)tailoring->source_id_octets
-         + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_tc_size(tailoring->source_id_octets,
+                                      tailoring->secondary_header_spare_octets);
 }
 
 size_t ccsds_pus_a_tc_encoded_size(const ccsds_pus_a_tc_tailoring_t *tailoring) {
@@ -55,7 +55,8 @@ size_t ccsds_pus_c_tc_encoded_size(const ccsds_pus_c_tc_tailoring_t *tailoring) 
     if (tailoring == NULL) {
         return 0U;
     }
-    return (size_t)5U + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_tc_size(CCSDS_PUS_C_IDENTIFIER_OCTETS,
+                                      tailoring->secondary_header_spare_octets);
 }
 
 ccsds_status_t ccsds_pus_a_tc_encode(

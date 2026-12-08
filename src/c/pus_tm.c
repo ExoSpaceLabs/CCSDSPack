@@ -3,6 +3,7 @@
 
 #include "ccsdspack/c/pus_tm.h"
 #include "ccsdspack/c/bytes.h"
+#include "pus_layout.h"
 #include <string.h>
 
 static int cuc_is_empty(const ccsds_cuc_config_t *config) {
@@ -57,12 +58,13 @@ ccsds_status_t ccsds_pus_c_tm_validate_tailoring(
 
 /* Only called after successful tailoring validation in this translation unit. */
 static size_t pus_a_tm_size_validated(const ccsds_pus_a_tm_tailoring_t *tailoring) {
-    return (size_t)3U
-         + (tailoring->packet_subcounter_present != 0U ? 1U : 0U)
-         + (size_t)tailoring->destination_id_octets
-         + (tailoring->timestamp_present != 0U
-              ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U)
-         + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_a_tm_size(
+        tailoring->packet_subcounter_present,
+        ccsds_internal_pus_tm_tail_size(
+            tailoring->destination_id_octets,
+            tailoring->timestamp_present != 0U
+                ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U,
+            tailoring->secondary_header_spare_octets));
 }
 
 size_t ccsds_pus_a_tm_encoded_size(const ccsds_pus_a_tm_tailoring_t *tailoring) {
@@ -74,10 +76,12 @@ size_t ccsds_pus_a_tm_encoded_size(const ccsds_pus_a_tm_tailoring_t *tailoring) 
 
 /* Only called after successful tailoring validation in this translation unit. */
 static size_t pus_c_tm_size_validated(const ccsds_pus_c_tm_tailoring_t *tailoring) {
-    return (size_t)7U
-         + (tailoring->timestamp_present != 0U
-              ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U)
-         + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_c_tm_size(
+        ccsds_internal_pus_tm_tail_size(
+            CCSDS_PUS_C_IDENTIFIER_OCTETS,
+            tailoring->timestamp_present != 0U
+                ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U,
+            tailoring->secondary_header_spare_octets));
 }
 
 size_t ccsds_pus_c_tm_encoded_size(const ccsds_pus_c_tm_tailoring_t *tailoring) {
