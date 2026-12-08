@@ -396,7 +396,7 @@ jobs:
         if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d06-pus-codec-adapters'
         run: |
           bash test/performance/run_matched_v2_0_vs_v2_1.sh \
-            --baseline 833851f6ee770ce1061998e0482d5112cfe92c4d \
+            --baseline 786b49061577d4c1fd9ec66c072b9da9a1bf1444 \
             --candidate "${{ github.event.pull_request.head.sha }}" \
             --output-dir "$PWD/build/matched-d06"
       - name: Upload D-06 adapter evidence (26.04 only)
