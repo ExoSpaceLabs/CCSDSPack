@@ -16,28 +16,10 @@
 #include <string_view>
 #include <vector>
 
+#include "benchmark_measurement.h"
+
 namespace {
-std::atomic<std::size_t> g_allocations{0U};
-std::atomic<std::size_t> g_allocated_bytes{0U};
-thread_local bool g_track_allocations = false;
 volatile std::size_t g_sink = 0U;
-
-struct AllocationSample {
-  std::size_t allocations{};
-  std::size_t bytes{};
-};
-
-struct PerfSample {
-  double ns_per_op{};
-  double allocations_per_op{};
-  double allocated_bytes_per_op{};
-};
-
-void recordAllocation(const std::size_t size) noexcept {
-  if (!g_track_allocations) return;
-  g_allocations.fetch_add(1U, std::memory_order_relaxed);
-  g_allocated_bytes.fetch_add(size, std::memory_order_relaxed);
-}
 
 std::vector<std::uint8_t> makePacket(const std::size_t packetSize,
                                      const bool crcEnabled) {
@@ -84,31 +66,6 @@ std::vector<std::uint8_t> makePacket(const std::size_t packetSize,
   return packet;
 }
 
-template <typename F>
-PerfSample measure(const std::size_t iterations, F &&operation) {
-  for (std::size_t i = 0U; i < 32U; ++i) operation();
-
-  g_allocations.store(0U, std::memory_order_relaxed);
-  g_allocated_bytes.store(0U, std::memory_order_relaxed);
-
-  g_track_allocations = true;
-  const auto start = std::chrono::steady_clock::now();
-  for (std::size_t i = 0U; i < iterations; ++i) operation();
-  const auto end = std::chrono::steady_clock::now();
-  g_track_allocations = false;
-
-  const auto elapsed =
-    std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
-
-  return {
-    static_cast<double>(elapsed) / static_cast<double>(iterations),
-    static_cast<double>(g_allocations.load(std::memory_order_relaxed))
-      / static_cast<double>(iterations),
-    static_cast<double>(g_allocated_bytes.load(std::memory_order_relaxed))
-      / static_cast<double>(iterations)
-  };
-}
-
 std::size_t iterationsFor(const std::size_t packetSize) {
   if (packetSize <= 64U) return 20000U;
   if (packetSize <= 256U) return 10000U;
@@ -143,7 +100,7 @@ void runCase(const std::size_t packetSize, const bool crcEnabled) {
   validateZeroCopy(packet, crcEnabled);
 
   ccsds_packet_view_t view{};
-  const auto cSample = measure(iterations, [&] {
+  const auto cSample = measure<32U>(iterations, [&] {
     const auto status = ccsds_packet_view_parse(
       packet.data(),
       packet.size(),
@@ -171,7 +128,7 @@ void runCase(const std::size_t packetSize, const bool crcEnabled) {
     throw std::runtime_error("C++ owning parser rejected benchmark packet");
   }
 
-  const auto cppSample = measure(iterations, [&] {
+  const auto cppSample = measure<32U>(iterations, [&] {
     const auto parsed =
       ccsds::buffer::deserializeBounded(cppPacket, packet.data(), packet.size());
     if (!parsed || parsed.value() != packet.size()) std::abort();
@@ -201,34 +158,6 @@ void runCase(const std::size_t packetSize, const bool crcEnabled) {
     << 0U << '\n';
 }
 } // namespace
-
-void *operator new(const std::size_t size) {
-  recordAllocation(size);
-  if (void *ptr = std::malloc(size)) return ptr;
-  throw std::bad_alloc{};
-}
-
-void *operator new[](const std::size_t size) {
-  recordAllocation(size);
-  if (void *ptr = std::malloc(size)) return ptr;
-  throw std::bad_alloc{};
-}
-
-void operator delete(void *ptr) noexcept {
-  std::free(ptr);
-}
-
-void operator delete[](void *ptr) noexcept {
-  std::free(ptr);
-}
-
-void operator delete(void *ptr, std::size_t) noexcept {
-  std::free(ptr);
-}
-
-void operator delete[](void *ptr, std::size_t) noexcept {
-  std::free(ptr);
-}
 
 int main() {
   constexpr std::size_t packetSizes[] = {64U, 256U, 1024U, 8192U, 32768U};

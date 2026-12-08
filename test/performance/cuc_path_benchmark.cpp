@@ -22,18 +22,11 @@
 #include <string>
 #include <vector>
 
+#include "benchmark_measurement.h"
+
 namespace {
-std::atomic<std::size_t> allocations{0U};
-std::atomic<std::size_t> bytes_allocated{0U};
-thread_local bool track_allocations = false;
 volatile std::uint64_t sink = 0U;
 constexpr std::size_t iterations = 200000U;
-
-void record(const std::size_t size) noexcept {
-  if (!track_allocations) return;
-  allocations.fetch_add(1U, std::memory_order_relaxed);
-  bytes_allocated.fetch_add(size, std::memory_order_relaxed);
-}
 
 struct Sample {
   double median_ns{};
@@ -49,20 +42,10 @@ Sample measure(Func &&func) {
   double alloc_per_op = 0.0;
   double bytes_per_op = 0.0;
   for (std::size_t round = 0U; round < ns.size(); ++round) {
-    allocations.store(0U, std::memory_order_relaxed);
-    bytes_allocated.store(0U, std::memory_order_relaxed);
-    track_allocations = true;
-    const auto start = std::chrono::steady_clock::now();
-    for (std::size_t i = 0U; i < iterations; ++i) func();
-    const auto finish = std::chrono::steady_clock::now();
-    track_allocations = false;
-    ns[round] = static_cast<double>(
-      std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start).count()
-      ) / static_cast<double>(iterations);
-    alloc_per_op += static_cast<double>(
-      allocations.load(std::memory_order_relaxed)) / static_cast<double>(iterations);
-    bytes_per_op += static_cast<double>(
-      bytes_allocated.load(std::memory_order_relaxed)) / static_cast<double>(iterations);
+    const auto sample = measure<0U>(iterations, func);
+    ns[round] = sample.ns_per_op;
+    alloc_per_op += sample.allocations_per_op;
+    bytes_per_op += sample.allocated_bytes_per_op;
   }
   std::sort(ns.begin(), ns.end());
   return {ns[3U], ns[0U], alloc_per_op / 7.0, bytes_per_op / 7.0};
@@ -81,21 +64,6 @@ void require(const bool ok) {
   if (!ok) throw std::runtime_error("CUC path benchmark setup or codec failed");
 }
 }  // namespace
-
-void *operator new(std::size_t size) {
-  record(size);
-  if (void *p = std::malloc(size)) return p;
-  throw std::bad_alloc{};
-}
-void *operator new[](std::size_t size) {
-  record(size);
-  if (void *p = std::malloc(size)) return p;
-  throw std::bad_alloc{};
-}
-void operator delete(void *p) noexcept { std::free(p); }
-void operator delete[](void *p) noexcept { std::free(p); }
-void operator delete(void *p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void *p, std::size_t) noexcept { std::free(p); }
 
 int main() {
   try {

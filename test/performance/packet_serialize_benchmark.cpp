@@ -15,46 +15,10 @@
 #include <string>
 #include <vector>
 
+#include "benchmark_measurement.h"
+
 namespace {
-std::atomic<std::size_t> g_allocations{0U};
-std::atomic<std::size_t> g_allocated_bytes{0U};
-thread_local bool g_track_allocations = false;
 volatile std::size_t g_sink = 0U;
-
-struct PerfSample {
-  double ns_per_op{};
-  double allocations_per_op{};
-  double allocated_bytes_per_op{};
-};
-
-void recordAllocation(const std::size_t size) noexcept {
-  if (!g_track_allocations) return;
-  g_allocations.fetch_add(1U, std::memory_order_relaxed);
-  g_allocated_bytes.fetch_add(size, std::memory_order_relaxed);
-}
-
-template <typename F>
-PerfSample measure(const std::size_t iterations, F &&operation) {
-  for (std::size_t i = 0U; i < 16U; ++i) operation();
-
-  g_allocations.store(0U, std::memory_order_relaxed);
-  g_allocated_bytes.store(0U, std::memory_order_relaxed);
-  g_track_allocations = true;
-  const auto start = std::chrono::steady_clock::now();
-  for (std::size_t i = 0U; i < iterations; ++i) operation();
-  const auto end = std::chrono::steady_clock::now();
-  g_track_allocations = false;
-
-  const auto elapsed =
-    std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
-  return {
-    static_cast<double>(elapsed) / static_cast<double>(iterations),
-    static_cast<double>(g_allocations.load(std::memory_order_relaxed))
-      / static_cast<double>(iterations),
-    static_cast<double>(g_allocated_bytes.load(std::memory_order_relaxed))
-      / static_cast<double>(iterations)
-  };
-}
 
 std::size_t iterationsFor(const std::size_t packetSize) {
   if (packetSize <= 64U) return 15000U;
@@ -93,7 +57,7 @@ void runCase(const std::string &label,
   const auto iterations = iterationsFor(packetSize);
   std::uint16_t sequence = 0U;
 
-  const auto sample = measure(iterations, [&] {
+  const auto sample = measure<16U>(iterations, [&] {
     if (mode == "refinalize") {
       sequence = static_cast<std::uint16_t>((sequence + 1U) & 0x3FFFU);
       const auto set = packet.setSequenceCount(sequence);
@@ -114,21 +78,6 @@ void runCase(const std::string &label,
             << sample.allocated_bytes_per_op << '\n';
 }
 } // namespace
-
-void *operator new(const std::size_t size) {
-  recordAllocation(size);
-  if (void *ptr = std::malloc(size)) return ptr;
-  throw std::bad_alloc{};
-}
-void *operator new[](const std::size_t size) {
-  recordAllocation(size);
-  if (void *ptr = std::malloc(size)) return ptr;
-  throw std::bad_alloc{};
-}
-void operator delete(void *ptr) noexcept { std::free(ptr); }
-void operator delete[](void *ptr) noexcept { std::free(ptr); }
-void operator delete(void *ptr, std::size_t) noexcept { std::free(ptr); }
-void operator delete[](void *ptr, std::size_t) noexcept { std::free(ptr); }
 
 int main(int argc, char **argv) {
   if (argc != 2) {
