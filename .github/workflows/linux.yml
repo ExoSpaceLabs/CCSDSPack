@@ -412,6 +412,34 @@ jobs:
             build/matched-d06/library-footprint.csv
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-05.2 full protocol (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline db76decef5ec8c04159e50ef4cb52b3b800ea903 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d05-2"
+      - name: Matched D-05.2 direct C reassembly (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'
+        run: |
+          bash test/performance/run_matched_pus_tailoring.sh \
+            db76decef5ec8c04159e50ef4cb52b3b800ea903 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-reassembly" \
+            test/performance/reassembly_preflight_benchmark.c 4
+      - name: Upload D-05.2 evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d05-2-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d05-2/metadata.txt
+            build/matched-d05-2/protocol-v2.0.csv
+            build/matched-d05-2/protocol-v2.1.csv
+            build/matched-d05-2/protocol-comparison.csv
+            build/matched-d05-2/library-footprint.csv
+            build/matched-reassembly/*.csv
+            build/matched-reassembly/metadata.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7
