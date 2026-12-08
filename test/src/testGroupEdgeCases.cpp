@@ -158,6 +158,21 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return header.getHeaderStatus() == ccsds::NORMAL && header.serialize().size() == 6U;
   });
 
+  tester->unitTest("Packet direction maps retain constexpr and legacy raw-value semantics.", [] {
+    static_assert(ccsds::packetTypeForDirection(ccsds::PacketDirection::Telecommand) == 1U);
+    static_assert(ccsds::packetTypeForDirection(ccsds::PacketDirection::Telemetry) == 0U);
+    static_assert(ccsds::directionForPacketType(0U) == ccsds::PacketDirection::Telemetry);
+    for (unsigned i = 0U; i <= 255U; ++i) {
+      const auto raw = static_cast<std::uint8_t>(i);
+      if (ccsds::packetTypeForDirection(static_cast<ccsds::PacketDirection>(raw))
+            != (i == 2U ? 1U : 0U)
+          || static_cast<unsigned>(ccsds::directionForPacketType(raw))
+            != (i == 0U ? 1U : 2U))
+        return false;
+    }
+    return true;
+  });
+
   tester->unitTest("Sequence count range rejection preserves Packet and Manager state.", [] {
     ccsds::Packet packet;
     packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);

@@ -21,7 +21,7 @@ ccsds_status_t ccsds_segmentation_packet_count(const size_t total_size,
 }
 
 uint16_t ccsds_sequence_next(const uint16_t sequence_count) {
-    return (uint16_t)((sequence_count + 1U) & CCSDS_SEQUENCE_COUNT_MAX);
+    return ccsds_sequence_advance_modulo(sequence_count, 1U);
 }
 
 uint16_t ccsds_sequence_after_packets(const uint16_t start_sequence_count,
@@ -30,10 +30,7 @@ uint16_t ccsds_sequence_after_packets(const uint16_t start_sequence_count,
     if (auto_sequence == 0) {
         return start_sequence_count;
     }
-    return (uint16_t)(
-        ((size_t)start_sequence_count
-         + (packet_count & (size_t)CCSDS_SEQUENCE_COUNT_MAX))
-        & (size_t)CCSDS_SEQUENCE_COUNT_MAX);
+    return ccsds_sequence_advance_modulo(start_sequence_count, packet_count);
 }
 
 ccsds_status_t ccsds_segmentation_plan(const size_t total_size,

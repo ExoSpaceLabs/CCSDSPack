@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "error.h"
 #include "primary_header.h"
+#include "packet_direction.h"
 #include "buffer.h"
 
 #ifdef __cplusplus
@@ -71,12 +72,6 @@ typedef struct ccsds_validation_report {
 typedef struct ccsds_sequence_validator {
     uint16_t state;
 } ccsds_sequence_validator_t;
-
-enum {
-    CCSDS_PACKET_DIRECTION_UNSPECIFIED = 0U,
-    CCSDS_PACKET_DIRECTION_TELEMETRY = 1U,
-    CCSDS_PACKET_DIRECTION_TELECOMMAND = 2U
-};
 
 /**
  * @brief Plain generic packet-coherence facts consumed by the C validator.
