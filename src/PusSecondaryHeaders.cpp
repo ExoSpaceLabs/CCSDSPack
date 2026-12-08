@@ -11,6 +11,10 @@
 #include <utility>
 #include "ccsdspack/detail/PusCoreFieldLists.h"
 
+// Preserve direct initialization in both TC adapters.
+#define CCSDSPACK_INTERNAL_TC_VALUE_FIELDS \
+    m_acknowledgementFlags, m_serviceType, m_serviceSubtype, m_sourceId
+
 namespace {
   ccsds::Error pusTcDecodeError(const ccsds_status_t status, const bool revisionA) {
     using ccsds::Error;
@@ -88,6 +92,55 @@ namespace {
         return Error(ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                      "PUS TM secondary-header decoding failed.");
     }
+  }
+
+  // Compile-time codec selection: no indirect calls or revision dispatch
+  // in the timed path. The C11 codec owns wire validation and encoding.
+  template <auto Size, auto Encode, typename Fields, typename Tailoring>
+  inline std::vector<std::uint8_t> encodePus(
+      const Fields &fields, const Tailoring &tailoring) {
+    std::vector<std::uint8_t> bytes(Size(&tailoring));
+    std::size_t written = 0U;
+    if (bytes.empty()
+        || Encode(&fields, &tailoring, bytes.data(), bytes.size(), &written)
+             != CCSDS_STATUS_OK
+        || written != bytes.size()) {
+      return {};
+    }
+    return bytes;
+  }
+
+  template <typename Fields, auto Decode, auto MapError, bool RevisionA,
+            typename Tailoring, typename Commit>
+  inline ccsds::ResultBool decodePus(
+      const std::vector<std::uint8_t> &data, const Tailoring &tailoring,
+      Commit &&commit) {
+    Fields fields{};
+    const auto status = Decode(data.data(), data.size(), &tailoring, &fields);
+    if (status != CCSDS_STATUS_OK) return MapError(status, RevisionA);
+
+    // All member writes are after successful checked decoding.
+    commit(fields);
+    return true;
+  }
+
+  inline void commitTcFields(const ccsds_pus_tc_fields_t &fields,
+      std::uint8_t &ack, std::uint8_t &service, std::uint8_t &subtype,
+      std::uint32_t &source) noexcept {
+    ack = fields.acknowledgement_flags;
+    service = fields.service_type;
+    subtype = fields.service_subtype;
+    source = fields.source_id;
+  }
+
+  template <typename Fields>
+  inline void commitTmCommonFields(const Fields &fields,
+      std::uint8_t &service, std::uint8_t &subtype,
+      std::uint32_t &destination, ccsds::time::CucTime &timestamp) noexcept {
+    service = fields.service_type;
+    subtype = fields.service_subtype;
+    destination = fields.destination_id;
+    timestamp = {CCSDSPACK_DETAIL_TIME_FIELDS(fields.timestamp)};
   }
 
 #ifndef CCSDS_MCU
@@ -480,16 +533,11 @@ ccsds::ResultBool ccsds::pus::rev_a::TcHeader::deserialize(
   const ccsds_pus_a_tc_tailoring_t tailoring{
     CCSDSPACK_DETAIL_ATC_FIELDS(m_sourceIdOctets, m_secondaryHeaderSpareOctets)
   };
-  ccsds_pus_tc_fields_t fields{};
-  const auto status = ccsds_pus_a_tc_decode(
-    data.data(), data.size(), &tailoring, &fields);
-  if (status != CCSDS_STATUS_OK) return pusTcDecodeError(status, true);
-
-  m_acknowledgementFlags = fields.acknowledgement_flags;
-  m_serviceType = fields.service_type;
-  m_serviceSubtype = fields.service_subtype;
-  m_sourceId = fields.source_id;
-  return true;
+  return decodePus<ccsds_pus_tc_fields_t, ccsds_pus_a_tc_decode,
+                   pusTcDecodeError, true>(data, tailoring, [this](const auto &fields) {
+    commitTcFields(fields, m_acknowledgementFlags, m_serviceType,
+                   m_serviceSubtype, m_sourceId);
+  });
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_a::TcHeader::serialize() const {
@@ -497,20 +545,10 @@ std::vector<std::uint8_t> ccsds::pus::rev_a::TcHeader::serialize() const {
     CCSDSPACK_DETAIL_ATC_FIELDS(m_sourceIdOctets, m_secondaryHeaderSpareOctets)
   };
   const ccsds_pus_tc_fields_t fields{
-    m_acknowledgementFlags,
-    m_serviceType,
-    m_serviceSubtype,
-    m_sourceId
+    CCSDSPACK_INTERNAL_TC_VALUE_FIELDS
   };
-  std::vector<std::uint8_t> bytes(ccsds_pus_a_tc_encoded_size(&tailoring));
-  std::size_t written = 0U;
-  if (bytes.empty()
-      || ccsds_pus_a_tc_encode(&fields, &tailoring, bytes.data(), bytes.size(), &written)
-           != CCSDS_STATUS_OK
-      || written != bytes.size()) {
-    return {};
-  }
-  return bytes;
+  return encodePus<ccsds_pus_a_tc_encoded_size, ccsds_pus_a_tc_encode>(
+    fields, tailoring);
 }
 
 ccsds::pus::rev_a::TmHeader::TmHeader()
@@ -546,17 +584,12 @@ ccsds::ResultBool ccsds::pus::rev_a::TmHeader::deserialize(
       m_packetSubcounterPresent, m_timestampPresent, m_cuc,
       m_secondaryHeaderSpareOctets)
   };
-  ccsds_pus_a_tm_fields_t fields{};
-  const auto status = ccsds_pus_a_tm_decode(
-    data.data(), data.size(), &tailoring, &fields);
-  if (status != CCSDS_STATUS_OK) return pusTmDecodeError(status, true);
-
-  m_serviceType = fields.service_type;
-  m_serviceSubtype = fields.service_subtype;
-  m_packetSubcounter = fields.packet_subcounter;
-  m_destinationId = fields.destination_id;
-  m_timestamp = {CCSDSPACK_DETAIL_TIME_FIELDS(fields.timestamp)};
-  return true;
+  return decodePus<ccsds_pus_a_tm_fields_t, ccsds_pus_a_tm_decode,
+                   pusTmDecodeError, true>(data, tailoring, [this](const auto &fields) {
+    commitTmCommonFields(fields, m_serviceType, m_serviceSubtype,
+                         m_destinationId, m_timestamp);
+    m_packetSubcounter = fields.packet_subcounter;
+  });
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_a::TmHeader::serialize() const {
@@ -573,15 +606,8 @@ std::vector<std::uint8_t> ccsds::pus::rev_a::TmHeader::serialize() const {
     m_destinationId,
     {CCSDSPACK_DETAIL_TIME_FIELDS(m_timestamp)}
   };
-  std::vector<std::uint8_t> bytes(ccsds_pus_a_tm_encoded_size(&tailoring));
-  std::size_t written = 0U;
-  if (bytes.empty()
-      || ccsds_pus_a_tm_encode(&fields, &tailoring, bytes.data(), bytes.size(), &written)
-           != CCSDS_STATUS_OK
-      || written != bytes.size()) {
-    return {};
-  }
-  return bytes;
+  return encodePus<ccsds_pus_a_tm_encoded_size, ccsds_pus_a_tm_encode>(
+    fields, tailoring);
 }
 
 #ifndef CCSDS_MCU
@@ -627,35 +653,20 @@ ccsds::pus::rev_c::TcHeader::TcHeader(
 ccsds::ResultBool ccsds::pus::rev_c::TcHeader::deserialize(
     const std::vector<std::uint8_t> &data) {
   const ccsds_pus_c_tc_tailoring_t tailoring{m_secondaryHeaderSpareOctets};
-  ccsds_pus_tc_fields_t fields{};
-  const auto status = ccsds_pus_c_tc_decode(
-    data.data(), data.size(), &tailoring, &fields);
-  if (status != CCSDS_STATUS_OK) return pusTcDecodeError(status, false);
-
-  m_acknowledgementFlags = fields.acknowledgement_flags;
-  m_serviceType = fields.service_type;
-  m_serviceSubtype = fields.service_subtype;
-  m_sourceId = fields.source_id;
-  return true;
+  return decodePus<ccsds_pus_tc_fields_t, ccsds_pus_c_tc_decode,
+                   pusTcDecodeError, false>(data, tailoring, [this](const auto &fields) {
+    commitTcFields(fields, m_acknowledgementFlags, m_serviceType,
+                   m_serviceSubtype, m_sourceId);
+  });
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_c::TcHeader::serialize() const {
   const ccsds_pus_c_tc_tailoring_t tailoring{m_secondaryHeaderSpareOctets};
   const ccsds_pus_tc_fields_t fields{
-    m_acknowledgementFlags,
-    m_serviceType,
-    m_serviceSubtype,
-    m_sourceId
+    CCSDSPACK_INTERNAL_TC_VALUE_FIELDS
   };
-  std::vector<std::uint8_t> bytes(ccsds_pus_c_tc_encoded_size(&tailoring));
-  std::size_t written = 0U;
-  if (bytes.empty()
-      || ccsds_pus_c_tc_encode(&fields, &tailoring, bytes.data(), bytes.size(), &written)
-           != CCSDS_STATUS_OK
-      || written != bytes.size()) {
-    return {};
-  }
-  return bytes;
+  return encodePus<ccsds_pus_c_tc_encoded_size, ccsds_pus_c_tc_encode>(
+    fields, tailoring);
 }
 
 ccsds::pus::rev_c::TmHeader::TmHeader()
@@ -697,18 +708,13 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::deserialize(
     CCSDSPACK_DETAIL_CTM_FIELDS(m_timestampPresent, m_cuc,
       m_secondaryHeaderSpareOctets)
   };
-  ccsds_pus_c_tm_fields_t fields{};
-  const auto status = ccsds_pus_c_tm_decode(
-    data.data(), data.size(), &tailoring, &fields);
-  if (status != CCSDS_STATUS_OK) return pusTmDecodeError(status, false);
-
-  m_timeReferenceStatus = fields.time_reference_status;
-  m_serviceType = fields.service_type;
-  m_serviceSubtype = fields.service_subtype;
-  m_messageTypeCounter = fields.message_type_counter;
-  m_destinationId = fields.destination_id;
-  m_timestamp = {CCSDSPACK_DETAIL_TIME_FIELDS(fields.timestamp)};
-  return true;
+  return decodePus<ccsds_pus_c_tm_fields_t, ccsds_pus_c_tm_decode,
+                   pusTmDecodeError, false>(data, tailoring, [this](const auto &fields) {
+    commitTmCommonFields(fields, m_serviceType, m_serviceSubtype,
+                         m_destinationId, m_timestamp);
+    m_timeReferenceStatus = fields.time_reference_status;
+    m_messageTypeCounter = fields.message_type_counter;
+  });
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_c::TmHeader::serialize() const {
@@ -725,15 +731,8 @@ std::vector<std::uint8_t> ccsds::pus::rev_c::TmHeader::serialize() const {
     m_destinationId,
     {CCSDSPACK_DETAIL_TIME_FIELDS(m_timestamp)}
   };
-  std::vector<std::uint8_t> bytes(ccsds_pus_c_tm_encoded_size(&tailoring));
-  std::size_t written = 0U;
-  if (bytes.empty()
-      || ccsds_pus_c_tm_encode(&fields, &tailoring, bytes.data(), bytes.size(), &written)
-           != CCSDS_STATUS_OK
-      || written != bytes.size()) {
-    return {};
-  }
-  return bytes;
+  return encodePus<ccsds_pus_c_tm_encoded_size, ccsds_pus_c_tm_encode>(
+    fields, tailoring);
 }
 
 #ifndef CCSDS_MCU
@@ -775,6 +774,7 @@ ccsds::pus::rev_c::TmHeader::clonePus() const {
   return std::make_shared<TmHeader>(*this);
 }
 
+#undef CCSDSPACK_INTERNAL_TC_VALUE_FIELDS
 #undef CCSDSPACK_DETAIL_CUC_FIELDS
 #undef CCSDSPACK_DETAIL_TIME_FIELDS
 #undef CCSDSPACK_DETAIL_ATC_FIELDS
