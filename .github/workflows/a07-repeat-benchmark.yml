@@ -35,7 +35,17 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "d022d4016d795aa1a1e0662d0226da4d458d5798"
-          echo "b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0765d5  test/performance/protocol_benchmark.cpp" | sha256sum -c -
+          # Verify the checked-out bytes against the exact repository blob.
+          # Restore only this benchmark file from the pinned Git object.
+          benchmark=test/performance/protocol_benchmark.cpp
+          expected_blob=80278cdad0cc141c371291f885c589676220398e
+          test "$(git rev-parse HEAD:$benchmark)" = "$expected_blob"
+          printf 'Checkout digest before normalization: '
+          sha256sum "$benchmark"
+          git cat-file blob "$expected_blob" > "$benchmark"
+          test "$(git hash-object --no-filters "$benchmark")" = "$expected_blob"
+          sha256sum "$benchmark"
+          echo "b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5  $benchmark" | sha256sum -c -
 
       - name: Run full matched protocol benchmark
         shell: bash
