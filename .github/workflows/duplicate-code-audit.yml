@@ -2,7 +2,7 @@ name: Duplicate code audit
 on:
   push:
     branches:
-      - test/v2.2-duplicate-code-audit
+      - test/v2.2-duplicate-audit-checkpoint
     paths:
       - '.github/workflows/duplicate-code-audit.yml'
       - 'test/audit/duplicate_code_audit.py'
@@ -20,17 +20,17 @@ jobs:
       - name: Checkout pinned integrated source
         uses: actions/checkout@v7
         with:
-          ref: 3fa6776f395b0a6c027966449e9e4789ecd3cda1
+          ref: db76decef5ec8c04159e50ef4cb52b3b800ea903
           path: subject
           persist-credentials: false
       - name: Scan tracked source, headers, tests, examples and build scripts
         run: |
-          test "$(git -C subject rev-parse HEAD)" = "3fa6776f395b0a6c027966449e9e4789ecd3cda1"
+          test "$(git -C subject rev-parse HEAD)" = "db76decef5ec8c04159e50ef4cb52b3b800ea903"
           python3 harness/test/audit/duplicate_code_audit.py subject audit-results
       - name: Upload complete clone inventory
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-duplicate-audit-3fa6776f395b0a6c027966449e9e4789ecd3cda1
+          name: ccsdspack-duplicate-audit-db76decef5ec8c04159e50ef4cb52b3b800ea903
           path: audit-results/clone-inventory.json
           if-no-files-found: error
           retention-days: 30
