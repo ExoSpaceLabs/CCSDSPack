@@ -748,7 +748,7 @@ independent of this change.
 
 ### Direct C benchmark measurement utilities (D-11)
 
-The direct PUS and packet preflight benchmark sources share the hosted-only
+The direct PUS, packet preflight and reassembly benchmark sources share the hosted-only
 `c_benchmark_measurement.h` for the monotonic timer, failure checking and CSV
 row reporting. Independent wire checks, timed operations, sinks, warmups,
 iterations and CSV column/operation names remain specific to each benchmark.

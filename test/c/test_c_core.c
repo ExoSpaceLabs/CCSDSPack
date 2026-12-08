@@ -284,7 +284,66 @@ static int test_report_lookup_and_spare_boundaries(void) {
     return 0;
 }
 
+static int test_reassembly_preflight_precedence(void) {
+    ccsds_reassembly_state_t state;
+    ccsds_primary_header_t header = {0U, 0U, 0U, 42U, 3U, 16383U, 0U};
+    const uint8_t input[] = {0xA5U};
+    const ccsds_buffer_view_t data = {input, 1U};
+    uint8_t output[2] = {0xEEU, 0xEEU};
+    size_t written = 99U;
+    int complete = 99;
+    ccsds_reassembly_reset(&state, 1);
+    header.sequence_flags = 4U;
+    if (ccsds_reassembly_accept(&state, &header, data, NULL, 0U, &written, &complete)
+          != CCSDS_STATUS_INVALID_HEADER_DATA
+        || ccsds_sequence_validator_accept(&state.sequence, &header)
+          != CCSDS_STATUS_INVALID_HEADER_DATA
+        || state.sequence.state != 0U || state.written != 0U
+        || written != 99U || complete != 99) return 1;
+    header.sequence_flags = 0U;
+    if (ccsds_reassembly_accept(&state, &header, data, output, 0U, &written, &complete)
+          != CCSDS_STATUS_BUFFER_TOO_SMALL
+        || ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_VALIDATION_FAILURE
+        || state.sequence.state != 0U || state.written != 0U
+        || output[0] != 0xEEU || output[1] != 0xEEU
+        || written != 99U || complete != 99) return 1;
+    header.sequence_flags = 3U;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_OK
+        || written != 1U || complete != 1 || state.written != 1U
+        || ccsds_sequence_validator_expected_count(&state.sequence) != 0U
+        || output[0] != 0xA5U || output[1] != 0xEEU) return 1;
+    header.sequence_count = 0U;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_OK || state.written != 2U
+        || ccsds_sequence_validator_expected_count(&state.sequence) != 1U
+        || output[1] != 0xA5U) return 1;
+    /* Disabling sequence validation never disables primary-header
+       validation and must preserve the previous sequence state. */
+    ccsds_reassembly_reset(&state, 0);
+    state.sequence.state = 0xC123U;
+    written = 99U;
+    complete = 99;
+    header.sequence_flags = 4U;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_INVALID_HEADER_DATA
+        || state.sequence.state != 0xC123U || state.written != 0U
+        || written != 99U || complete != 99) return 1;
+    header.sequence_flags = 0U;
+    header.sequence_count = 0x3FFFU;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_OK
+        || state.sequence.state != 0xC123U || state.written != 1U
+        || written != 1U || complete != 0) return 1;
+    return 0;
+}
+
 int main(void) {
+    if (test_reassembly_preflight_precedence() != 0) {
+        fputs("reassembly preflight mismatch\n", stderr);
+        return 1;
+    }
     if (test_report_lookup_and_spare_boundaries() != 0) {
         fputs("report lookup/spare boundary mismatch\n", stderr);
         return 1;
