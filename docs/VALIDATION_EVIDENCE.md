@@ -11,7 +11,7 @@ This matrix records how the public `ccsds::ValidationCode` surface is exercised 
 | `PrimaryHeader` | direct invalid Header state in `testGroupEvidence.cpp` |
 | `PacketVersion` | direct non-zero Space Packet version in `testGroupEvidence.cpp` |
 | `PacketDataLength` | incoherent encoded length in `testGroupValidator.cpp` and bounded parser negatives |
-| `Crc16` | application-data corruption after finalization in `testGroupValidator.cpp`; parser CRC corruption tests |
+| `Crc16` | application-data corruption after finalization in `testGroupValidator.cpp`; parser CRC corruption; v2.2 custom-parameter and independent primary/secondary/application span mutation vectors (#202/#218) |
 | `SecondaryHeaderPresence` | direct flag/object mismatch in `testGroupEvidence.cpp` |
 | `SecondaryHeaderDirection` | primary Packet Type corrupted against concrete PUS direction in `testGroupValidator.cpp` |
 | `SequenceFlags` | continuation without open sequence and unsegmented-before-close cases in `testGroupValidator.cpp` |
@@ -20,7 +20,7 @@ This matrix records how the public `ccsds::ValidationCode` surface is exercised 
 | `SegmentationClass` | segmented packet against unsegmented template in `testGroupValidator.cpp` |
 | `TemplatePacketErrorControl` | template/packet PEC mismatch in `testGroupValidator.cpp` |
 | `TemplateSecondaryHeader` | template/PUS tailoring mismatch in `testGroupValidator.cpp` |
-| `PusHeader` | positive classification check emitted only after an installed header reports `isPusHeader()==true`; not a meaningful negative state by design |
+| `PusHeader` | positive classification; v2.2 adversarial legacy PUS classifier spoof is rejected without a concrete typed view in `testGroupValidator.cpp` (#202) |
 | `PusRevision` | invalid concrete PUS revision fixture in `testGroupEvidence.cpp` |
 | `PusDirection` | invalid concrete PUS direction fixture in `testGroupEvidence.cpp` |
 | `PusPacketType` | invalid direction fixture in `testGroupEvidence.cpp` and primary Packet Type corruption in `testGroupValidator.cpp` |

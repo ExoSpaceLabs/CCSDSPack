@@ -96,13 +96,12 @@ The recorded evidence includes:
 
 Broader matched PUS/CUC/Validator/Manager/stream performance characterization
 was completed in issue #163. The measured CUC wrapper regression remains tracked
-in issue #166 as a focused optimization follow-up. Neither performance work item
+in historical issue #166, now closed for the approved bounded/owning dual-API design. Neither performance work item
 changes the CCSDS/ECSS conformance boundary.
 
 The current **v2.2 development tree** is not covered by the frozen v2.1
 physical results. Its [deep architecture audit](docs/V2_2_ARCHITECTURE_AUDIT.md)
-identifies open source-level correctness and safety issues; physical v2.2
-qualification must use a new frozen source/build/harness identity.
+records the historical issues and subsequent integrated dispositions. Physical v2.2 qualification must use a new frozen source/build/harness identity. The current development review is not a new release claim.
 
 Detailed scope and traceability are maintained in:
 

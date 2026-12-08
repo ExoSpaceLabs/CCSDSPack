@@ -67,6 +67,29 @@ The CUC codec supports:
 
 The codec stores numeric coarse/fine counters. Calendar conversion, leap-second handling, agency-epoch definition, and time correlation remain outside scope.
 
+## Normative versus codec tailoring boundary
+
+ECSS-E-70-41A (30 January 2003), 5.3.3 and 5.4.3, defines the
+direction-specific version-1 fields, including the reserved leading bit
+and TM spare nibble. ECSS-E-ST-70-41C (15 April 2016), 7.4.4.1
+(Figure 7-9) and 7.4.3.1 (Figure 7-7), defines the version-2 layouts
+with fixed 16-bit identifiers. CUC basic field encoding follows CCSDS
+301.0-B-4 EC1, 3.1.1 and 3.2.1–3.2.2; extended P-fields and time
+correlation are not claimed.
+
+The generic Packet PEC setting does not establish full ECSS compliance:
+PUS-A TC requires a mission-selected 16-bit PEC (5.3.3); PUS-C TC
+requires a 16-bit checksum selected for the mission (7.4.4.2d–e),
+whereas TM checksum use is mission dependent (7.4.3.2).
+CRC-disabled TC and non-mission-selected CRC parameters are generic codec
+capabilities, not automatically compliant PUS telecommands. ISO checksum
+and complete application-service/padding rules are not implemented as
+a complete PUS service profile. PUS-C ordinary TM time tagging is
+required by 7.4.3.1j–k; timestamp-disabled PUS-C TM is a library layout
+option, not the complete unmodified ordinary-TM layout. Mission
+tailoring must resolve any deviations explicitly. No change to wire
+behavior or existing accepted library layouts is implied by this note.
+
 ## Packet integration
 
 Installing a directional PUS header synchronizes the CCSDS secondary-header flag and Packet Type. Serialization and parsing enforce the concrete header direction, field sizes, reserved bits, spare bytes, identifiers, optional fields, and active CUC configuration.
@@ -79,7 +102,7 @@ Packet error control is validated independently of PUS tailoring. `PacketErrorCo
 
 Validation is read-only with respect to the Packet and secondary header. The Validator owns only its sequence-stream validation state.
 
-All 26 public `ValidationCode` entries are traced in `docs/VALIDATION_EVIDENCE.md`. Direct fixtures added for release hardening cover previously implicit primary-header, Packet Version, secondary-header presence, PUS revision/direction/tailoring, TM destination ID, and PUS-C time-reference status failures. `PusHeader` is documented as a positive classification entry rather than given a contrived impossible failure fixture.
+All 26 public `ValidationCode` entries are traced in `docs/VALIDATION_EVIDENCE.md`. Direct fixtures added for release hardening cover previously implicit primary-header, Packet Version, secondary-header presence, PUS revision/direction/tailoring, TM destination ID, and PUS-C time-reference status failures. The v2.2 subtype-hardening tests additionally exercise the negative legacy-classifier spoof path for `PusHeader`.
 
 ## Robustness
 
