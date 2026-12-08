@@ -1,0 +1,117 @@
+name: D-04 primary matched benchmark repetitions
+
+on:
+  push:
+    branches:
+      - perf/v2.2-d04-primary-repeat-qualification
+    paths:
+      - '.github/workflows/d04-primary-repeat-benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  matched:
+    name: Matched D-04 primary run ${{ matrix.repetition }}
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        repetition: [2, 3, 4, 5]
+    steps:
+      - name: Checkout exact qualified implementation
+        uses: actions/checkout@v7
+        with:
+          ref: be46968198f8e7058a663fe15c0a19efbe343b88
+          persist-credentials: false
+
+      - name: Install base build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake make gcc g++
+
+      - name: Verify source and benchmark identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "be46968198f8e7058a663fe15c0a19efbe343b88"
+          # Verify the checked-out bytes against the exact repository blob.
+          # Restore only this benchmark file from the pinned Git object.
+          benchmark=test/performance/protocol_benchmark.cpp
+          expected_blob=80278cdad0cc141c371291f885c589676220398e
+          test "$(git rev-parse HEAD:$benchmark)" = "$expected_blob"
+          printf 'Checkout digest before normalization: '
+          sha256sum "$benchmark"
+          git cat-file blob "$expected_blob" > "$benchmark"
+          test "$(git hash-object --no-filters "$benchmark")" = "$expected_blob"
+          sha256sum "$benchmark"
+          echo "b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5  $benchmark" | sha256sum -c -
+
+      - name: Run full matched protocol benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 9bc14d3443d343374d5059a54982a155a1a77372 \
+            --candidate be46968198f8e7058a663fe15c0a19efbe343b88 \
+            --output-dir "$PWD/build/matched-d04-primary"
+          test "$(wc -l < build/matched-d04-primary/protocol-comparison.csv)" -eq 22
+          printf 'repetition=%s\nworkflow_run_id=%s\nworkflow_run_attempt=%s\n' \
+            "${{ matrix.repetition }}" "${{ github.run_id }}" "${{ github.run_attempt }}" \
+            >> build/matched-d04-primary/metadata.txt
+
+      - name: Upload full comparison
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d04-primary-run-${{ matrix.repetition }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/matched-d04-primary/metadata.txt
+            build/matched-d04-primary/protocol-v2.0.csv
+            build/matched-d04-primary/protocol-v2.1.csv
+            build/matched-d04-primary/protocol-comparison.csv
+            build/matched-d04-primary/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
+
+  codegen:
+    name: Primary adapter compiled-code diagnostics
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: be46968198f8e7058a663fe15c0a19efbe343b88
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Capture matched Release assembly
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$PWD/codegen"
+          out="$PWD/codegen"
+          gcc --version > "$out/toolchain.txt"
+          g++ --version >> "$out/toolchain.txt"
+          cmake --version >> "$out/toolchain.txt"
+          for entry in baseline:9bc14d3443d343374d5059a54982a155a1a77372 candidate:be46968198f8e7058a663fe15c0a19efbe343b88; do
+            label="${entry%%:*}"
+            sha="${entry#*:}"
+            git worktree add --detach "$RUNNER_TEMP/$label" "$sha"
+            src="$RUNNER_TEMP/$label"
+            test "$(git -C "$src" rev-parse HEAD)" = "$sha"
+            cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+            cmake --build "$src/build" --parallel 2
+            cp "$src/build/compile_commands.json" "$out/$label-compile_commands.json"
+            so="$(find "$src/build" -type f -name libccsdspack.so | head -n 1)"
+            test -n "$so"
+            objdump -d -C "$so" > "$out/$label-disassembly.txt"
+            nm -C -S --size-sort "$so" > "$out/$label-symbols.txt"
+            sha256sum "$so" > "$out/$label-library.sha256"
+            echo "$label $sha"
+            grep -E 'Manager::getApplicationData|toCoreHeader|fromCoreHeader' "$out/$label-symbols.txt" || true
+          done
+      - name: Upload compiled-code evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: d04-primary-codegen-${{ github.run_id }}
+          path: codegen/
+          if-no-files-found: error
+          retention-days: 30
