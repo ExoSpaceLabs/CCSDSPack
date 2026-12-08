@@ -158,6 +158,93 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return header.getHeaderStatus() == ccsds::NORMAL && header.serialize().size() == 6U;
   });
 
+  tester->unitTest("Sequence count range rejection preserves Packet and Manager state.", [] {
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 1U, ccsds::UNSEGMENTED, 0U, 0U}));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    TEST_VOID(packet.setSequenceCount(16383U));
+    const std::vector<std::uint8_t> expected{0U, 1U, 0xFFU, 0xFFU, 0U, 0U, 0xA5U};
+    const auto before = packet.serialize();
+    if (!before || before.value() != expected) return false;
+    for (const std::uint16_t invalid : {std::uint16_t{16384U}, std::uint16_t{65535U}}) {
+      const auto bad = packet.setSequenceCount(invalid);
+      if (bad || bad.error().code() != ccsds::INVALID_HEADER_DATA
+          || bad.error().message() != "Unable to set sequence count above 16383"
+          || packet.getPrimaryHeader().getHeaderStatus() != ccsds::NORMAL
+          || packet.getPrimaryHeader().getSequenceCount() != 16383U
+          || packet.getPacketErrorControlMode() != ccsds::PacketErrorControlMode::None)
+        return false;
+      const auto after = packet.serialize();
+      if (!after || after.value() != expected) return false;
+    }
+    ccsds::Manager manager;
+    manager.setAutoSequenceCountEnable(false);
+    TEST_VOID(manager.setSequenceCount(16383U));
+    const auto noTemplate = manager.setSequenceCount(16384U);
+    if (noTemplate || noTemplate.error().code() != ccsds::INVALID_HEADER_DATA
+        || noTemplate.error().message() != "Unable to set Manager sequence count above 16383"
+        || manager.getSequenceCount() != 16383U || manager.getAutoSequenceCountEnable())
+      return false;
+    TEST_VOID(manager.setPacketTemplate(packet));
+    const auto bad = manager.setSequenceCount(65535U);
+    if (bad || bad.error().code() != ccsds::INVALID_HEADER_DATA
+        || bad.error().message() != "Unable to set Manager sequence count above 16383"
+        || manager.getSequenceCount() != 16383U || manager.getAutoSequenceCountEnable())
+      return false;
+    const auto templateWire = manager.getPacketTemplate();
+    if (!templateWire || templateWire.value() != expected) return false;
+    TEST_VOID(manager.setSequenceCount(0U));
+    return manager.getSequenceCount() == 0U && !manager.getAutoSequenceCountEnable();
+  });
+
+  tester->unitTest("Primary-header word packing retains fixed wire bytes and Manager binding.", [] {
+    ccsds::Header header;
+    TEST_VOID(header.setData(ccsds::PrimaryHeader{
+      7U, 1U, 1U, 2047U, ccsds::UNSEGMENTED, 16383U, 0x1234U}));
+    const std::vector<std::uint8_t> expected{0xFFU, 0xFFU, 0xFFU, 0xFFU, 0x12U, 0x34U};
+    if (header.serialize() != expected || header.getFullHeader() != UINT64_C(0xFFFFFFFF1234))
+      return false;
+    const auto bad = header.setSequenceCount(16384U);
+    if (bad || header.getHeaderStatus() != ccsds::INVALID
+        || !header.serialize().empty() || header.getFullHeader() != 0U) return false;
+    TEST_VOID(header.setSequenceCount(16383U));
+    if (header.serialize() != expected) return false;
+
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U}));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    ccsds::Manager manager;
+    TEST_VOID(manager.setPacketTemplate(packet));
+    manager.setAutoValidateEnable(false);
+    TEST_VOID(manager.addPacket(packet));
+
+    // Isolate each identifier field, with general packet validation disabled.
+    const ccsds::PrimaryHeader different[] = {
+      {1U, 0U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 1U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 0U, 1U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 0U, 0U, 0x124U, ccsds::UNSEGMENTED, 4U, 0U}
+    };
+    for (const auto &fields : different) {
+      auto candidate = packet;
+      TEST_VOID(candidate.setPrimaryHeader(fields));
+      const auto rejected = manager.addPacket(candidate);
+      if (rejected || rejected.error().code() != ccsds::INVALID_HEADER_DATA
+          || rejected.error().message() !=
+            "Packet identifier does not match the Manager-bound stream identifier"
+          || manager.getTotalPacketsSize() != 1U) return false;
+    }
+    // Sequence fields and data length are not part of the bound identifier.
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 0x123U, ccsds::FIRST_SEGMENT, 16383U, 9U}));
+    TEST_VOID(manager.addPacket(packet));
+    return manager.getTotalPacketsSize() == 2U;
+  });
+
   tester->unitTest("Packed primary header derives idle APID status", []() {
     ccsds::Header header;
     TEST_VOID(header.setData(static_cast<std::uint64_t>(ccsds::IDLE_APID) << 32));
@@ -176,6 +263,43 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return !result && !serialized
            && serialized.error().code() == ccsds::INVALID_HEADER_DATA
            && packet.getPrimaryHeaderBytes().empty();
+  });
+
+  tester->unitTest("Packet profile preflight preserves version and Idle Packet diagnostics.", [] {
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      1U, 0U, 1U, ccsds::IDLE_APID, ccsds::UNSEGMENTED, 0U, 0U}));
+    const auto version = packet.update();
+    if (version || version.error().code() != ccsds::INVALID_HEADER_DATA
+        || version.error().message() !=
+            "Cannot serialize packet: unsupported CCSDS packet version.") return false;
+    TEST_VOID(packet.getPrimaryHeader().setVersionNumber(0U));
+    const auto flag = packet.update();
+    if (flag || flag.error().code() != ccsds::INVALID_HEADER_DATA
+        || flag.error().message() !=
+            "Cannot serialize Idle Packet: secondary-header flag must be zero.") return false;
+    TEST_VOID(packet.getPrimaryHeader().setSecondaryHeaderFlag(0U));
+    const auto missing = packet.update();
+    if (missing || missing.error().code() != ccsds::INVALID_DATA
+        || missing.error().message() !=
+            "Cannot serialize Idle Packet without mission-defined idle user data.") return false;
+
+    TEST_VOID(packet.setSecondaryHeader(std::make_shared<ccsds::pus::rev_c::TcHeader>()));
+    TEST_VOID(packet.getPrimaryHeader().setSecondaryHeaderFlag(0U));
+    const auto object = packet.update();
+    if (object || object.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+        || object.error().message() !=
+            "Cannot serialize Idle Packet with a secondary header.") return false;
+
+    ccsds::Packet valid;
+    valid.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(valid.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, ccsds::IDLE_APID, ccsds::UNSEGMENTED, 0U, 0U}));
+    TEST_VOID(valid.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    const auto wire = valid.serialize();
+    return wire && wire.value() == std::vector<std::uint8_t>{
+      0x07U, 0xFFU, 0xC0U, 0x00U, 0U, 0U, 0xA5U};
   });
 
   tester->unitTest("Configuration supports the complete APID range and rejects overflow", []() {

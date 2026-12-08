@@ -4,16 +4,6 @@
 #include "ccsdspack/c/cuc.h"
 #include "ccsdspack/c/bytes.h"
 
-static uint64_t maximum_for_octets(const uint8_t octets) {
-    if (octets == 0U) {
-        return UINT64_C(0);
-    }
-    if (octets >= 8U) {
-        return UINT64_MAX;
-    }
-    return (UINT64_C(1) << ((uint64_t)octets * UINT64_C(8))) - UINT64_C(1);
-}
-
 static uint8_t cuc_pfield(const ccsds_cuc_config_t *config) {
     const uint8_t epoch_bits =
         config->epoch == CCSDS_CUC_EPOCH_CCSDS_1958_TAI ? 0x10U : 0x20U;
@@ -34,10 +24,11 @@ ccsds_status_t ccsds_cuc_validate(const ccsds_cuc_config_t *config) {
         && config->pfield_mode != CCSDS_CUC_PFIELD_EXPLICIT) {
         return CCSDS_STATUS_CUC_INVALID_PFIELD_MODE;
     }
-    if (config->coarse_octets < 1U || config->coarse_octets > 4U) {
+    if (config->coarse_octets < CCSDS_CUC_COARSE_OCTETS_MIN
+        || config->coarse_octets > CCSDS_CUC_COARSE_OCTETS_MAX) {
         return CCSDS_STATUS_CUC_INVALID_COARSE_WIDTH;
     }
-    if (config->fine_octets > 3U) {
+    if (config->fine_octets > CCSDS_CUC_FINE_OCTETS_MAX) {
         return CCSDS_STATUS_CUC_INVALID_FINE_WIDTH;
     }
     return CCSDS_STATUS_OK;
@@ -69,10 +60,10 @@ ccsds_status_t ccsds_cuc_encode(const ccsds_cuc_time_t *value,
     if (status != CCSDS_STATUS_OK) {
         return status;
     }
-    if (value->coarse > maximum_for_octets(config->coarse_octets)) {
+    if (value->coarse > ccsds_cuc_maximum_for_octets(config->coarse_octets)) {
         return CCSDS_STATUS_CUC_COARSE_OVERFLOW;
     }
-    if (value->fine > maximum_for_octets(config->fine_octets)) {
+    if (value->fine > ccsds_cuc_maximum_for_octets(config->fine_octets)) {
         return CCSDS_STATUS_CUC_FINE_OVERFLOW;
     }
 

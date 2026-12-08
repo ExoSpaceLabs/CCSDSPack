@@ -190,6 +190,26 @@ jobs:
             --baseline 132cd3ac37b3f65db69c5b9067a82498fc268167 \
             --candidate "${{ github.event.pull_request.head.sha }}" \
             --output-dir "$PWD/build/matched-v2.2-packet-validation"
+      - name: Matched A-05 pre-integration baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'fix/v2.2-a05-integrated'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 46bba6e2a50f36c84a974adbbf55bb19acb35377 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-a05"
+      - name: Upload matched A-05 performance (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'fix/v2.2-a05-integrated'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-a05-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-a05/metadata.txt
+            build/matched-a05/protocol-v2.0.csv
+            build/matched-a05/protocol-v2.1.csv
+            build/matched-a05/protocol-comparison.csv
+            build/matched-a05/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7

@@ -163,7 +163,7 @@ int ccsds_sequence_flags_valid(const ccsds_sequence_validator_t *validator,
 
 int ccsds_sequence_count_valid(const ccsds_sequence_validator_t *validator,
                                const uint16_t sequence_count) {
-    if (validator == NULL || sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (validator == NULL || !ccsds_sequence_count_is_representable(sequence_count)) {
         return 0;
     }
     return !ccsds_sequence_validator_initialized(validator)
@@ -231,7 +231,7 @@ ccsds_status_t ccsds_validate_packet_coherence(
     }
 
     status = set_check(report, CCSDS_VALIDATION_PACKET_VERSION,
-                       input->header.version_number == 0U);
+                       ccsds_packet_version_is_supported(input->header.version_number));
     if (status != CCSDS_STATUS_OK) return status;
 
     packet_data_field_size =
@@ -351,7 +351,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
 
     if (input->direction == CCSDS_PACKET_DIRECTION_TELECOMMAND) {
         status = set_check(report, CCSDS_VALIDATION_PUS_ACKNOWLEDGEMENT,
-                           input->acknowledgement_flags <= 0x0FU);
+                           ccsds_pus_acknowledgement_flags_is_valid(input->acknowledgement_flags));
         if (status != CCSDS_STATUS_OK) return status;
         return set_check(
             report, CCSDS_VALIDATION_PUS_SOURCE_ID,
@@ -381,7 +381,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
         if (input->revision == 2U) {
             return set_check(
                 report, CCSDS_VALIDATION_PUS_TIME_REFERENCE_STATUS,
-                input->time_reference_status <= 0x0FU);
+                ccsds_pus_time_reference_status_is_valid(input->time_reference_status));
         }
     }
 

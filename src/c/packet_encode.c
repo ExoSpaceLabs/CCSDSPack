@@ -53,16 +53,15 @@ static ccsds_status_t validate_packet_data_field(
         return CCSDS_STATUS_INVALID_DATA;
     }
 
-    if (header->version_number != 0U) {
+    if (!ccsds_packet_version_is_supported(header->version_number)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
-    if (header->apid == CCSDS_IDLE_APID) {
-        if (header->secondary_header_flag != 0U) {
-            return CCSDS_STATUS_INVALID_HEADER_DATA;
-        }
-        if (data_field_size == 0U) {
-            return CCSDS_STATUS_INVALID_DATA;
-        }
+    if (!ccsds_packet_idle_secondary_header_is_valid(
+            header->apid, header->secondary_header_flag)) {
+        return CCSDS_STATUS_INVALID_HEADER_DATA;
+    }
+    if (!ccsds_packet_idle_data_is_valid(header->apid, data_field_size)) {
+        return CCSDS_STATUS_INVALID_DATA;
     }
 
     *packet_data_field_size_out = packet_data_field_size;
@@ -89,7 +88,7 @@ ccsds_status_t ccsds_packet_finalize_parts(
     if (header == NULL || crc_out == NULL || serialized_size_out == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    if (sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (!ccsds_sequence_count_is_representable(sequence_count)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 

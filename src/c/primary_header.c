@@ -26,7 +26,7 @@ ccsds_status_t ccsds_primary_header_validate_ex(
         invalid = CCSDS_PRIMARY_HEADER_FIELD_APID;
     } else if (header->sequence_flags > 0x03U) {
         invalid = CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_FLAGS;
-    } else if (header->sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    } else if (!ccsds_sequence_count_is_representable(header->sequence_count)) {
         invalid = CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_COUNT;
     }
 
@@ -88,12 +88,11 @@ ccsds_status_t ccsds_primary_header_encode(const ccsds_primary_header_t *header,
         return status;
     }
 
-    packet_id = (uint16_t)(((uint16_t)header->version_number << 13U)
-             | ((uint16_t)header->type << 12U)
-             | ((uint16_t)header->secondary_header_flag << 11U)
-             | header->apid);
-    sequence = (uint16_t)(((uint16_t)header->sequence_flags << 14U)
-            | header->sequence_count);
+    packet_id = ccsds_primary_header_packet_id_word(
+        header->version_number, header->type, header->secondary_header_flag,
+        header->apid);
+    sequence = ccsds_primary_header_sequence_control_word(
+        header->sequence_flags, header->sequence_count);
 
     ccsds_store_be16(data_out, packet_id);
     ccsds_store_be16(data_out + 2U, sequence);
@@ -150,7 +149,7 @@ ccsds_status_t ccsds_packet_declared_size(const uint8_t *data,
     if (status != CCSDS_STATUS_OK) {
         return status;
     }
-    if (header.version_number != 0U) {
+    if (!ccsds_packet_version_is_supported(header.version_number)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 
