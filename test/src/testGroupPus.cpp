@@ -46,6 +46,31 @@ namespace {
     }
   };
 
+  // Probe only the legacy protected API, not the built-in C11 codecs.
+  class TcBodyProbe final : public ccsds::pus::TcSecondaryHeader {
+  public:
+    TcBodyProbe(std::uint8_t width, std::uint8_t spare, std::uint32_t source)
+      : TcSecondaryHeader(width, spare, 0x11U, 0x22U, source, 0U) {}
+    [[nodiscard]] ccsds::pus::Revision getRevision() const noexcept override {
+      return ccsds::pus::Revision::A;
+    }
+    [[nodiscard]] std::uint16_t getSize() const override { return tcSize(); }
+    [[nodiscard]] std::vector<std::uint8_t> serialize() const override {
+      std::vector<std::uint8_t> output{0x10U};
+      appendTcBody(output);
+      return output;
+    }
+    [[nodiscard]] ccsds::ResultBool deserialize(
+        const std::vector<std::uint8_t> &data) override { return parseTcBody(data, 1U); }
+    ccsds::ResultBool parseAt(const std::vector<std::uint8_t> &data, std::size_t offset) {
+      return parseTcBody(data, offset);
+    }
+    void appendTo(std::vector<std::uint8_t> &data) const { appendTcBody(data); }
+    using SecondaryHeader::appendIdentifier;
+    using SecondaryHeader::readIdentifier;
+    using SecondaryHeader::trailingSpareIsZero;
+  };
+
   class ReservedCustomHeader final : public ccsds::SecondaryHeaderAbstract {
   public:
     [[nodiscard]] ccsds::ResultBool deserialize(const std::vector<std::uint8_t> &data) override {
@@ -153,6 +178,51 @@ void testGroupPus(TestManager *tester, const std::string &description) {
            && cTc.getDirection() == ccsds::PacketDirection::Telecommand
            && cTm.getRevision() == ccsds::pus::Revision::C
            && cTm.getDirection() == ccsds::PacketDirection::Telemetry;
+  });
+
+  tester->unitTest("PUS four-bit setters preserve diagnostics and fixed wire bytes on rejection.", [] {
+    ccsds::pus::rev_a::TcHeader a;
+    ccsds::pus::rev_c::TcHeader c;
+    ccsds::pus::rev_c::TmHeader tm;
+    if (!a.setAcknowledgementFlags(15U) || !c.setAcknowledgementFlags(15U)
+        || !tm.setTimeReferenceStatus(15U)) return false;
+    const auto aWire = a.serialize();
+    const auto cWire = c.serialize();
+    const auto tmWire = tm.serialize();
+    if (aWire.empty() || cWire.empty() || tmWire.empty()
+        || aWire[0] != 0x1FU || cWire[0] != 0x2FU || tmWire[0] != 0x2FU) return false;
+    const auto badA = a.setAcknowledgementFlags(16U);
+    const auto badC = c.setAcknowledgementFlags(255U);
+    const auto badTm = tm.setTimeReferenceStatus(16U);
+    return !badA && !badC && !badTm
+        && badA.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badC.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badTm.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badA.error().message() == "PUS acknowledgement flags exceed four bits."
+        && badC.error().message() == "PUS acknowledgement flags exceed four bits."
+        && badTm.error().message() == "PUS-C time-reference status exceeds four bits."
+        && a.serialize() == aWire && c.serialize() == cWire && tm.serialize() == tmWire;
+  });
+
+  tester->unitTest("Hosted PUS four-bit config rejects wide values before narrowing.", [] {
+    const std::string path{"ccsdspack_pus_a05_wide_field.cfg"};
+    for (const auto direction : {ccsds::PacketDirection::Telecommand,
+                                 ccsds::PacketDirection::Telemetry}) {
+      const bool tc = direction == ccsds::PacketDirection::Telecommand;
+      const std::string key = tc ? "pus_acknowledgement_flags" : "pus_time_reference_status";
+      auto config = pusConfig(ccsds::pus::Revision::C, direction);
+      const auto begin = config.find(key + ":uint=");
+      if (begin == std::string::npos) return false;
+      const auto end = config.find('\n', begin);
+      config.replace(begin, end - begin, key + ":uint=256");
+      if (!writeTextFile(path, config)) return false;
+      ccsds::Packet packet;
+      const auto loaded = packet.loadFromConfigFile(path);
+      std::remove(path.c_str());
+      if (loaded || loaded.error().code() != ccsds::CONFIG_FILE_ERROR
+          || loaded.error().message().find(key) == std::string::npos) return false;
+    }
+    return true;
   });
 
   tester->unitTest("Custom header registration rejects the reserved PUS namespace.", [] {
@@ -444,6 +514,88 @@ void testGroupPus(TestManager *tester, const std::string &description) {
         return false;
     }
     return true;
+  });
+
+  tester->unitTest("Protected PUS identifier helpers share bounded C11 byte operations.", [] {
+    struct Case { std::uint8_t width; std::uint32_t id; std::vector<std::uint8_t> wire; };
+    const Case cases[] = {
+      {0U, 0U, {}}, {1U, 0xABU, {0xABU}},
+      {2U, 0x1234U, {0x12U, 0x34U}},
+      {4U, 0x12345678U, {0x12U, 0x34U, 0x56U, 0x78U}}
+    };
+    for (const auto &item : cases) {
+      std::vector<std::uint8_t> output{0xA5U};
+      TcBodyProbe::appendIdentifier(output, item.id, item.width);
+      auto expected = std::vector<std::uint8_t>{0xA5U};
+      expected.insert(expected.end(), item.wire.begin(), item.wire.end());
+      if (output != expected
+          || TcBodyProbe::readIdentifier(output, 1U, item.width) != item.id)
+        return false;
+    }
+    std::vector<std::uint8_t> output{0xA5U};
+    TcBodyProbe::appendIdentifier(output, 1U, 0U);
+    TcBodyProbe::appendIdentifier(output, 0x100U, 1U);
+    TcBodyProbe::appendIdentifier(output, 1U, 3U);
+    TcBodyProbe::appendIdentifier(output, 1U, 255U);
+    if (output != std::vector<std::uint8_t>{0xA5U}
+        || TcBodyProbe::readIdentifier(output, 0U, 2U) != 0U
+        || TcBodyProbe::readIdentifier(output, 0U, 255U) != 0U
+        || TcBodyProbe::readIdentifier(output, static_cast<std::size_t>(-1), 1U) != 0U)
+      return false;
+    TcBodyProbe noSpare(0U, 0U, 0U);
+    TcBodyProbe spare(0U, 1U, 0U);
+    return noSpare.trailingSpareIsZero({}) && !spare.trailingSpareIsZero({})
+        && spare.trailingSpareIsZero({0xA5U, 0U})
+        && !spare.trailingSpareIsZero({0xA5U, 1U});
+  });
+
+  tester->unitTest("Protected TC body rejects invalid spans and tailoring without partial updates.", [] {
+    TcBodyProbe tc(2U, 1U, 0x1234U);
+    const std::vector<std::uint8_t> expected{0x10U, 0x11U, 0x22U, 0x12U, 0x34U, 0U};
+    if (tc.serialize() != expected) return false;
+    const std::vector<std::uint8_t> incoming{0x10U, 0x33U, 0x44U, 0x56U, 0x78U, 0U};
+    if (!tc.deserialize(incoming) || tc.getServiceType() != 0x33U
+        || tc.getServiceSubtype() != 0x44U || tc.getSourceId() != 0x5678U) return false;
+    for (const auto offset : {std::size_t{2U}, incoming.size(), static_cast<std::size_t>(-1)}) {
+      const auto failure = tc.parseAt(expected, offset);
+      if (failure || failure.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || failure.error().message() !=
+             "PUS TC secondary-header size does not match its tailoring."
+          || tc.serialize() != incoming) return false;
+    }
+    auto nonzeroSpare = expected;
+    nonzeroSpare.back() = 1U;
+    const auto failure = tc.deserialize(nonzeroSpare);
+    if (failure || failure.error().message() !=
+          "PUS TC secondary-header spare octets must be zero."
+        || tc.serialize() != incoming) return false;
+
+    TcBodyProbe invalidWidth(3U, 0U, 0U);
+    TcBodyProbe overflow(1U, 0U, 0x100U);
+    std::vector<std::uint8_t> output{0xA5U};
+    invalidWidth.appendTo(output);
+    overflow.appendTo(output);
+    const auto badWidth = invalidWidth.deserialize({0x10U, 1U, 2U, 3U, 4U, 5U});
+    return output == std::vector<std::uint8_t>{0xA5U} && !badWidth
+        && badWidth.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && invalidWidth.getSourceId() == 0U;
+  });
+
+  tester->unitTest("Protected TM tails reject invalid identifiers and preserve empty tails.", [] {
+    TmTailProbe empty(0U, false, {}, 0U, 0U, {});
+    if (!empty.deserialize({}) || !empty.serialize().empty()) return false;
+    TmTailProbe invalidWidth(3U, false, {}, 0U, 0U, {});
+    TmTailProbe overflow(1U, false, {}, 0U, 0x100U, {});
+    std::vector<std::uint8_t> output{0xA5U};
+    const auto badWidth = invalidWidth.appendTo(output);
+    const auto badValue = overflow.appendTo(output);
+    const auto badDecode = invalidWidth.deserialize({1U, 2U, 3U});
+    return !badWidth && !badValue && !badDecode
+        && badWidth.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badValue.error().message() == "PUS destination ID does not fit the configured width."
+        && badDecode.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && invalidWidth.getDestinationId() == 0U
+        && output == std::vector<std::uint8_t>{0xA5U};
   });
 
   tester->unitTest("Protected TM tail helpers decode borrowed CUC and stay transactional.", [] {
@@ -854,6 +1006,72 @@ void testGroupPus(TestManager *tester, const std::string &description) {
           || packet.getDirection() != direction) return false;
     }
     return true;
+  });
+
+  tester->unitTest("Hosted PUS configuration preserves wide CUC and identifier diagnostics.", [] {
+    using ccsds::pus::Revision;
+    using ccsds::PacketDirection;
+    const auto path = std::string{"ccsdspack_pus_config_wire_limits.cfg"};
+    const auto replace = [](std::string config, const std::string &key,
+                            const std::string &line) {
+      const auto pos = config.find(key + ":");
+      if (pos == std::string::npos) return std::string{};
+      const auto end = config.find('\n', pos);
+      config.replace(pos, end - pos, line);
+      return config;
+    };
+    auto tm = pusConfig(Revision::C, PacketDirection::Telemetry);
+    tm = replace(tm, "pus_time_format", "pus_time_format:string=cuc");
+    tm += "pus_time_epoch:string=ccsds-1958-tai\n"
+          "pus_time_p_field:string=explicit\n"
+          "pus_time_coarse_octets:uint=4\n"
+          "pus_time_fine_octets:uint=3\n"
+          "pus_time_coarse:uint=4294967295\n"
+          "pus_time_fine:uint=16777215\n";
+    if (!writeTextFile(path, tm)) return false;
+    ccsds::Packet packet;
+    const auto loaded = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    if (!loaded || !packet.getSecondaryHeader()) return false;
+    const auto *header = packet.getSecondaryHeader()->asPusHeader()->asTm();
+    if (!header || header->getTimestamp() !=
+        ccsds::time::CucTime{0xFFFFFFFFULL, 0xFFFFFFULL}) return false;
+    const auto original = packet.getSecondaryHeader()->serialize();
+
+    const auto reject = [&](const std::string &config, const std::string &message,
+                             const ccsds::ErrorCode code = ccsds::CONFIG_FILE_ERROR) {
+      if (!writeTextFile(path, config)) return false;
+      const auto failure = packet.loadFromConfigFile(path);
+      std::remove(path.c_str());
+      return !failure && failure.error().code() == code
+          && failure.error().message() == message
+          && packet.getSecondaryHeader()->serialize() == original;
+    };
+    if (!reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=260"),
+                "Config: Out-of-range uint field: pus_time_coarse_octets")
+        || !reject(replace(tm, "pus_time_fine_octets", "pus_time_fine_octets:uint=259"),
+                "Config: Out-of-range uint field: pus_time_fine_octets")
+        || !reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=0"),
+                "Config: pus_time_coarse_octets must be 1..4.")
+        || !reject(replace(tm, "pus_time_fine_octets", "pus_time_fine_octets:int=-1"),
+                "Config: Invalid unsigned field: pus_time_fine_octets")
+        || !reject(replace(tm, "pus_time_coarse", "pus_time_coarse:uint=4294967296"),
+                "Config: Out-of-range uint field: pus_time_coarse")
+        || !reject(replace(tm, "pus_time_fine", "pus_time_fine:uint=16777216"),
+                "Config: Out-of-range uint field: pus_time_fine")
+        || !reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=1"),
+                "Invalid PUS TM CUC timestamp: CUC coarse time does not fit the configured width.",
+                ccsds::INVALID_SECONDARY_HEADER_DATA))
+      return false;
+    const auto tc = pusConfig(Revision::A, PacketDirection::Telecommand);
+    return reject(replace(tc, "pus_source_id_octets", "pus_source_id_octets:uint=260"),
+                  "Config: Out-of-range uint field: pus_source_id_octets")
+        && reject(replace(tc, "pus_source_id_octets", "pus_source_id_octets:uint=3"),
+                  "Config: pus_source_id_octets must be 0, 1, 2, or 4.")
+        && reject(tm + "pus_destination_id_octets:uint=4\n",
+                  "Config: PUS-C TM destination ID is fixed at two octets.")
+        && reject(tm + "pus_destination_id_octets:uint=258\n",
+                  "Config: Out-of-range uint field: pus_destination_id_octets");
   });
 
   tester->unitTest("Configuration rejects explicit CCSDS direction that contradicts PUS class identity.", [] {

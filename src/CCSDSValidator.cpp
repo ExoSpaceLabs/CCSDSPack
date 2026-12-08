@@ -62,7 +62,7 @@ namespace {
         return ccsds_pus_a_tc_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
-        return tc->getSourceIdOctets() == 2U;
+        return ccsds_pus_c_identifier_width_is_valid(tc->getSourceIdOctets()) != 0;
       }
       return false;
     }
@@ -81,7 +81,7 @@ namespace {
         return ccsds_pus_a_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
-        if (tm->getDestinationIdOctets() != 2U) return false;
+        if (!ccsds_pus_c_identifier_width_is_valid(tm->getDestinationIdOctets())) return false;
         const ccsds_pus_c_tm_tailoring_t tailoring{
           static_cast<std::uint8_t>(tm->timestampPresent() ? 1U : 0U),
           toCoreCuc(tm->getCucConfiguration()),

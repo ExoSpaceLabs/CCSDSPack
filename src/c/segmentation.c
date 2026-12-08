@@ -51,7 +51,7 @@ ccsds_status_t ccsds_segmentation_plan(const size_t total_size,
     if (plan_out == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    if (start_sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (!ccsds_sequence_count_is_representable(start_sequence_count)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 

@@ -210,10 +210,10 @@ ccsds_status_t ccsds_pus_c_tm_encode(
 
     status = ccsds_pus_c_tm_validate_tailoring(tailoring);
     if (status != CCSDS_STATUS_OK) return status;
-    if (fields->time_reference_status > 0x0FU) {
+    if (!ccsds_pus_time_reference_status_is_valid(fields->time_reference_status)) {
         return CCSDS_STATUS_PUS_INVALID_TIME_REFERENCE_STATUS;
     }
-    if (!ccsds_pus_identifier_fits(fields->destination_id, 2U)) {
+    if (!ccsds_pus_identifier_fits(fields->destination_id, CCSDS_PUS_C_IDENTIFIER_OCTETS)) {
         return CCSDS_STATUS_PUS_IDENTIFIER_OVERFLOW;
     }
 

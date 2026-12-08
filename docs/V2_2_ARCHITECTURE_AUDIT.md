@@ -288,6 +288,18 @@ heap-allocating full encode calls. Add exact error-message regression tests
 for prospective setters. PUS fixed-width checks in the Validator also
 duplicate C11 policy and need one authority.
 
+**2026-12-08 integration candidate:** #210–#215 each passed all four
+hosted workflows on their individual heads. The combined source and test
+changes have been reconciled against develop
+`46bba6e2a50f36c84a974adbbf55bb19acb35377`. See
+[C11/C++ boundary inventory](C_CPP_BOUNDARY.md) for precise head identities,
+ownership and protected-helper compatibility considerations. Source review
+confirms the listed A-05 range/packing/config rules now share C11 primitives;
+object state, schema and diagnostic precedence remain C++ responsibilities.
+A-05 is not accepted until combined hosted CI, matched performance and
+compatibility review pass and the implementation is integrated. A-07 and
+release acceptance remain independent; do not close #187.
+
 ### A-06 | P2/contract decision | C11 TM encode can partially write before error
 
 **Code:** `src/c/pus_tm.c`, both TM encoders.

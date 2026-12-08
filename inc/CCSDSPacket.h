@@ -19,6 +19,7 @@
 #include "CCSDSHeader.h"
 #include "CCSDSDataField.h"
 #include "CCSDSPacketTypes.h"
+#include "ccsdspack/c/primary_header.h"
 
 namespace ccsds {
 
@@ -304,7 +305,7 @@ namespace ccsds {
              && !m_dataField.getSecondaryHeaderFlag();
     }
 
-    static constexpr std::uint16_t SEQUENCE_COUNT_MASK = 0x3FFFU;
+    static constexpr std::uint16_t SEQUENCE_COUNT_MASK = CCSDS_SEQUENCE_COUNT_MAX;
     static constexpr std::uint16_t PACKET_ERROR_CONTROL_DISABLED_MASK = 0x8000U;
 
     Header m_primaryHeader{};

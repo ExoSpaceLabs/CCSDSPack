@@ -16,7 +16,113 @@ static int expect_status(const char *name,
     return 1;
 }
 
+static int test_sequence_count_authority(void) {
+    const uint8_t user[] = {0xA5U};
+    const uint8_t expected[] = {0x00U, 0x01U, 0xFFU, 0xFFU, 0U, 0U, 0xA5U};
+    ccsds_primary_header_t header = {0U, 0U, 0U, 1U, 3U, 0U, 0U};
+    const ccsds_buffer_view_t data = {user, sizeof(user)};
+    ccsds_primary_header_field_t field = CCSDS_PRIMARY_HEADER_FIELD_NONE;
+    ccsds_sequence_validator_t sequence = {0};
+    ccsds_segment_plan_t plan = {0};
+    uint16_t crc = 0xBEEFU;
+    size_t size = 123U;
+    size_t written = 0U;
+    uint8_t output[sizeof(expected)] = {0U};
+
+    if (!ccsds_sequence_count_is_representable(0U)
+        || !ccsds_sequence_count_is_representable(16383U)
+        || ccsds_sequence_count_is_representable(16384U)
+        || ccsds_sequence_count_is_representable(65535U)
+        || ccsds_sequence_count_is_representable(65536U)
+        || ccsds_sequence_count_is_representable(UINT64_MAX)) return 1;
+
+    header.sequence_count = 16384U;
+    if (ccsds_primary_header_validate_ex(&header, &field) != CCSDS_STATUS_INVALID_HEADER_DATA
+        || field != CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_COUNT) return 1;
+    header.sequence_count = 0U;
+    if (ccsds_packet_finalize(&header, 16384U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            NULL, &crc, &size) != CCSDS_STATUS_INVALID_HEADER_DATA
+        || header.sequence_count != 0U || crc != 0xBEEFU || size != 123U) return 1;
+    plan.sequence_count = 42U;
+    if (ccsds_segmentation_plan(1U, 1U, 0U, 16384U, 1, &plan)
+            != CCSDS_STATUS_INVALID_HEADER_DATA || plan.sequence_count != 42U) return 1;
+    ccsds_sequence_validator_reset(&sequence);
+    if (!ccsds_sequence_count_valid(&sequence, 16383U)
+        || ccsds_sequence_count_valid(&sequence, 16384U)) return 1;
+
+    if (ccsds_packet_finalize(&header, 16383U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            NULL, &crc, &size) != CCSDS_STATUS_OK
+        || ccsds_packet_encode(&header, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            crc, output, sizeof(output), &written) != CCSDS_STATUS_OK
+        || written != sizeof(expected) || memcmp(output, expected, sizeof(expected)) != 0)
+        return 1;
+    if (ccsds_sequence_validator_accept(&sequence, &header) != CCSDS_STATUS_OK
+        || !ccsds_sequence_count_valid(&sequence, 0U)
+        || ccsds_sequence_count_valid(&sequence, 16383U)) return 1;
+    return 0;
+}
+
+static int test_primary_header_word_packing(void) {
+    /* Independent bit-isolation and all-ones boundary vectors. */
+    if (ccsds_primary_header_packet_id_word(0U, 0U, 0U, 0U) != 0x0000U
+        || ccsds_primary_header_packet_id_word(7U, 0U, 0U, 0U) != 0xE000U
+        || ccsds_primary_header_packet_id_word(0U, 1U, 0U, 0U) != 0x1000U
+        || ccsds_primary_header_packet_id_word(0U, 0U, 1U, 0U) != 0x0800U
+        || ccsds_primary_header_packet_id_word(0U, 0U, 0U, 2047U) != 0x07FFU
+        || ccsds_primary_header_packet_id_word(7U, 1U, 1U, 2047U) != 0xFFFFU
+        || ccsds_primary_header_packet_id_word(0U, 1U, 1U, 0x123U) != 0x1923U
+        || ccsds_primary_header_sequence_control_word(0U, 0U) != 0x0000U
+        || ccsds_primary_header_sequence_control_word(1U, 0U) != 0x4000U
+        || ccsds_primary_header_sequence_control_word(2U, 0U) != 0x8000U
+        || ccsds_primary_header_sequence_control_word(3U, 0U) != 0xC000U
+        || ccsds_primary_header_sequence_control_word(0U, 16383U) != 0x3FFFU
+        || ccsds_primary_header_sequence_control_word(3U, 16383U) != 0xFFFFU
+        || ccsds_primary_header_sequence_control_word(3U, 42U) != 0xC02AU)
+        return 1;
+
+    {
+        const ccsds_primary_header_t h = {7U, 1U, 1U, 2047U, 3U, 16383U, 0x1234U};
+        const uint8_t expected[] = {0xFFU, 0xFFU, 0xFFU, 0xFFU, 0x12U, 0x34U};
+        uint8_t output[sizeof(expected)] = {0U};
+        uint64_t packed = 0U;
+        /* This is a logical header vector, not a valid version-zero packet. */
+        if (ccsds_primary_header_encode(&h, output, sizeof(output)) != CCSDS_STATUS_OK
+            || memcmp(output, expected, sizeof(expected)) != 0
+            || ccsds_primary_header_pack(&h, &packed) != CCSDS_STATUS_OK
+            || packed != UINT64_C(0xFFFFFFFF1234)) return 1;
+    }
+    return 0;
+}
+
 int main(void) {
+    /* Independent boundaries, including values that would truncate to valid fields. */
+    if (!ccsds_pus_acknowledgement_flags_is_valid(0U)
+        || !ccsds_pus_acknowledgement_flags_is_valid(15U)
+        || ccsds_pus_acknowledgement_flags_is_valid(16U)
+        || ccsds_pus_acknowledgement_flags_is_valid(256U)
+        || ccsds_pus_acknowledgement_flags_is_valid(UINT64_MAX)
+        || !ccsds_pus_time_reference_status_is_valid(0U)
+        || !ccsds_pus_time_reference_status_is_valid(15U)
+        || ccsds_pus_time_reference_status_is_valid(16U)
+        || ccsds_pus_time_reference_status_is_valid(256U)
+        || ccsds_pus_time_reference_status_is_valid(UINT64_MAX)
+        || !ccsds_pus_c_identifier_width_is_valid(2U)
+        || ccsds_pus_c_identifier_width_is_valid(0U)
+        || ccsds_pus_c_identifier_width_is_valid(1U)
+        || ccsds_pus_c_identifier_width_is_valid(4U)
+        || ccsds_pus_c_identifier_width_is_valid(258U)) {
+        fputs("PUS field validation boundary failure\n", stderr);
+        return 1;
+    }
+
+    if (test_sequence_count_authority() != 0) {
+        fputs("Sequence count authority regression\n", stderr);
+        return 1;
+    }
+    if (test_primary_header_word_packing() != 0) {
+        fputs("Primary-header word packing regression\n", stderr);
+        return 1;
+    }
     static const uint8_t crc_vector[] = {
         (uint8_t)'1', (uint8_t)'2', (uint8_t)'3',
         (uint8_t)'4', (uint8_t)'5', (uint8_t)'6',
@@ -35,6 +141,23 @@ int main(void) {
     uint64_t packed = 0U;
     size_t declared_size = 0U;
     int failed = 0;
+
+    /* Independent numeric limits used by the hosted loader and CUC codec. */
+    if (CCSDS_CUC_COARSE_OCTETS_MIN != 1U
+        || CCSDS_CUC_COARSE_OCTETS_MAX != 4U
+        || CCSDS_CUC_FINE_OCTETS_MAX != 3U
+        || CCSDS_PUS_IDENTIFIER_OCTETS_MAX != 4U
+        || ccsds_cuc_maximum_for_octets(0U) != UINT64_C(0)
+        || ccsds_cuc_maximum_for_octets(1U) != UINT64_C(0xFF)
+        || ccsds_cuc_maximum_for_octets(2U) != UINT64_C(0xFFFF)
+        || ccsds_cuc_maximum_for_octets(3U) != UINT64_C(0xFFFFFF)
+        || ccsds_cuc_maximum_for_octets(4U) != UINT64_C(0xFFFFFFFF)
+        || ccsds_cuc_maximum_for_octets(7U) != UINT64_C(0xFFFFFFFFFFFFFF)
+        || ccsds_cuc_maximum_for_octets(8U) != UINT64_MAX
+        || ccsds_cuc_maximum_for_octets(255U) != UINT64_MAX) {
+        fprintf(stderr, "Shared CUC/PUS numeric bounds mismatch\n");
+        failed = 1;
+    }
 
     {
         /* Field diagnostic reason comes from C11, not copied C++ limits. */

@@ -3,7 +3,9 @@
 
 #include "PusSecondaryHeaders.h"
 #include "ccsdspack/c/pus_tc.h"
+#include "ccsdspack/c/bytes.h"
 #include "ccsdspack/c/pus_tm.h"
+#include "ccsdspack/c/cuc.h"
 #include <array>
 #include <utility>
 
@@ -89,19 +91,22 @@ namespace {
 #ifndef CCSDS_MCU
   ccsds::Result<std::uint64_t> requiredUnsigned(const ccsds::Config &config,
                                                 const char *key,
-                                                const std::uint64_t maximum) {
+                                                const std::uint64_t maximum,
+                                                int (*wireValid)(std::uint64_t) = nullptr) {
     RET_IF_ERR_MSG(!config.isKey(key), ccsds::ErrorCode::CONFIG_FILE_ERROR,
                    std::string{"Config: Missing uint field: "} + key);
     const auto unsignedResult = config.get<std::uint64_t>(key);
     if (unsignedResult) {
-      RET_IF_ERR_MSG(unsignedResult.value() > maximum,
+      RET_IF_ERR_MSG(unsignedResult.value() > maximum
+                     || (wireValid && !wireValid(unsignedResult.value())),
                      ccsds::ErrorCode::CONFIG_FILE_ERROR,
                      std::string{"Config: Out-of-range uint field: "} + key);
       return unsignedResult.value();
     }
     const auto intResult = config.get<int>(key);
     RET_IF_ERR_MSG(!intResult || intResult.value() < 0
-                   || static_cast<std::uint64_t>(intResult.value()) > maximum,
+                   || static_cast<std::uint64_t>(intResult.value()) > maximum
+                   || (wireValid && !wireValid(static_cast<std::uint64_t>(intResult.value()))),
                    ccsds::ErrorCode::CONFIG_FILE_ERROR,
                    std::string{"Config: Invalid unsigned field: "} + key);
     return static_cast<std::uint64_t>(intResult.value());
@@ -142,30 +147,33 @@ bool ccsds::pus::SecondaryHeader::identifierFits(const std::uint32_t value,
 void ccsds::pus::SecondaryHeader::appendIdentifier(std::vector<std::uint8_t> &bytes,
                                                     const std::uint32_t value,
                                                     const std::uint8_t octets) {
-  for (std::uint8_t i = 0; i < octets; ++i) {
-    const auto shift = static_cast<std::uint8_t>((octets - i - 1U) * 8U);
-    bytes.push_back(static_cast<std::uint8_t>((value >> shift) & 0xFFU));
-  }
+  // The legacy void API cannot report failure. Reject invalid input
+  // before touching the destination; checked body helpers report errors.
+  if (!ccsds_pus_identifier_fits(value, octets) || octets == 0U) return;
+  std::array<std::uint8_t, sizeof(value)> encoded{};
+  ccsds_store_be_uint(encoded.data(), octets, value);
+  bytes.insert(bytes.end(), encoded.begin(), encoded.begin() + octets);
 }
 
 std::uint32_t ccsds::pus::SecondaryHeader::readIdentifier(
     const std::vector<std::uint8_t> &bytes, const std::size_t offset,
     const std::uint8_t octets) {
-  std::uint32_t result = 0U;
-  for (std::uint8_t i = 0; i < octets; ++i) {
-    result = static_cast<std::uint32_t>((result << 8U) | bytes[offset + i]);
-  }
-  return result;
+  // Check before pointer arithmetic. Zero is also the legacy return
+  // value for an absent identifier; checked parsers reject bad spans first.
+  if (!ccsds_pus_identifier_width_is_valid(octets)
+      || offset > bytes.size() || octets > bytes.size() - offset
+      || octets == 0U) return 0U;
+  return static_cast<std::uint32_t>(
+    ccsds_load_be_uint(bytes.data() + offset, octets));
 }
 
 bool ccsds::pus::SecondaryHeader::trailingSpareIsZero(
     const std::vector<std::uint8_t> &bytes) const {
-  const auto spare = static_cast<std::size_t>(m_secondaryHeaderSpareOctets);
-  if (spare > bytes.size()) return false;
-  for (std::size_t i = bytes.size() - spare; i < bytes.size(); ++i) {
-    if (bytes[i] != 0U) return false;
-  }
-  return true;
+  // Preserve the C++ empty-vector/no-spare case without passing a null
+  // pointer to the C11 predicate, which intentionally rejects null input.
+  if (bytes.empty()) return m_secondaryHeaderSpareOctets == 0U;
+  return ccsds_pus_spare_is_zero(
+    bytes.data(), bytes.size(), m_secondaryHeaderSpareOctets) != 0;
 }
 
 ccsds::pus::TcSecondaryHeader::TcSecondaryHeader(
@@ -178,7 +186,7 @@ ccsds::pus::TcSecondaryHeader::TcSecondaryHeader(
 
 ccsds::ResultBool ccsds::pus::TcSecondaryHeader::setAcknowledgementFlags(
     const std::uint8_t flags) {
-  RET_IF_ERR_MSG(flags > 0x0FU, ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_pus_acknowledgement_flags_is_valid(flags), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS acknowledgement flags exceed four bits.");
   m_acknowledgementFlags = flags;
   return true;
@@ -199,15 +207,17 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
 
   if (getRevision() == Revision::A) {
     std::uint64_t width{};
-    ASSIGN_CP(width, optionalUnsigned(config, "pus_source_id_octets", 4U, m_sourceIdOctets));
+    ASSIGN_CP(width, optionalUnsigned(config, "pus_source_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX, m_sourceIdOctets));
     RET_IF_ERR_MSG(!validIdentifierWidth(static_cast<std::uint8_t>(width)),
                    ErrorCode::CONFIG_FILE_ERROR,
                    "Config: pus_source_id_octets must be 0, 1, 2, or 4.");
     m_sourceIdOctets = static_cast<std::uint8_t>(width);
   } else if (config.isKey("pus_source_id_octets")) {
     std::uint64_t width{};
-    ASSIGN_CP(width, requiredUnsigned(config, "pus_source_id_octets", 4U));
-    RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
+    ASSIGN_CP(width, requiredUnsigned(config, "pus_source_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX));
+    RET_IF_ERR_MSG(!ccsds_pus_c_identifier_width_is_valid(width), ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TC source ID is fixed at two octets.");
   }
 
@@ -218,7 +228,8 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
   ASSIGN_CP(serviceType, requiredUnsigned(config, "pus_service_type", UINT8_MAX));
   ASSIGN_CP(serviceSubtype, requiredUnsigned(config, "pus_service_subtype", UINT8_MAX));
   ASSIGN_CP(acknowledgementFlags,
-            requiredUnsigned(config, "pus_acknowledgement_flags", 0x0FU));
+            requiredUnsigned(config, "pus_acknowledgement_flags", UINT64_MAX,
+                             ccsds_pus_acknowledgement_flags_is_valid));
   ASSIGN_CP(sourceId, requiredUnsigned(config, "pus_source_id", UINT32_MAX));
   m_serviceType = static_cast<std::uint8_t>(serviceType);
   m_serviceSubtype = static_cast<std::uint8_t>(serviceSubtype);
@@ -234,6 +245,8 @@ std::uint16_t ccsds::pus::TcSecondaryHeader::tcSize() const {
 }
 
 void ccsds::pus::TcSecondaryHeader::appendTcBody(std::vector<std::uint8_t> &bytes) const {
+  // Reject unsupported widths/overflow before modifying any caller bytes.
+  if (!identifierFits(m_sourceId, m_sourceIdOctets)) return;
   bytes.push_back(m_serviceType);
   bytes.push_back(m_serviceSubtype);
   appendIdentifier(bytes, m_sourceId, m_sourceIdOctets);
@@ -246,6 +259,14 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::parseTcBody(
                  "PUS TC secondary-header size does not match its tailoring.");
   RET_IF_ERR_MSG(!trailingSpareIsZero(data), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS TC secondary-header spare octets must be zero.");
+  RET_IF_ERR_MSG(!ccsds_pus_identifier_width_is_valid(m_sourceIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TC source-ID width must be 0, 1, 2, or 4 octets.");
+  const auto bodyEnd = data.size() - m_secondaryHeaderSpareOctets;
+  RET_IF_ERR_MSG(offset > bodyEnd
+                   || static_cast<std::size_t>(2U) + m_sourceIdOctets > bodyEnd - offset,
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TC secondary-header size does not match its tailoring.");
   const auto source = readIdentifier(data, offset + 2U, m_sourceIdOctets);
   m_serviceType = data[offset];
   m_serviceSubtype = data[offset + 1U];
@@ -297,7 +318,8 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
 
   if (getRevision() == Revision::A) {
     std::uint64_t width{};
-    ASSIGN_CP(width, optionalUnsigned(config, "pus_destination_id_octets", 4U,
+    ASSIGN_CP(width, optionalUnsigned(config, "pus_destination_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX,
                                      m_destinationIdOctets));
     RET_IF_ERR_MSG(!validIdentifierWidth(static_cast<std::uint8_t>(width)),
                    ErrorCode::CONFIG_FILE_ERROR,
@@ -305,8 +327,9 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
     m_destinationIdOctets = static_cast<std::uint8_t>(width);
   } else if (config.isKey("pus_destination_id_octets")) {
     std::uint64_t width{};
-    ASSIGN_CP(width, requiredUnsigned(config, "pus_destination_id_octets", 4U));
-    RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
+    ASSIGN_CP(width, requiredUnsigned(config, "pus_destination_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX));
+    RET_IF_ERR_MSG(!ccsds_pus_c_identifier_width_is_valid(width), ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TM destination ID is fixed at two octets.");
   }
 
@@ -342,9 +365,11 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
                      : static_cast<time::PFieldMode>(0xFFU);
       std::uint64_t coarse{};
       std::uint64_t fine{};
-      ASSIGN_CP(coarse, requiredUnsigned(config, "pus_time_coarse_octets", 4U));
-      ASSIGN_CP(fine, requiredUnsigned(config, "pus_time_fine_octets", 3U));
-      RET_IF_ERR_MSG(coarse < 1U, ErrorCode::CONFIG_FILE_ERROR,
+      ASSIGN_CP(coarse, requiredUnsigned(config, "pus_time_coarse_octets",
+                                        CCSDS_CUC_COARSE_OCTETS_MAX));
+      ASSIGN_CP(fine, requiredUnsigned(config, "pus_time_fine_octets",
+                                      CCSDS_CUC_FINE_OCTETS_MAX));
+      RET_IF_ERR_MSG(coarse < CCSDS_CUC_COARSE_OCTETS_MIN, ErrorCode::CONFIG_FILE_ERROR,
                      "Config: pus_time_coarse_octets must be 1..4.");
       m_cuc.coarseOctets = static_cast<std::uint8_t>(coarse);
       m_cuc.fineOctets = static_cast<std::uint8_t>(fine);
@@ -367,8 +392,10 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
 
   if (m_timestampPresent) {
     time::CucTime timestamp;
-    ASSIGN_CP(timestamp.coarse, requiredUnsigned(config, "pus_time_coarse", UINT32_MAX));
-    ASSIGN_CP(timestamp.fine, requiredUnsigned(config, "pus_time_fine", 0xFFFFFFU));
+    ASSIGN_CP(timestamp.coarse, requiredUnsigned(config, "pus_time_coarse",
+        ccsds_cuc_maximum_for_octets(CCSDS_CUC_COARSE_OCTETS_MAX)));
+    ASSIGN_CP(timestamp.fine, requiredUnsigned(config, "pus_time_fine",
+        ccsds_cuc_maximum_for_octets(CCSDS_CUC_FINE_OCTETS_MAX)));
     FORWARD_RESULT(setTimestamp(timestamp));
   } else {
     m_timestamp = {};
@@ -388,6 +415,9 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::appendTmTail(
     if (!encoded) return encoded.error();
     timestampSize = encoded.value();
   }
+  RET_IF_ERR_MSG(!identifierFits(m_destinationId, m_destinationIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS destination ID does not fit the configured width.");
   appendIdentifier(bytes, m_destinationId, m_destinationIdOctets);
   bytes.insert(bytes.end(), timestampBytes.begin(),
                timestampBytes.begin() + static_cast<std::ptrdiff_t>(timestampSize));
@@ -403,13 +433,17 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::parseTmTail(
                  "PUS TM secondary-header size does not match its tailoring.");
   RET_IF_ERR_MSG(!trailingSpareIsZero(data), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS TM secondary-header spare octets must be zero.");
+  RET_IF_ERR_MSG(!ccsds_pus_identifier_width_is_valid(m_destinationIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TM destination-ID width must be 0, 1, 2, or 4 octets.");
   const auto destination = readIdentifier(data, offset, m_destinationIdOctets);
   time::CucTime timestamp{};
   if (m_timestampPresent) {
     const auto timestampOffset = offset + m_destinationIdOctets;
     const auto timestampSize = time::encodedSize(m_cuc);
     ASSIGN_CP(timestamp, time::deserialize(
-      data.data() + timestampOffset, timestampSize, m_cuc));
+      data.empty() ? data.data() : data.data() + timestampOffset,
+      timestampSize, m_cuc));
   }
   // Decode is transactional with respect to both fields.
   m_destinationId = destination;
@@ -601,7 +635,7 @@ ccsds::pus::rev_c::TcHeader::TcHeader(
     TcTailoring tailoring, const std::uint8_t serviceType,
     const std::uint8_t serviceSubtype, const std::uint32_t sourceId,
     const std::uint8_t acknowledgementFlags)
-  : TcSecondaryHeader(2U, tailoring.secondaryHeaderSpareOctets, serviceType,
+  : TcSecondaryHeader(CCSDS_PUS_C_IDENTIFIER_OCTETS, tailoring.secondaryHeaderSpareOctets, serviceType,
                       serviceSubtype, sourceId, acknowledgementFlags) {}
 
 ccsds::ResultBool ccsds::pus::rev_c::TcHeader::deserialize(
@@ -653,14 +687,14 @@ ccsds::pus::rev_c::TmHeader::TmHeader(
     const std::uint8_t serviceSubtype, const std::uint16_t messageTypeCounter,
     const std::uint32_t destinationId, const std::uint8_t timeReferenceStatus,
     time::CucTime timestamp)
-  : TmSecondaryHeader(2U, tailoring.timestampPresent, tailoring.cuc,
+  : TmSecondaryHeader(CCSDS_PUS_C_IDENTIFIER_OCTETS, tailoring.timestampPresent, tailoring.cuc,
                       tailoring.secondaryHeaderSpareOctets, serviceType,
                       serviceSubtype, destinationId, std::move(timestamp)),
     m_messageTypeCounter(messageTypeCounter), m_timeReferenceStatus(timeReferenceStatus) {}
 
 ccsds::ResultBool ccsds::pus::rev_c::TmHeader::setTimeReferenceStatus(
     const std::uint8_t value) {
-  RET_IF_ERR_MSG(value > 0x0FU, ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_pus_time_reference_status_is_valid(value), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS-C time-reference status exceeds four bits.");
   m_timeReferenceStatus = value;
   return true;
@@ -737,7 +771,8 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::loadFromConfig(
   ASSIGN_CP(messageTypeCounter,
             requiredUnsigned(config, "pus_message_type_counter", UINT16_MAX));
   ASSIGN_CP(timeReferenceStatus,
-            requiredUnsigned(config, "pus_time_reference_status", 0x0FU));
+            requiredUnsigned(config, "pus_time_reference_status", UINT64_MAX,
+                             ccsds_pus_time_reference_status_is_valid));
   m_messageTypeCounter = static_cast<std::uint16_t>(messageTypeCounter);
   FORWARD_RESULT(setTimeReferenceStatus(static_cast<std::uint8_t>(timeReferenceStatus)));
   FORWARD_RESULT(validateTailoring(getTailoring()));
