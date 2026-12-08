@@ -257,11 +257,39 @@ jobs:
             build/matched-pus-tailoring/metadata.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-05.1 full protocol baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-packet-preflight'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline d45ed3fae487326cc5ac6332f69752d63eedabf6 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d05"
+      - name: Matched D-05.1 direct C packet preflight (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-packet-preflight'
+        run: |
+          bash test/performance/run_matched_pus_tailoring.sh \
+            d45ed3fae487326cc5ac6332f69752d63eedabf6 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-packet-preflight" \
+            test/performance/packet_preflight_benchmark.c 4
+      - name: Upload D-05.1 matched evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-packet-preflight'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d05-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d05/metadata.txt
+            build/matched-d05/protocol-v2.0.csv
+            build/matched-d05/protocol-v2.1.csv
+            build/matched-d05/protocol-comparison.csv
+            build/matched-d05/library-footprint.csv
+            build/matched-packet-preflight/*.csv
+            build/matched-packet-preflight/metadata.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Matched D-07 full protocol baseline vs candidate (26.04 only)
         if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d07-sequence-direction'
         run: |
           bash test/performance/run_matched_v2_0_vs_v2_1.sh \
-            --baseline d45ed3fae487326cc5ac6332f69752d63eedabf6 \
+            --baseline 9bc14d3443d343374d5059a54982a155a1a77372 \
             --candidate "${{ github.event.pull_request.head.sha }}" \
             --output-dir "$PWD/build/matched-d07"
       - name: Upload D-07 matched evidence (26.04 only)
