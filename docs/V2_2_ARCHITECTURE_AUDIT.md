@@ -333,6 +333,15 @@ duplicate-tailoring validation remain open, subject to profiling. See
 issue #166 and the matched candidate evidence in
 [PERFORMANCE.md](PERFORMANCE.md). No whole-packet speedup is claimed.
 
+**A-07.2 candidate:** source audit confirms a second complete tailoring
+validation inside the PUS-A TC and PUS-A/C TM size calls after the codec has
+already validated tailoring. Public encoded-size functions remain checked;
+private translation-unit size helpers are called only after the same
+successful checks. Keep nested CUC codec validation, value-range checks,
+capacity/error ordering and failure-atomic output unchanged. Direct C and
+full protocol matched benchmarks must establish whether the cleanup is
+worth retaining; no timing improvement is assumed.
+
 ### A-08 | P2/API consistency | Large Manager packet counts narrow to 16 bits
 
 **Code:** `Manager::getTotalPackets()` returns
