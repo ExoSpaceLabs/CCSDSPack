@@ -4,6 +4,7 @@
 #include "PusSecondaryHeaders.h"
 #include "ccsdspack/c/pus_tc.h"
 #include "ccsdspack/c/pus_tm.h"
+#include "ccsdspack/c/cuc.h"
 #include <array>
 #include <utility>
 
@@ -199,14 +200,16 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
 
   if (getRevision() == Revision::A) {
     std::uint64_t width{};
-    ASSIGN_CP(width, optionalUnsigned(config, "pus_source_id_octets", 4U, m_sourceIdOctets));
+    ASSIGN_CP(width, optionalUnsigned(config, "pus_source_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX, m_sourceIdOctets));
     RET_IF_ERR_MSG(!validIdentifierWidth(static_cast<std::uint8_t>(width)),
                    ErrorCode::CONFIG_FILE_ERROR,
                    "Config: pus_source_id_octets must be 0, 1, 2, or 4.");
     m_sourceIdOctets = static_cast<std::uint8_t>(width);
   } else if (config.isKey("pus_source_id_octets")) {
     std::uint64_t width{};
-    ASSIGN_CP(width, requiredUnsigned(config, "pus_source_id_octets", 4U));
+    ASSIGN_CP(width, requiredUnsigned(config, "pus_source_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX));
     RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TC source ID is fixed at two octets.");
   }
@@ -297,7 +300,8 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
 
   if (getRevision() == Revision::A) {
     std::uint64_t width{};
-    ASSIGN_CP(width, optionalUnsigned(config, "pus_destination_id_octets", 4U,
+    ASSIGN_CP(width, optionalUnsigned(config, "pus_destination_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX,
                                      m_destinationIdOctets));
     RET_IF_ERR_MSG(!validIdentifierWidth(static_cast<std::uint8_t>(width)),
                    ErrorCode::CONFIG_FILE_ERROR,
@@ -305,7 +309,8 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
     m_destinationIdOctets = static_cast<std::uint8_t>(width);
   } else if (config.isKey("pus_destination_id_octets")) {
     std::uint64_t width{};
-    ASSIGN_CP(width, requiredUnsigned(config, "pus_destination_id_octets", 4U));
+    ASSIGN_CP(width, requiredUnsigned(config, "pus_destination_id_octets",
+                                      CCSDS_PUS_IDENTIFIER_OCTETS_MAX));
     RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TM destination ID is fixed at two octets.");
   }
@@ -342,9 +347,11 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
                      : static_cast<time::PFieldMode>(0xFFU);
       std::uint64_t coarse{};
       std::uint64_t fine{};
-      ASSIGN_CP(coarse, requiredUnsigned(config, "pus_time_coarse_octets", 4U));
-      ASSIGN_CP(fine, requiredUnsigned(config, "pus_time_fine_octets", 3U));
-      RET_IF_ERR_MSG(coarse < 1U, ErrorCode::CONFIG_FILE_ERROR,
+      ASSIGN_CP(coarse, requiredUnsigned(config, "pus_time_coarse_octets",
+                                        CCSDS_CUC_COARSE_OCTETS_MAX));
+      ASSIGN_CP(fine, requiredUnsigned(config, "pus_time_fine_octets",
+                                      CCSDS_CUC_FINE_OCTETS_MAX));
+      RET_IF_ERR_MSG(coarse < CCSDS_CUC_COARSE_OCTETS_MIN, ErrorCode::CONFIG_FILE_ERROR,
                      "Config: pus_time_coarse_octets must be 1..4.");
       m_cuc.coarseOctets = static_cast<std::uint8_t>(coarse);
       m_cuc.fineOctets = static_cast<std::uint8_t>(fine);
@@ -367,8 +374,10 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
 
   if (m_timestampPresent) {
     time::CucTime timestamp;
-    ASSIGN_CP(timestamp.coarse, requiredUnsigned(config, "pus_time_coarse", UINT32_MAX));
-    ASSIGN_CP(timestamp.fine, requiredUnsigned(config, "pus_time_fine", 0xFFFFFFU));
+    ASSIGN_CP(timestamp.coarse, requiredUnsigned(config, "pus_time_coarse",
+        ccsds_cuc_maximum_for_octets(CCSDS_CUC_COARSE_OCTETS_MAX)));
+    ASSIGN_CP(timestamp.fine, requiredUnsigned(config, "pus_time_fine",
+        ccsds_cuc_maximum_for_octets(CCSDS_CUC_FINE_OCTETS_MAX)));
     FORWARD_RESULT(setTimestamp(timestamp));
   } else {
     m_timestamp = {};

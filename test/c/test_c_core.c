@@ -36,6 +36,23 @@ int main(void) {
     size_t declared_size = 0U;
     int failed = 0;
 
+    /* Independent numeric limits used by the hosted loader and CUC codec. */
+    if (CCSDS_CUC_COARSE_OCTETS_MIN != 1U
+        || CCSDS_CUC_COARSE_OCTETS_MAX != 4U
+        || CCSDS_CUC_FINE_OCTETS_MAX != 3U
+        || CCSDS_PUS_IDENTIFIER_OCTETS_MAX != 4U
+        || ccsds_cuc_maximum_for_octets(0U) != UINT64_C(0)
+        || ccsds_cuc_maximum_for_octets(1U) != UINT64_C(0xFF)
+        || ccsds_cuc_maximum_for_octets(2U) != UINT64_C(0xFFFF)
+        || ccsds_cuc_maximum_for_octets(3U) != UINT64_C(0xFFFFFF)
+        || ccsds_cuc_maximum_for_octets(4U) != UINT64_C(0xFFFFFFFF)
+        || ccsds_cuc_maximum_for_octets(7U) != UINT64_C(0xFFFFFFFFFFFFFF)
+        || ccsds_cuc_maximum_for_octets(8U) != UINT64_MAX
+        || ccsds_cuc_maximum_for_octets(255U) != UINT64_MAX) {
+        fprintf(stderr, "Shared CUC/PUS numeric bounds mismatch\n");
+        failed = 1;
+    }
+
     {
         /* Field diagnostic reason comes from C11, not copied C++ limits. */
         ccsds_primary_header_field_t reason = CCSDS_PRIMARY_HEADER_FIELD_VERSION;

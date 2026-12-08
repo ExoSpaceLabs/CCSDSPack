@@ -29,6 +29,21 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
+## A-05 hosted configuration wire-limit tranche (candidate)
+
+C11 defines the supported basic CUC coarse/fine width ceilings and minimum,
+the counter maximum-by-octet calculation, and the maximum PUS identifier
+width. Hosted PUS configuration consumes those definitions before narrowing
+wide configuration integers, retaining existing missing/type/range errors,
+ordering and subsequent selected-layout validation. The C++ Idle APID
+constant aliases the C11 definition. Storage-type bounds (UINT8_MAX,
+UINT16_MAX, UINT32_MAX), config keys, string tokens and signed-to-unsigned
+coercion remain intentional hosted schema constraints, not competing wire
+codecs. The earlier packet-version and PUS nibble/fixed-width tranches
+are required in the combined implementation. No new accepted wire formats.
+Packet-level transactional configuration regression coverage is extended.
+Candidate CI pending.
+
 ## Boundary audit
 
 | API boundary | Rule ownership | Current classification / action |

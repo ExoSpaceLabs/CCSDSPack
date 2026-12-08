@@ -856,6 +856,72 @@ void testGroupPus(TestManager *tester, const std::string &description) {
     return true;
   });
 
+  tester->unitTest("Hosted PUS configuration preserves wide CUC and identifier diagnostics.", [] {
+    using ccsds::pus::Revision;
+    using ccsds::PacketDirection;
+    const auto path = std::string{"ccsdspack_pus_config_wire_limits.cfg"};
+    const auto replace = [](std::string config, const std::string &key,
+                            const std::string &line) {
+      const auto pos = config.find(key + ":");
+      if (pos == std::string::npos) return std::string{};
+      const auto end = config.find('\n', pos);
+      config.replace(pos, end - pos, line);
+      return config;
+    };
+    auto tm = pusConfig(Revision::C, PacketDirection::Telemetry);
+    tm = replace(tm, "pus_time_format", "pus_time_format:string=cuc");
+    tm += "pus_time_epoch:string=ccsds-1958-tai\n"
+          "pus_time_p_field:string=explicit\n"
+          "pus_time_coarse_octets:uint=4\n"
+          "pus_time_fine_octets:uint=3\n"
+          "pus_time_coarse:uint=4294967295\n"
+          "pus_time_fine:uint=16777215\n";
+    if (!writeTextFile(path, tm)) return false;
+    ccsds::Packet packet;
+    const auto loaded = packet.loadFromConfigFile(path);
+    std::remove(path.c_str());
+    if (!loaded || !packet.getSecondaryHeader()) return false;
+    const auto *header = packet.getSecondaryHeader()->asPusHeader()->asTm();
+    if (!header || header->getTimestamp() !=
+        ccsds::time::CucTime{0xFFFFFFFFULL, 0xFFFFFFULL}) return false;
+    const auto original = packet.getSecondaryHeader()->serialize();
+
+    const auto reject = [&](const std::string &config, const std::string &message,
+                             const ccsds::ErrorCode code = ccsds::CONFIG_FILE_ERROR) {
+      if (!writeTextFile(path, config)) return false;
+      const auto failure = packet.loadFromConfigFile(path);
+      std::remove(path.c_str());
+      return !failure && failure.error().code() == code
+          && failure.error().message() == message
+          && packet.getSecondaryHeader()->serialize() == original;
+    };
+    if (!reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=260"),
+                "Config: Out-of-range uint field: pus_time_coarse_octets")
+        || !reject(replace(tm, "pus_time_fine_octets", "pus_time_fine_octets:uint=259"),
+                "Config: Out-of-range uint field: pus_time_fine_octets")
+        || !reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=0"),
+                "Config: pus_time_coarse_octets must be 1..4.")
+        || !reject(replace(tm, "pus_time_fine_octets", "pus_time_fine_octets:int=-1"),
+                "Config: Invalid unsigned field: pus_time_fine_octets")
+        || !reject(replace(tm, "pus_time_coarse", "pus_time_coarse:uint=4294967296"),
+                "Config: Out-of-range uint field: pus_time_coarse")
+        || !reject(replace(tm, "pus_time_fine", "pus_time_fine:uint=16777216"),
+                "Config: Out-of-range uint field: pus_time_fine")
+        || !reject(replace(tm, "pus_time_coarse_octets", "pus_time_coarse_octets:uint=1"),
+                "Invalid PUS TM CUC timestamp: CUC coarse time does not fit the configured width.",
+                ccsds::INVALID_SECONDARY_HEADER_DATA))
+      return false;
+    const auto tc = pusConfig(Revision::A, PacketDirection::Telecommand);
+    return reject(replace(tc, "pus_source_id_octets", "pus_source_id_octets:uint=260"),
+                  "Config: Out-of-range uint field: pus_source_id_octets")
+        && reject(replace(tc, "pus_source_id_octets", "pus_source_id_octets:uint=3"),
+                  "Config: pus_source_id_octets must be 0, 1, 2, or 4.")
+        && reject(tm + "pus_destination_id_octets:uint=4\n",
+                  "Config: PUS-C TM destination ID is fixed at two octets.")
+        && reject(tm + "pus_destination_id_octets:uint=258\n",
+                  "Config: Out-of-range uint field: pus_destination_id_octets");
+  });
+
   tester->unitTest("Configuration rejects explicit CCSDS direction that contradicts PUS class identity.", [] {
     const std::string path{"ccsdspack_pus_direction_conflict.cfg"};
     auto config = pusConfig(ccsds::pus::Revision::C, ccsds::PacketDirection::Telecommand);
