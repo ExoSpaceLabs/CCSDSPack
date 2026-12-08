@@ -55,13 +55,26 @@ ccsds_status_t ccsds_pus_c_tm_validate_tailoring(
     return validate_time_tailoring(tailoring->timestamp_present, &tailoring->cuc);
 }
 
+/* Only called after successful tailoring validation in this translation unit. */
+static size_t pus_a_tm_size_validated(const ccsds_pus_a_tm_tailoring_t *tailoring) {
+    return (size_t)3U
+         + (tailoring->packet_subcounter_present != 0U ? 1U : 0U)
+         + (size_t)tailoring->destination_id_octets
+         + (tailoring->timestamp_present != 0U
+              ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U)
+         + (size_t)tailoring->secondary_header_spare_octets;
+}
+
 size_t ccsds_pus_a_tm_encoded_size(const ccsds_pus_a_tm_tailoring_t *tailoring) {
     if (ccsds_pus_a_tm_validate_tailoring(tailoring) != CCSDS_STATUS_OK) {
         return 0U;
     }
-    return (size_t)3U
-         + (tailoring->packet_subcounter_present != 0U ? 1U : 0U)
-         + (size_t)tailoring->destination_id_octets
+    return pus_a_tm_size_validated(tailoring);
+}
+
+/* Only called after successful tailoring validation in this translation unit. */
+static size_t pus_c_tm_size_validated(const ccsds_pus_c_tm_tailoring_t *tailoring) {
+    return (size_t)7U
          + (tailoring->timestamp_present != 0U
               ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U)
          + (size_t)tailoring->secondary_header_spare_octets;
@@ -71,10 +84,7 @@ size_t ccsds_pus_c_tm_encoded_size(const ccsds_pus_c_tm_tailoring_t *tailoring) 
     if (ccsds_pus_c_tm_validate_tailoring(tailoring) != CCSDS_STATUS_OK) {
         return 0U;
     }
-    return (size_t)7U
-         + (tailoring->timestamp_present != 0U
-              ? ccsds_cuc_encoded_size(&tailoring->cuc) : 0U)
-         + (size_t)tailoring->secondary_header_spare_octets;
+    return pus_c_tm_size_validated(tailoring);
 }
 
 ccsds_status_t ccsds_pus_a_tm_encode(
@@ -100,7 +110,7 @@ ccsds_status_t ccsds_pus_a_tm_encode(
         return CCSDS_STATUS_PUS_IDENTIFIER_OVERFLOW;
     }
 
-    required = ccsds_pus_a_tm_encoded_size(tailoring);
+    required = pus_a_tm_size_validated(tailoring);
     if (capacity < required) return CCSDS_STATUS_BUFFER_TOO_SMALL;
     if (output == NULL) return CCSDS_STATUS_NULL_POINTER;
     /*
@@ -155,7 +165,7 @@ ccsds_status_t ccsds_pus_a_tm_decode(
 
     status = ccsds_pus_a_tm_validate_tailoring(tailoring);
     if (status != CCSDS_STATUS_OK) return status;
-    expected = ccsds_pus_a_tm_encoded_size(tailoring);
+    expected = pus_a_tm_size_validated(tailoring);
     if (size != expected) return CCSDS_STATUS_PUS_SIZE_MISMATCH;
     if (data == NULL) return CCSDS_STATUS_NULL_POINTER;
     if (data[0] != 0x10U) return CCSDS_STATUS_PUS_INVALID_VERSION;
@@ -217,7 +227,7 @@ ccsds_status_t ccsds_pus_c_tm_encode(
         return CCSDS_STATUS_PUS_IDENTIFIER_OVERFLOW;
     }
 
-    required = ccsds_pus_c_tm_encoded_size(tailoring);
+    required = pus_c_tm_size_validated(tailoring);
     if (capacity < required) return CCSDS_STATUS_BUFFER_TOO_SMALL;
     if (output == NULL) return CCSDS_STATUS_NULL_POINTER;
     /*
@@ -267,7 +277,7 @@ ccsds_status_t ccsds_pus_c_tm_decode(
 
     status = ccsds_pus_c_tm_validate_tailoring(tailoring);
     if (status != CCSDS_STATUS_OK) return status;
-    expected = ccsds_pus_c_tm_encoded_size(tailoring);
+    expected = pus_c_tm_size_validated(tailoring);
     if (size != expected) return CCSDS_STATUS_PUS_SIZE_MISMATCH;
     if (data == NULL) return CCSDS_STATUS_NULL_POINTER;
     if ((data[0] & 0xF0U) != 0x20U) return CCSDS_STATUS_PUS_INVALID_VERSION;

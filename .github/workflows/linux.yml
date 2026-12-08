@@ -230,6 +230,33 @@ jobs:
             build/matched-a07/library-footprint.csv
           if-no-files-found: error
           retention-days: 30
+      - name: Matched A-07.2 full protocol baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-a07-pus-tailoring-validation'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 13bd0f77fbb7e6b894274ad26c77a82d78ebdf4e \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-a07-2"
+      - name: Matched A-07.2 direct C PUS profiling (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-a07-pus-tailoring-validation'
+        run: |
+          bash test/performance/run_matched_pus_tailoring.sh \
+            13bd0f77fbb7e6b894274ad26c77a82d78ebdf4e "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-pus-tailoring"
+      - name: Upload A-07.2 matched evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-a07-pus-tailoring-validation'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-a07-2-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-a07-2/metadata.txt
+            build/matched-a07-2/protocol-v2.0.csv
+            build/matched-a07-2/protocol-v2.1.csv
+            build/matched-a07-2/protocol-comparison.csv
+            build/matched-a07-2/library-footprint.csv
+            build/matched-pus-tailoring/*.csv
+            build/matched-pus-tailoring/metadata.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7

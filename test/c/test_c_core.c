@@ -94,7 +94,113 @@ static int test_primary_header_word_packing(void) {
     return 0;
 }
 
+static int test_pus_checked_size_and_failure_precedence(void) {
+    const ccsds_cuc_config_t max_cuc = {
+        CCSDS_CUC_EPOCH_CCSDS_1958_TAI, CCSDS_CUC_PFIELD_EXPLICIT, 4U, 3U
+    };
+    ccsds_pus_a_tc_tailoring_t atc = {4U, 255U};
+    ccsds_pus_a_tm_tailoring_t atm = {4U, 1U, 1U, max_cuc, 255U};
+    ccsds_pus_c_tm_tailoring_t ctm = {1U, max_cuc, 255U};
+    const ccsds_pus_tc_fields_t tc_fields = {0};
+    const ccsds_pus_a_tm_fields_t a_fields = {0};
+    ccsds_pus_c_tm_fields_t c_fields = {0};
+    ccsds_pus_tc_fields_t tc_out, tc_before;
+    ccsds_pus_a_tm_fields_t a_out, a_before;
+    ccsds_pus_c_tm_fields_t c_out, c_before;
+    uint8_t bytes[300], before[300];
+    size_t written = 1234U;
+    int failed = 0;
+
+    /* Independent maximum-width/maximum-spare sizes. Public sizing remains
+       checked even though codecs now reuse private validated size helpers. */
+    if (ccsds_pus_a_tc_encoded_size(&atc) != 262U
+        || ccsds_pus_a_tm_encoded_size(&atm) != 271U
+        || ccsds_pus_c_tm_encoded_size(&ctm) != 270U
+        || ccsds_pus_a_tc_encoded_size(NULL) != 0U
+        || ccsds_pus_a_tm_encoded_size(NULL) != 0U
+        || ccsds_pus_c_tm_encoded_size(NULL) != 0U) return 1;
+
+    memset(bytes, 0xA5, sizeof(bytes));
+    memcpy(before, bytes, sizeof(bytes));
+    memset(&tc_out, 0xA5, sizeof(tc_out));
+    memset(&a_out, 0xA5, sizeof(a_out));
+    memset(&c_out, 0xA5, sizeof(c_out));
+    memcpy(&tc_before, &tc_out, sizeof(tc_out));
+    memcpy(&a_before, &a_out, sizeof(a_out));
+    memcpy(&c_before, &c_out, sizeof(c_out));
+
+    /* Invalid tailoring must take precedence over capacity, size and
+       NULL data/output checks. The caller-visible state must not change. */
+    atc.source_id_octets = 3U;
+    atm.destination_id_octets = 3U;
+    atm.packet_subcounter_present = 2U;
+    ctm.cuc.coarse_octets = 0U;
+    if (ccsds_pus_a_tc_encoded_size(&atc) != 0U
+        || ccsds_pus_a_tm_encoded_size(&atm) != 0U
+        || ccsds_pus_c_tm_encoded_size(&ctm) != 0U) return 1;
+    failed |= expect_status("checked-size A TC encode",
+        ccsds_pus_a_tc_encode(&tc_fields, &atc, bytes, 0U, &written),
+        CCSDS_STATUS_PUS_INVALID_IDENTIFIER_WIDTH);
+    failed |= expect_status("checked-size A TC decode",
+        ccsds_pus_a_tc_decode(NULL, 0U, &atc, &tc_out),
+        CCSDS_STATUS_PUS_INVALID_IDENTIFIER_WIDTH);
+    failed |= expect_status("checked-size A TM encode",
+        ccsds_pus_a_tm_encode(&a_fields, &atm, bytes, 0U, &written),
+        CCSDS_STATUS_PUS_INVALID_IDENTIFIER_WIDTH);
+    failed |= expect_status("checked-size A TM decode",
+        ccsds_pus_a_tm_decode(NULL, 0U, &atm, &a_out),
+        CCSDS_STATUS_PUS_INVALID_IDENTIFIER_WIDTH);
+    atm.destination_id_octets = 4U;
+    failed |= expect_status("checked-size A TM boolean precedence",
+        ccsds_pus_a_tm_encode(&a_fields, &atm, bytes, 0U, &written),
+        CCSDS_STATUS_PUS_INVALID_BOOLEAN);
+    c_fields.time_reference_status = 0x10U;
+    failed |= expect_status("checked-size C TM encode",
+        ccsds_pus_c_tm_encode(&c_fields, &ctm, bytes, 0U, &written),
+        CCSDS_STATUS_CUC_INVALID_COARSE_WIDTH);
+    failed |= expect_status("checked-size C TM decode",
+        ccsds_pus_c_tm_decode(NULL, 0U, &ctm, &c_out),
+        CCSDS_STATUS_CUC_INVALID_COARSE_WIDTH);
+    if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U
+        || memcmp(&tc_out, &tc_before, sizeof(tc_out)) != 0
+        || memcmp(&a_out, &a_before, sizeof(a_out)) != 0
+        || memcmp(&c_out, &c_before, sizeof(c_out)) != 0) return 1;
+
+    /* Valid tailoring must still enforce the complete expected size. */
+    atc.source_id_octets = 4U;
+    atm.packet_subcounter_present = 1U;
+    ctm.cuc = max_cuc;
+    c_fields.time_reference_status = 0U;
+    failed |= expect_status("checked-size A TC short output",
+        ccsds_pus_a_tc_encode(&tc_fields, &atc, bytes, 261U, &written),
+        CCSDS_STATUS_BUFFER_TOO_SMALL);
+    failed |= expect_status("checked-size A TM short output",
+        ccsds_pus_a_tm_encode(&a_fields, &atm, bytes, 270U, &written),
+        CCSDS_STATUS_BUFFER_TOO_SMALL);
+    failed |= expect_status("checked-size C TM short output",
+        ccsds_pus_c_tm_encode(&c_fields, &ctm, bytes, 269U, &written),
+        CCSDS_STATUS_BUFFER_TOO_SMALL);
+    failed |= expect_status("checked-size A TC truncated input",
+        ccsds_pus_a_tc_decode(bytes, 261U, &atc, &tc_out),
+        CCSDS_STATUS_PUS_SIZE_MISMATCH);
+    failed |= expect_status("checked-size A TM truncated input",
+        ccsds_pus_a_tm_decode(bytes, 270U, &atm, &a_out),
+        CCSDS_STATUS_PUS_SIZE_MISMATCH);
+    failed |= expect_status("checked-size C TM truncated input",
+        ccsds_pus_c_tm_decode(bytes, 269U, &ctm, &c_out),
+        CCSDS_STATUS_PUS_SIZE_MISMATCH);
+    if (memcmp(bytes, before, sizeof(bytes)) != 0 || written != 1234U
+        || memcmp(&tc_out, &tc_before, sizeof(tc_out)) != 0
+        || memcmp(&a_out, &a_before, sizeof(a_out)) != 0
+        || memcmp(&c_out, &c_before, sizeof(c_out)) != 0) return 1;
+    return failed;
+}
+
 int main(void) {
+    if (test_pus_checked_size_and_failure_precedence() != 0) {
+        fputs("PUS checked size/diagnostic regression\n", stderr);
+        return 1;
+    }
     /* Independent boundaries, including values that would truncate to valid fields. */
     if (!ccsds_pus_acknowledgement_flags_is_valid(0U)
         || !ccsds_pus_acknowledgement_flags_is_valid(15U)
