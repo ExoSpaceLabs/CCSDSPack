@@ -278,6 +278,10 @@ namespace ccsds {
 #endif
 
   private:
+    // Commit only after the parser-specific checks and staging have succeeded.
+    void commitParsedPacket(const Header &header, DataField &&dataField,
+                            std::uint16_t receivedCRC);
+    void syncSequenceCountFromHeader() noexcept;
     [[nodiscard]] Result<std::size_t> deserializeBoundedWithSecondaryHeader(
       const std::uint8_t *data,
       std::size_t size,

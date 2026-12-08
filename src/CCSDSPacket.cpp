@@ -169,6 +169,19 @@ namespace {
     return parsed;
   }
 
+  // Callers have already checked the secondary-header offset against
+  // the validated span. Preserve the empty-vector setter contract and
+  // avoid pointer arithmetic on an empty/null span.
+  ccsds::ResultBool stageParsedApplicationData(
+      ccsds::DataField &field, const ccsds_buffer_view_t data,
+      const std::size_t offset) {
+    const auto applicationSize = data.size - offset;
+    if (applicationSize == 0U) {
+      return field.setApplicationData(std::vector<std::uint8_t>{});
+    }
+    return field.setApplicationData(data.data + offset, applicationSize);
+  }
+
   ccsds::ResultBool validatePacketForSerialization(
       const ccsds::Header &header,
       const ccsds::DataField &dataField) {
@@ -326,9 +339,7 @@ ccsds::ResultBool ccsds::Packet::update() {
   // Never use cached CRC/length after callers can mutate public Header,
   // DataField, or shared secondary-header objects without notifying Packet.
   FORWARD_RESULT(finalizeDataFieldParts(secondaryHeader, application));
-  m_sequenceCounter = static_cast<std::uint16_t>(
-    (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-    | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK));
+  syncSequenceCountFromHeader();
   m_wireFinalized = true;
   return true;
 }
@@ -389,8 +400,7 @@ ccsds::ResultBool ccsds::Packet::loadFromConfigInPlace(const ccsds::Config &cfg)
   const auto sequenceCount = static_cast<std::uint16_t>(segmented ? 1U : 0U);
   FORWARD_RESULT(m_primaryHeader.setSequenceFlags(sequenceFlag));
   FORWARD_RESULT(m_primaryHeader.setSequenceCount(sequenceCount));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (sequenceCount & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
 
   if (cfg.isKey("data_field_size")) {
     int dataFieldSize{};
@@ -656,6 +666,23 @@ ccsds::ResultBuffer ccsds::Packet::serializeSnapshot() const {
   return bytes;
 }
 
+void ccsds::Packet::syncSequenceCountFromHeader() noexcept {
+  m_sequenceCounter = static_cast<std::uint16_t>(
+    (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
+    | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK));
+}
+
+void ccsds::Packet::commitParsedPacket(const Header &header, DataField &&dataField,
+                                      const std::uint16_t receivedCRC) {
+  m_primaryHeader = header;
+  m_dataField = std::move(dataField);
+  m_CRC16 = receivedCRC;
+  syncSequenceCountFromHeader();
+  // Never clear m_mutableStateExposed: references previously returned by
+  // this Packet can still alias its member objects after assignment.
+  m_wireFinalized = true;
+}
+
 ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
     const std::uint8_t *data,
     const std::size_t size,
@@ -713,20 +740,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
   FORWARD_RESULT(secondaryHeader->deserialize(secondaryBytes));
   FORWARD_RESULT(parsedField.setSecondaryHeader(secondaryHeader));
 
-  const auto applicationSize = parsed.dataField.size - secondaryHeaderSize;
-  if (applicationSize == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data + secondaryHeaderSize, applicationSize));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, secondaryHeaderSize));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_wireFinalized = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -752,19 +768,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBounded(
 
   DataField parsedField = m_dataField;
   parsedField.clearContent();
-  if (parsed.dataField.size == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data, parsed.dataField.size));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, 0U));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_wireFinalized = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -827,21 +833,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBounded(
       parsed.dataField.data, static_cast<std::size_t>(headerDataSizeBytes)));
   }
 
-  const auto applicationSize =
-    parsed.dataField.size - static_cast<std::size_t>(headerDataSizeBytes);
-  if (applicationSize == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data + headerDataSizeBytes, applicationSize));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, headerDataSizeBytes));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_wireFinalized = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -899,12 +893,7 @@ ccsds::ResultBool ccsds::Packet::deserialize(const std::vector<std::uint8_t> &he
   DataField parsedField = m_dataField;
   parsedField.clearContent();
   FORWARD_RESULT(parsedField.setApplicationData(parsed.dataField));
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_wireFinalized = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return true;
 }
 
@@ -920,31 +909,27 @@ std::uint16_t ccsds::Packet::getFullPacketLength() const {
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const std::uint64_t data) {
   m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.setData(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
   return true;
 }
 
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const std::vector<std::uint8_t> &data) {
   m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.deserialize(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
   return true;
 }
 
 void ccsds::Packet::setPrimaryHeader(const Header &header) {
   m_wireFinalized = false;
   m_primaryHeader = header;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
 }
 
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const PrimaryHeader data) {
   m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.setData(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
   return true;
 }
 
