@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PusSecondaryHeaders.h"
+#include "c/pus_layout.h"
 #include "ccsdspack/c/pus_tc.h"
 #include "ccsdspack/c/bytes.h"
 #include "ccsdspack/c/pus_tm.h"
@@ -240,8 +241,8 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
 #endif
 
 std::uint16_t ccsds::pus::TcSecondaryHeader::tcSize() const {
-  return static_cast<std::uint16_t>(3U + m_sourceIdOctets
-                                    + m_secondaryHeaderSpareOctets);
+  return static_cast<std::uint16_t>(
+    ccsds_internal_pus_tc_size(m_sourceIdOctets, m_secondaryHeaderSpareOctets));
 }
 
 void ccsds::pus::TcSecondaryHeader::appendTcBody(std::vector<std::uint8_t> &bytes) const {
@@ -452,9 +453,9 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::parseTmTail(
 }
 
 std::uint16_t ccsds::pus::TmSecondaryHeader::tmTailSize() const {
-  return static_cast<std::uint16_t>(m_destinationIdOctets
-                                    + (m_timestampPresent ? time::encodedSize(m_cuc) : 0U)
-                                    + m_secondaryHeaderSpareOctets);
+  return static_cast<std::uint16_t>(ccsds_internal_pus_tm_tail_size(
+    m_destinationIdOctets, m_timestampPresent ? time::encodedSize(m_cuc) : 0U,
+    m_secondaryHeaderSpareOctets));
 }
 
 ccsds::pus::rev_a::TcHeader::TcHeader()
@@ -534,8 +535,8 @@ ccsds::pus::rev_a::TmHeader::TmHeader(
     m_packetSubcounter(packetSubcounter) {}
 
 std::uint16_t ccsds::pus::rev_a::TmHeader::getSize() const {
-  return static_cast<std::uint16_t>(3U + (m_packetSubcounterPresent ? 1U : 0U)
-                                    + tmTailSize());
+  return static_cast<std::uint16_t>(
+    ccsds_internal_pus_a_tm_size(m_packetSubcounterPresent ? 1U : 0U, tmTailSize()));
 }
 
 ccsds::ResultBool ccsds::pus::rev_a::TmHeader::deserialize(
@@ -701,7 +702,7 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::setTimeReferenceStatus(
 }
 
 std::uint16_t ccsds::pus::rev_c::TmHeader::getSize() const {
-  return static_cast<std::uint16_t>(5U + tmTailSize());
+  return static_cast<std::uint16_t>(ccsds_internal_pus_c_tm_size(tmTailSize()));
 }
 
 ccsds::ResultBool ccsds::pus::rev_c::TmHeader::deserialize(
