@@ -113,8 +113,6 @@ try:
     changes = {label: {} for label in ("primary", "pus", "aa")}
     for i in range(5):
         order = ["baseline", "primary", "pus", "baseline"] if i % 2 == 0 else ["baseline", "pus", "primary", "baseline"]
-        if i % 2:
-            order.reverse()
         rows = [measure(label, f"round-{i+1}-{k+1}-{label}.csv") for k, label in enumerate(order)]
         left, right = rows[0], rows[-1]
         for label in changes:
