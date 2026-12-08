@@ -32,19 +32,10 @@ namespace {
     }
   }
 
-  ccsds_cuc_config_t toCoreCuc(const ccsds::time::CucConfiguration &cuc) noexcept {
-    return {
-      static_cast<ccsds_cuc_epoch_t>(cuc.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(cuc.pField),
-      cuc.coarseOctets,
-      cuc.fineOctets
-    };
-  }
-
   bool coreTimestampValid(const ccsds::time::CucTime &timestamp,
                           const ccsds::time::CucConfiguration &cuc) noexcept {
-    const auto config = toCoreCuc(cuc);
-    const ccsds_cuc_time_t value{timestamp.coarse, timestamp.fine};
+    const auto config = ccsds::detail::toCoreCuc(cuc);
+    const auto value = ccsds::detail::toCoreCucTime(timestamp);
     std::array<std::uint8_t, 8U> bytes{};
     std::size_t written = 0U;
     return ccsds_cuc_encode(
@@ -56,9 +47,8 @@ namespace {
       const auto *tc = header.asTc();
       if (!tc) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const ccsds_pus_a_tc_tailoring_t tailoring{
-          tc->getSourceIdOctets(), header.getSecondaryHeaderSpareOctets()
-        };
+        const auto tailoring = ccsds::pus::detail::toCoreATc(
+          tc->getSourceIdOctets(), header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_a_tc_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
@@ -71,22 +61,17 @@ namespace {
       const auto *tm = header.asTm();
       if (!tm) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const ccsds_pus_a_tm_tailoring_t tailoring{
-          tm->getDestinationIdOctets(),
-          static_cast<std::uint8_t>(tm->packetSubcounterPresent() ? 1U : 0U),
-          static_cast<std::uint8_t>(tm->timestampPresent() ? 1U : 0U),
-          toCoreCuc(tm->getCucConfiguration()),
-          header.getSecondaryHeaderSpareOctets()
-        };
+        const auto tailoring = ccsds::pus::detail::toCoreATm(
+          tm->getDestinationIdOctets(), tm->packetSubcounterPresent(),
+          tm->timestampPresent(), tm->getCucConfiguration(),
+          header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_a_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
         if (!ccsds_pus_c_identifier_width_is_valid(tm->getDestinationIdOctets())) return false;
-        const ccsds_pus_c_tm_tailoring_t tailoring{
-          static_cast<std::uint8_t>(tm->timestampPresent() ? 1U : 0U),
-          toCoreCuc(tm->getCucConfiguration()),
-          header.getSecondaryHeaderSpareOctets()
-        };
+        const auto tailoring = ccsds::pus::detail::toCoreCTm(
+          tm->timestampPresent(), tm->getCucConfiguration(),
+          header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_c_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
     }
