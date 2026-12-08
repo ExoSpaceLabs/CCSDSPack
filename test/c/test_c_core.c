@@ -196,7 +196,37 @@ static int test_pus_checked_size_and_failure_precedence(void) {
     return failed;
 }
 
+static int test_shared_sequence_direction_rules(void) {
+    uint32_t i;
+    const size_t offsets[] = {0U, 1U, 16383U, 16384U, 16385U, SIZE_MAX};
+    size_t j;
+    /* Independent mathematical oracle including raw out-of-range counts. */
+    for (i = 0U; i <= 65535U; ++i) {
+        for (j = 0U; j < sizeof(offsets) / sizeof(offsets[0]); ++j) {
+            const uint16_t expected = (uint16_t)(
+                ((i % 16384U) + offsets[j] % 16384U) % 16384U);
+            if (ccsds_sequence_after_packets((uint16_t)i, offsets[j], 1) != expected
+                || ccsds_sequence_after_packets((uint16_t)i, offsets[j], 0) != (uint16_t)i
+                || ccsds_sequence_advance_modulo((uint16_t)i, offsets[j]) != expected)
+                return 1;
+        }
+        if (ccsds_sequence_next((uint16_t)i) != (uint16_t)((i + 1U) % 16384U))
+            return 1;
+    }
+    for (i = 0U; i <= 255U; ++i) {
+        if (ccsds_packet_direction_is_concrete((uint8_t)i) != (i == 1U || i == 2U)
+            || ccsds_packet_type_for_direction((uint8_t)i) != (i == 2U ? 1U : 0U)
+            || ccsds_direction_for_packet_type((uint8_t)i) != (i == 0U ? 1U : 2U))
+            return 1;
+    }
+    return 0;
+}
+
 int main(void) {
+    if (test_shared_sequence_direction_rules() != 0) {
+        fputs("shared sequence/direction mapping mismatch\n", stderr);
+        return 1;
+    }
     if (test_pus_checked_size_and_failure_precedence() != 0) {
         fputs("PUS checked size/diagnostic regression\n", stderr);
         return 1;
