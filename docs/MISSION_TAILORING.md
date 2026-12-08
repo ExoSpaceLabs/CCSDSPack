@@ -33,7 +33,7 @@ This gives packet error control one source of truth and keeps PUS tailoring limi
 
 ## Default PUS construction
 
-PUS headers provide standards-compatible default tailoring:
+PUS headers provide supported codec defaults, not automatic mission compliance. The caller must select the required PEC, time tagging and padding for its mission (see [PUS/CUC compliance](PUS_CUC_COMPLIANCE.md)).
 
 ```cpp
 ccsds::Packet packet;

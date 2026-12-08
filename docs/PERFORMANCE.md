@@ -673,3 +673,56 @@ All runs reproduced C11 shared-library file size 60,888 B and C++
 A-07.1 is accepted and merged; post-merge CI is separate. A-07.2
 redundant C11 tailoring validation remains subject to profiling.
 Native Pi 5 and physical H755 release qualification remain outstanding.
+
+## v2.2 A-07.2 PUS tailoring sizing acceptance (2026-12-08)
+
+PR #219 head `8ce2a9cf82d7b0ea1f25f602e34e024600e10b9c` was squash-merged
+at `204a0d1459f1513938abd2d6e2b9eb4285808283`. Baseline
+`13bd0f77fbb7e6b894274ad26c77a82d78ebdf4e`.
+[Linux CI 48078226293](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48078226293),
+job 147518854002 (Ubuntu 26.04 x86_64, GCC 15.2.0, CMake 4.5.1).
+Windows, Robustness and Doxygen also passed; 180/180 C++ tests and
+3/3 standalone C11 suites. H755 cross-build passed, not physical execution.
+
+Direct C11 profiling used independently built Release C-only shared
+libraries, identical benchmark source from the candidate Git object,
+independent fixed wire vectors, one million iterations per operation,
+five paired repetitions on one runner with alternating execution order.
+Absolute values are medians; percentage values are paired changes
+(negative is faster), not ratios of separately aggregated medians.
+
+| Operation | Baseline ns | Candidate ns | Median % | Mean % | Sample SD (pp) | Min % | Max % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PUS-A TC encode | 9.109 | 6.249 | -31.32 | -31.34 | 0.77 | -32.41 | -30.24 |
+| PUS-A TC decode | 7.782 | 3.890 | -49.98 | -50.77 | 1.29 | -52.65 | -49.69 |
+| PUS-A TM encode | 26.813 | 20.640 | -23.10 | -22.93 | 0.42 | -23.28 | -22.23 |
+| PUS-A TM decode | 22.406 | 17.921 | -20.16 | -20.01 | 0.90 | -21.20 | -19.08 |
+| PUS-C TM encode | 24.040 | 16.879 | -29.36 | -29.66 | 0.75 | -30.46 | -28.84 |
+| PUS-C TM decode | 21.832 | 16.232 | -25.79 | -25.77 | 0.26 | -26.08 | -25.39 |
+
+All 30 direct paired measurements improved. One full matched 21-scenario
+protocol run used benchmark SHA-256
+`b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`.
+
+| C++ operation | Baseline ns | Candidate ns | Time change % |
+| --- | ---: | ---: | ---: |
+| PUS-A TC encode | 22.79 | 19.66 | -13.73 |
+| PUS-A TC decode | 11.54 | 9.76 | -15.42 |
+| PUS-A TM encode | 44.28 | 37.69 | -14.88 |
+| PUS-A TM decode | 24.76 | 22.17 | -10.46 |
+| PUS-C TM encode | 40.57 | 35.42 | -12.69 |
+| PUS-C TM decode | 23.63 | 20.64 | -12.65 |
+
+No allocation regressions across the 21 protocol scenarios; Validator
+retains 2 allocations and 10 allocated bytes/op. C11 shared file size
+60,888 -> 60,864 B; C++ 545,272 B unchanged. The largest unrelated
+slowdown in this full run was 1024-byte no-CRC split decode (+4.00%).
+Do not infer causation or target timing guarantees from those variations.
+Five direct pairs on one hosted runner and one full matched run are
+sufficient for this scoped optimization acceptance, not release-wide
+performance sign-off or native ARM64/Cortex-M7 WCET evidence.
+
+The private size helpers remove repeated tailoring validation only after
+the public codec has checked it. Public checked sizing, field validation,
+nested CUC checks, error precedence and failure-atomic output are retained.
+A-07.2 accepted by the user for integration. See the architecture audit.

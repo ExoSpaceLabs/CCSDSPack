@@ -42,7 +42,7 @@ The optional CCSDSPack CRC16 trailer is an external Packet-level convention enco
 | Packet assembly | Implemented subset | Implemented | Packet/Manager generation and segmentation tests |
 | Packet extraction | Implemented subset | Implemented | transactional bounded parser, Manager load tests, raw Packet fuzz target |
 | Lower-layer transfer/reception | Outside library | Not applicable | documented scope boundary |
-| Maximum packet size | Direct | Implemented | 65,542-octet boundary tests |
+| Maximum packet size | Direct / C++ subset | Full C11 wire range; bounded C++ capacity | 65,542-octet C11 boundary and C++ last-valid/first-invalid tests (#208); see PDU profile |
 | PUS-A TC/TM headers | Supported ECSS subset | Implemented | fixed vectors, round trips, tailoring/negative tests, typed PUS fuzz path |
 | PUS-C TC/TM headers | Supported ECSS subset | Implemented | fixed vectors, full `0x0..0xF` TC acknowledgement matrix, round trips, reserved/direction/tailoring negatives, typed PUS fuzz path |
 | Basic numeric CUC | Supported CCSDS subset | Implemented | explicit/implicit P-field vectors, width/overflow negatives, CUC fuzz target |
@@ -53,7 +53,7 @@ The optional CCSDSPack CRC16 trailer is an external Packet-level convention enco
 
 - the primary header is exactly six octets;
 - Packet Data Length equals the number of following octets minus one;
-- the complete supported packet size is 7 through 65,542 octets;
+- the C11 wire packet size is 7 through 65,542 octets; v2.2 owning C++ content capacity is 65,535 octets without CRC or 65,534 with CRC;
 - parsing derives one exact packet boundary from Packet Data Length;
 - truncated input is rejected without partial state commit;
 - consumed-byte reporting preserves following packets/trailing data;
@@ -86,7 +86,7 @@ The Validator reports named checks for applicable generic Packet, template, sequ
 
 The release matrix in `docs/VALIDATION_EVIDENCE.md` traces every public `ValidationCode` to a direct malformed fixture, an applicable template/sequence failure, or a deliberately positive-only classification check. The evidence suite also enumerates all 26 codes, verifies stable symbolic names, and verifies that `ValidationReport::Capacity` can hold the complete public set.
 
-`PusHeader` is intentionally a positive classification entry emitted only after an installed secondary header identifies itself as PUS; inventing an impossible negative object solely to make that entry fail would not provide meaningful protocol evidence.
+In v2.1 `PusHeader` was described as a positive classification entry. The v2.2 #202 subtype hardening now explicitly rejects an adversarial header that advertises legacy PUS identity without the required typed view; see `testGroupValidator.cpp`.
 
 ## Robustness evidence
 

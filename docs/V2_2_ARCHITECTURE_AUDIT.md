@@ -2,9 +2,62 @@
 
 **Audit date:** 2026-11-13  
 **Baseline:** `develop` after PR #191, merge commit `8cbdd9e33cf9d8a33027b81872bbe67001bcc925`.  
-**Verdict:** **NOT READY** for implementation freeze, performance sign-off, or physical v2.2 release qualification.
+**Historical verdict (2026-11-13):** NOT READY. The original findings below are retained for traceability. See the current disposition immediately below; release freeze and physical qualification are not approved.
 
-## Post-audit integration disposition (PR #202)
+## Current architecture / compliance disposition (2026-12-08)
+
+Reviewed integrated develop `3fa6776f395b0a6c027966449e9e4789ecd3cda1`
+after #218/#219 implementation and #220 evidence-only merges.
+This is a focused re-audit of the tracked architecture findings, claim
+boundaries and CI evidence, not an exhaustive independent code certification
+or complete system PICS. The original v2.0 transition checklist is historical;
+the v2.2 roadmap and current compliance matrices govern this development
+line. VERSION remains 2.1.0; no RC freeze is authorized yet.
+
+| Finding | Current disposition / implementation evidence |
+| --- | --- |
+| A-01 | #202 staged C11 TM decode; late P-field failure leaves caller output unchanged. |
+| A-02 | #202 DataField null guards and subtraction-based capacity checking. |
+| A-03 | #202 Manager readback uses stateless Validator; C11 reassembly owns ordered sequence state. |
+| A-04 | #202 RTTI-free typed PUS views and spoofed-classifier rejection. |
+| A-05 | #216 shared C11 version/Idle/sequence/packing/PUS/CUC rules; object checks and diagnostic precedence retained; five matched runs accepted. |
+| A-06 | #208 TM encoder stages at most eight CUC octets; caller output and written count preserved on failure. |
+| A-07 | #202 bounded CUC; #218 incremental CRC spans (6→2 allocations, 800→10 B/op); #219 checked public sizing/private post-validation helpers (20.16–49.98% direct C11 median reductions). Accepted scoped performance evidence. |
+| A-08 | #208 full-width Manager count/index APIs; legacy count saturates. |
+| A-09 | Historical status corrected; verify v2.1 release asset/GHCR publication separately; no inferred publication. |
+| A-10 | #208 staged hosted configuration before commit. |
+| A-11 | #202 configured CRC; #218 preserves polynomial, initial state and final XOR with independent non-default vector. |
+| A-12 | #208 deliberate C++ capacity subset, documented separately from full C11 wire limit. |
+| A-13 | #202 mutable alias-aware finalization and callback-free snapshots; arbitrary user callback effects outside transactionality guarantee. |
+
+Source spot checks: current Packet configuration stages before assignment;
+DataField uses bounded capacity checks; Manager uses stateless readback;
+Validator uses C11 CRC updates on separate spans and rejects spoofed PUS
+classification without unsafe downcast; C11 packet parse/finalization share
+profile predicates; PUS sizing helpers remain translation-unit private.
+Remaining repeated checks protect public codec boundaries, C++ object
+consistency or error precedence and are not blanket removal targets.
+
+Normative spot review against the actual Library editions: CCSDS
+133.0-B-2 EC2 (4.1.2, 4.1.3.2, 4.1.3.4.3, 4.1.3.5, 4.1.4);
+CCSDS 301.0-B-4 EC1 (3.1.1, 3.2.1–3.2.2); ECSS-E-70-41A
+(5.3.3, 5.4.3); ECSS-E-ST-70-41C (7.4.3.1, 7.4.4.1, 7.4.4.2).
+The generic optional PEC policy and timestamp-disabled PUS-C TM are
+codec capabilities, not blanket ECSS conformance. See
+[PUS/CUC compliance](PUS_CUC_COMPLIANCE.md) and
+[Space Packet matrix](../CCSDS_COMPLIANCE.md).
+
+**Current conclusion:** A-07 implementation findings are dispositioned.
+No additional blocker was established by this targeted review. Final
+combined post-merge CI, reconciliation PR review/CI, and confirmation
+of the final source identity remain before issue #187 closure.
+Release-wide matched performance and native/physical qualification must
+use the eventual frozen candidate. Full mission validation, complete
+PUS service semantics, and unsupported protocol layers remain outside
+the claim. Do not increment VERSION, promote main, or start target
+qualification without a separate release decision.
+
+## Historical post-audit integration disposition (PR #202)
 
 The findings and source snippets below record the **original pre-fix
 `develop` baseline**, not the post-integration state. Integration PR
@@ -42,14 +95,14 @@ This is hosted/cross-build evidence, not native Pi 5 or physical STM32H755
 acceptance. Issues #166 and #198 are closed for their approved, scoped
 implementation; parent architecture issue #187 stays open.
 
-**Still open:** A-05 duplicated C++ protocol checks; A-06 C11 TM encode
+**At the time of PR #202 (historical):** A-05 duplicated C++ protocol checks; A-06 C11 TM encode
 output-on-failure contract; remaining A-07 Validator CRC allocations and
 C11 redundant tailoring checks; A-08 Manager count narrowing; A-10 partial
 hosted configuration mutation; A-12 C/C++ data-field capacity discrepancy;
 documentation audit A-09; and the v2.2 hardware/release gates. Keep parent
 issue #187 open pending these dispositions and the final integration audit.
 
-## Second integration disposition: v2.2 P2 protocol and API contracts (2026-12-02)
+## Historical second integration disposition: v2.2 P2 protocol and API contracts (2026-12-02)
 
 [PR #208](https://github.com/ExoSpaceLabs/CCSDSPack/pull/208) was
 **squash-merged to `develop` at
@@ -333,14 +386,12 @@ duplicate-tailoring validation remain open, subject to profiling. See
 issue #166 and the matched candidate evidence in
 [PERFORMANCE.md](PERFORMANCE.md). No whole-packet speedup is claimed.
 
-**A-07.2 candidate:** source audit confirms a second complete tailoring
+**A-07.2 accepted (#219):** source audit confirms a second complete tailoring
 validation inside the PUS-A TC and PUS-A/C TM size calls after the codec has
 already validated tailoring. Public encoded-size functions remain checked;
 private translation-unit size helpers are called only after the same
 successful checks. Keep nested CUC codec validation, value-range checks,
-capacity/error ordering and failure-atomic output unchanged. Direct C and
-full protocol matched benchmarks must establish whether the cleanup is
-worth retaining; no timing improvement is assumed.
+capacity/error ordering and failure-atomic output unchanged. Direct C and full protocol matched benchmarks demonstrated the scoped improvement; see PERFORMANCE.md for five paired direct measurements and the full protocol run.
 
 ### A-08 | P2/API consistency | Large Manager packet counts narrow to 16 bits
 
@@ -464,5 +515,4 @@ and add invalid-late-key regression tests.
    identities, promote through reviewed `develop -> main`, and verify
    automatic tagging/publication. A cross-build alone is not hardware evidence.
 
-**Release acceptance remains BLOCKED.** No v2.2 physical PASS or current
-commit test execution is claimed by this audit.
+**Release acceptance remains BLOCKED pending the separate freeze, final qualification and publication gates.** This review does not claim physical v2.2 execution or exhaustive certification.

@@ -74,9 +74,7 @@ accepted stricter behavior; this is not an ABI change. Empty
 no-spare vectors retain their previous behavior. Derived callers requiring
 explicit failure must validate before invoking void/scalar helpers.
 
-**Remaining:** post-merge develop verification and release acceptance. A-07 residual CRC allocations
-and repeated C11 preflights remain a separate measured follow-up. Neither
-this candidate nor hosted CI constitutes physical release acceptance.
+**Current disposition:** A-05 post-merge implementation CI passed. A-07.1 and A-07.2 are merged; see the sections below. Release source freeze and physical qualification remain separate.
 
 ## Boundary audit
 
@@ -89,7 +87,7 @@ this candidate nor hosted CI constitutes physical release acceptance.
 | Explicit PUS tailoring/config load | C11 checks protocol fields; C++ checks config schema | Public `validateTailoring` calls C11. Distinguish independent validation requests from duplicate preflight inside a codec operation. |
 | `Header::setData` and primary-header setters | C11 `ccsds_primary_header_validate_ex` identifies first invalid field; C++ retains state transition and error mapping | **Implemented in PR #189**: removes C++ range constants; C++ maps the C11 field reason into the existing messages and keeps atomic assignment, INVALID recovery and IDLE transitions. |
 | `Packet` contiguous/split parse | C11 packet_view / packet_parts | **Already consolidated** by PR #184. The C++ object factory and secondary-header selection stay C++. |
-| `Validator` packet and PUS coherence | C11 validation core | Integration PR #202 includes #195 per-Packet CRC16 policy and #197 RTTI-free typed PUS dispatch. Manager inspection now uses stateless validation (#196), while sequence-aware ingest still advances validator state. A-07 temporary CRC aggregation is still a performance follow-up. |
+| `Validator` packet and PUS coherence | C11 validation core | Integration PR #202 includes #195 per-Packet CRC16 policy and #197 RTTI-free typed PUS dispatch. Manager inspection now uses stateless validation (#196), while sequence-aware ingest still advances validator state. A-07.1 removes temporary CRC aggregation via #218; the two secondary-header serializations retain custom virtual-call semantics. |
 | Manager segmentation, reassembly, stream | C11 segmentation/reassembly/stream core | C++ packet collection, policy, indexing and ownership remain legitimate. Integration PR #202 addresses A-03 read-state mutation and A-04 subtype casting; A-05 identifier packing is consolidated by merged PR #216; A-08 count narrowing was resolved by PR #208. |
 | Packet `update` / `serialize` / Manager readback | C11 finalization owns length/CRC, C++ owns optional custom callback and manual packet policy | Integration PR #202 includes #199 guarded CRC finalization/cache coherency for mutable aliases, manual stale-length/CRC rejection, and callback-free `Packet::serializeSnapshot() const` for Manager readback. Explicitly invoked third-party custom-header update callbacks remain side-effectful and not failure-transactional. |
 | PUS runtime classification / clone | RTTI-free typed PUS virtual views, concrete clone dispatch | Integration PR #202 includes #197: typed `asPusHeader()`, `asTc()`, `asTm()` views and concrete final PUS cloning. Unsupported custom PUS-like classes fail explicitly instead of unsafe downcasting. |
@@ -111,7 +109,18 @@ PR #218 passed all four hosted workflows and was merged at
 `13bd0f77fbb7e6b894274ad26c77a82d78ebdf4e`. Five full matched runs
 confirmed 6 -> 2 allocations/op and 800 -> 10 allocated bytes/op for
 Validator, median paired execution time -2.234%, no allocation regressions.
-See [performance evidence](PERFORMANCE.md). A-07.2 remains open.
+See [performance evidence](PERFORMANCE.md).
+
+## A-07.2 checked PUS sizing acceptance
+
+PR #219 at `204a0d1459f1513938abd2d6e2b9eb4285808283` retains public
+checked size APIs and uses private C11 size helpers after tailoring checks
+in PUS-A TC and PUS-A/C TM encode/decode. All six affected direct codec
+paths improved in five paired runs (30/30), with median time reductions
+20.16–49.98%. Public diagnostics and failure-atomic caller state have
+regression coverage. Nested CUC validation remains intentional; removal
+would need a separately justified checked-boundary design and evidence.
+See [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Gate for future C/C++ boundary PRs
 
@@ -122,6 +131,5 @@ should reject independent reimplementations of C11 validation constants.
 
 The [deep v2.2 audit](V2_2_ARCHITECTURE_AUDIT.md) records the historical
 findings and later integration dispositions. A-01..A-04 and A-11 were
-resolved via PR #202; A-05 integrated acceptance is recorded; post-merge verification and
-residual A-07 review remain outstanding. Final source freeze and physical hardware qualification
+resolved via PR #202; A-05 and A-07 implementation acceptance is recorded. Final combined develop CI and release-wide review remain separate. Final source freeze and physical hardware qualification
 are separate release gates.
