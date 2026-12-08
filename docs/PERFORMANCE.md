@@ -590,3 +590,86 @@ C-only installed consumers and H755 cross-build. Post-merge CI is separate.
 A-07 Validator CRC temporary allocations remain measurable (6 allocations,
 800 B/op for the 256-byte PUS-C TC CRC16 case; paired median change +0.26%).
 No physical qualification or release performance sign-off is claimed.
+
+## v2.2 A-07.1 Validator incremental CRC acceptance (2026-12-08)
+
+PR #218 (`d022d4016d795aa1a1e0662d0226da4d458d5798`) was squash-merged
+to develop at `13bd0f77fbb7e6b894274ad26c77a82d78ebdf4e`.
+All four PR workflows passed; 180/180 C++ tests on Ubuntu 26.04, C-only
+consumers, ASan/UBSan/fuzz and the H755 cross-build passed. This is hosted
+acceptance, not physical hardware qualification.
+
+Five complete matched runs compared the exact pre-change baseline
+`f2905c3de88768c2efe7f404498e6164cf59c6d1` against the PR head, using
+Ubuntu 26.04 x86_64, GCC 15.2.0, CMake 4.5.1 and benchmark SHA-256
+`b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`.
+
+- Run 1: [Linux CI 48072380361](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48072380361), job 147498344435.
+- Runs 2–5: [matched repetitions 48077072046](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48077072046), jobs 147514777469, 147514776660, 147514777718, 147514777322.
+- Initial repeat workflow 48076727978 failed the checksum gate before
+  measurements. The repository blob `80278cdad0cc141c371291f885c589676220398e`
+  and independently computed SHA-256 matched the expected identity.
+  The corrected repeat workflow checks the pinned blob and raw bytes;
+  all four repetitions passed. Original discrepancy root cause is
+  unverified. Failed setup jobs are not benchmark datasets.
+
+### Validator (256-byte PUS-C TC CRC16)
+
+| Run | Baseline ns/op | Candidate ns/op | Paired time change % |
+| --- | ---: | ---: | ---: |
+| 1 | 2282.42 | 2245.22 | -1.63 |
+| 2 | 2307.73 | 2231.74 | -3.29 |
+| 3 | 3526.46 | 3454.39 | -2.04 |
+| 4 | 2307.52 | 2233.24 | -3.22 |
+| 5 | 3427.84 | 3351.26 | -2.23 |
+
+Median paired change -2.234%, mean -2.484%, sample standard deviation
+0.738 percentage points. All five runs reduce allocations/op from 6 to 2
+(-66.67%) and allocated bytes/op from 800 to 10 (-98.75%).
+Separate secondary-header serialization for PUS coherence is retained
+to preserve virtual serializer call behavior.
+
+### Full protocol paired time statistics
+
+Per-run percentage change is 100*(candidate_ns/baseline_ns-1); negative
+is faster. Five-run median, mean and sample SD are descriptive statistics,
+not WCET or proof of timing equivalence.
+
+| Operation | Median % | Mean % | Sample SD (pp) | Min % | Max % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CRC16 64 B | 0.29 | 0.40 | 0.48 | 0.01 | 1.19 |
+| CRC16 1024 B | 0.02 | -0.12 | 0.31 | -0.65 | 0.09 |
+| CRC16 32768 B | 0.01 | -0.03 | 0.13 | -0.25 | 0.06 |
+| CUC encode | 1.42 | 0.07 | 2.87 | -4.20 | 2.60 |
+| CUC decode | -0.10 | 0.35 | 1.55 | -1.32 | 2.88 |
+| Manager segmentation | -1.37 | -1.02 | 1.56 | -2.67 | 1.17 |
+| Manager reassembly | -5.41 | -6.70 | 4.85 | -11.98 | -0.21 |
+| Manager stream load | 0.32 | 0.87 | 1.82 | -0.79 | 3.98 |
+| Split CRC 64 B | 3.30 | 2.91 | 2.51 | 0.33 | 6.65 |
+| Split CRC 1024 B | 0.25 | 0.41 | 1.18 | -0.67 | 2.38 |
+| Split no CRC 64 B | -5.41 | -4.58 | 5.50 | -10.49 | 3.79 |
+| Split no CRC 1024 B | -5.00 | -1.57 | 6.84 | -6.22 | 10.21 |
+| PUS-A TC encode | 1.91 | 0.32 | 5.34 | -9.06 | 3.88 |
+| PUS-A TC decode | -3.84 | -1.68 | 7.69 | -9.15 | 11.34 |
+| PUS-A TM encode | 0.96 | -0.64 | 5.07 | -8.07 | 4.82 |
+| PUS-A TM decode | 0.33 | 1.87 | 4.91 | -4.33 | 8.66 |
+| PUS-C TC encode | 0.97 | -6.20 | 15.66 | -33.94 | 3.04 |
+| PUS-C TC decode | 0.31 | -0.12 | 3.90 | -4.62 | 5.23 |
+| PUS-C TM encode | -1.37 | -1.07 | 3.36 | -5.41 | 3.15 |
+| PUS-C TM decode | -3.42 | -2.12 | 2.28 | -4.05 | 1.09 |
+| Validator | -2.23 | -2.48 | 0.74 | -3.29 | -1.63 |
+
+No allocation regressions in 105 paired comparisons; all 100 non-Validator
+comparisons preserve allocations and allocated bytes. Largest median
+slowdown +3.30% (64-byte CRC split decode); no median slowdown exceeds
+the +5% analytical review reference. That scenario was slower in all
+five runs and remains worth tracking, although the change does not
+modify its implementation. Do not attribute unrelated timing variation
+to the Validator optimization without further profiling.
+
+All runs reproduced C11 shared-library file size 60,888 B and C++
+545,232 -> 545,272 B (+40 B, +0.0073%). These are hosted file sizes.
+
+A-07.1 is accepted and merged; post-merge CI is separate. A-07.2
+redundant C11 tailoring validation remains subject to profiling.
+Native Pi 5 and physical H755 release qualification remain outstanding.
