@@ -1,0 +1,34 @@
+name: D-04.2 direct initializer controlled diagnostics
+on:
+  push:
+    branches:
+      - perf/v2.2-d04-pus-direct-qualification
+    paths:
+      - '.github/workflows/d04-pus-direct-diagnostics.yml'
+      - 'test/audit/d04_pus_direct_diagnostics.py'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pinned Release codegen and five baseline-bracketed comparisons
+        run: |
+          python3 test/audit/d04_pus_direct_diagnostics.py "$PWD" "$PWD/d04-diagnostics" \
+            baseline=f67a305e82fd6f4bbd7c930713bcd39093843627 pus=833851f6ee770ce1061998e0482d5112cfe92c4d
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: d04-pus-direct-diagnostics-${{ github.run_id }}
+          path: |
+            d04-diagnostics/*.json
+            d04-diagnostics/*.txt
+            d04-diagnostics/*.sha256
+            d04-diagnostics/*.csv
+          if-no-files-found: error
+          retention-days: 30
