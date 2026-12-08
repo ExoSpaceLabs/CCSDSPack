@@ -1,0 +1,34 @@
+name: D-06 controlled adapter diagnostics
+on:
+  push:
+    branches:
+      - perf/v2.2-d06-controlled-qualification
+    paths:
+      - '.github/workflows/d06-controlled-diagnostics.yml'
+      - 'test/audit/d06_controlled_diagnostics.py'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pinned Release codegen and five baseline-bracketed comparisons
+        run: |
+          python3 test/audit/d06_controlled_diagnostics.py "$PWD" "$PWD/d06-diagnostics" \
+            baseline=833851f6ee770ce1061998e0482d5112cfe92c4d pus=1dea1fb39be8fc664158e01b221b26d49c0a18c7
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: d06-adapter-diagnostics-${{ github.run_id }}
+          path: |
+            d06-diagnostics/*.json
+            d06-diagnostics/*.txt
+            d06-diagnostics/*.sha256
+            d06-diagnostics/*.csv
+          if-no-files-found: error
+          retention-days: 30
