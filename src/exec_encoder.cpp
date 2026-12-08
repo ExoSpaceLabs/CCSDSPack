@@ -31,23 +31,14 @@ void printHelp() {
     << "calculated by the packet serializer.\n";
 }
 
-int printError(const ccsds::Error &error) {
-  std::cerr << "[ Error " << static_cast<unsigned>(error.code()) << " ]: "
-            << error.message() << std::endl;
-  return static_cast<int>(error.code());
-}
-
 ccsds::ResultBool configureManagerFraming(ccsds::Manager &manager, const ccsds::Config &cfg) {
   if (!cfg.isKey("sync_pattern_enable")) return true;
 
-  bool enabled{};
-  ASSIGN_CP(enabled, cfg.get<bool>("sync_pattern_enable"));
+  bool enabled = manager.getSyncPatternEnable();
+  auto pattern = manager.getSyncPattern();
+  FORWARD_RESULT(readCliFraming(cfg, enabled, pattern));
   manager.setSyncPatternEnable(enabled);
-  if (enabled && cfg.isKey("sync_pattern")) {
-    int encoded{};
-    ASSIGN_CP(encoded, cfg.get<int>("sync_pattern"));
-    manager.setSyncPattern(static_cast<std::uint32_t>(encoded));
-  }
+  manager.setSyncPattern(pattern);
   return true;
 }
 }
@@ -65,73 +56,52 @@ int main(const int argc, char *argv[]) {
 
   const auto start = std::chrono::high_resolution_clock::now();
   if (const auto result = parseArguments(argc, argv, allowed, args, booleanArgs); !result) {
-    return printError(result.error());
+    return printCliError(result.error());
   }
   if (args["help"] == "true") {
     printHelp();
     return 0;
   }
 
-  const auto requirePath = [&](const char *key, const char *description)
-      -> ccsds::Result<std::string> {
-    const auto it = args.find(key);
-    if (it == args.end() || it->second.empty()) {
-      return ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                          std::string(description) + " must be specified"};
-    }
-    return it->second;
-  };
-
   std::string input;
   std::string output;
   std::string configFile;
   {
-    auto result = requirePath("input", "Input file");
-    if (!result) { printHelp(); return printError(result.error()); }
+    auto result = requireCliPath(args, "input", "Input file");
+    if (!result) { printHelp(); return printCliError(result.error()); }
     input = result.value();
   }
   {
-    auto result = requirePath("output", "Output file");
-    if (!result) { printHelp(); return printError(result.error()); }
+    auto result = requireCliPath(args, "output", "Output file");
+    if (!result) { printHelp(); return printCliError(result.error()); }
     output = result.value();
   }
   {
-    auto result = requirePath("config", "Configuration file");
-    if (!result) { printHelp(); return printError(result.error()); }
+    auto result = requireCliPath(args, "config", "Configuration file");
+    if (!result) { printHelp(); return printCliError(result.error()); }
     configFile = result.value();
   }
 
-  if (!ccsds::fileExists(input)) {
-    return printError(ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                                   "Input file does not exist: " + input});
-  }
-  if (!ccsds::fileExists(configFile)) {
-    return printError(ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                                   "Configuration file does not exist: " + configFile});
-  }
+  if (const auto result = checkCliFile(input, "Input file"); !result)
+    return printCliError(result.error());
+  if (const auto result = checkCliFile(configFile, "Configuration file"); !result)
+    return printCliError(result.error());
 
   customConsole(appName, "reading CCSDS configuration file: " + configFile);
   ccsds::Config cfg;
-  if (const auto result = cfg.load(configFile); !result) return printError(result.error());
+  if (const auto result = cfg.load(configFile); !result) return printCliError(result.error());
 
   ccsds::Packet templatePacket;
-  if (const auto result = templatePacket.loadFromConfig(cfg); !result) {
-    return printError(result.error());
-  }
-
-  if (const auto it = args.find("packet-error-control"); it != args.end()) {
-    const auto result = parsePacketErrorControlMode(it->second);
-    if (!result) return printError(result.error());
-    if (const auto applied = applyPacketErrorControlMode(templatePacket, result.value());
-        !applied) return printError(applied.error());
+  if (const auto result = configureCliTemplate(templatePacket, cfg, args); !result) {
+    return printCliError(result.error());
   }
 
   ccsds::Manager manager;
   if (const auto result = manager.setPacketTemplate(std::move(templatePacket)); !result) {
-    return printError(result.error());
+    return printCliError(result.error());
   }
   if (const auto result = configureManagerFraming(manager, cfg); !result) {
-    return printError(result.error());
+    return printCliError(result.error());
   }
 
   customConsole(appName,
@@ -142,13 +112,13 @@ int main(const int argc, char *argv[]) {
   customConsole(appName, "reading data from " + input);
   {
     const auto result = ccsds::readBinaryFile(input);
-    if (!result) return printError(result.error());
+    if (!result) return printCliError(result.error());
     inputBytes = result.value();
   }
 
   if (manager.getTemplate().getPrimaryHeader().getSequenceFlags() == ccsds::UNSEGMENTED
       && inputBytes.size() > manager.getDataFieldSize()) {
-    return printError(ccsds::Error{
+    return printCliError(ccsds::Error{
       static_cast<ccsds::ErrorCode>(INVALID_INPUT_DATA),
       "Input contains " + std::to_string(inputBytes.size())
         + " bytes, exceeding the unsegmented packet capacity of "
@@ -157,17 +127,17 @@ int main(const int argc, char *argv[]) {
 
   customConsole(appName, "generating CCSDS packets using input data");
   if (const auto result = manager.setApplicationData(inputBytes); !result) {
-    return printError(result.error());
+    return printCliError(result.error());
   }
 
   if (args["verbose"] == "true") ccsds::printPackets(manager);
 
   const auto packets = manager.getPacketsBuffer();
-  if (!packets) return printError(packets.error());
+  if (!packets) return printCliError(packets.error());
 
   customConsole(appName, "writing data to " + output);
   if (const auto result = ccsds::writeBinaryFile(packets.value(), output); !result) {
-    return printError(result.error());
+    return printCliError(result.error());
   }
 
   const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(
