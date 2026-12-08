@@ -287,6 +287,54 @@ void testGroupValidator(TestManager *tester, const std::string &description) {
     return invalidReport.failed(ccsds::ValidationCode::Crc16);
   });
 
+  tester->unitTest("Validator incremental CRC covers primary, secondary and application spans.", [] {
+    ccsds::Packet packet;
+    packet.setCrcConfig(0x8005U, 0x1D0FU, 0x5A5AU);
+    TEST_VOID(packet.setPrimaryHeader(
+      ccsds::PrimaryHeader{0U, 1U, 0U, 42U, ccsds::UNSEGMENTED, 0U, 0U}));
+    auto secondary = std::make_shared<ccsds::pus::rev_c::TcHeader>(
+      17U, 1U, 0x1234U, 0x09U);
+    TEST_VOID(packet.setSecondaryHeader(secondary));
+    TEST_VOID(packet.setApplicationData({0xAAU, 0x55U}));
+    const auto encoded = packet.serialize();
+    // Independent MSB-first CRC16 vector, including a non-default polynomial,
+    // initial value and final XOR. PEC is not included in its own calculation.
+    const std::vector<std::uint8_t> expected{
+      0x18U, 0x2AU, 0xC0U, 0U, 0U, 8U,
+      0x29U, 0x11U, 1U, 0x12U, 0x34U, 0xAAU, 0x55U, 0xA0U, 0x26U
+    };
+    if (!encoded || encoded.value() != expected) return false;
+    packet.setUpdatePacketEnable(false);
+    ccsds::Validator validator;
+    validator.configure(true, false, false);
+    if (!validator.validate(packet).passed(ccsds::ValidationCode::Crc16))
+      return false;
+    secondary->setServiceSubtype(2U);
+    if (!validator.validate(packet).failed(ccsds::ValidationCode::Crc16))
+      return false;
+    secondary->setServiceSubtype(1U);
+    TEST_VOID(packet.setApplicationData({0xAAU, 0x54U}));
+    if (!validator.validate(packet).failed(ccsds::ValidationCode::Crc16))
+      return false;
+    TEST_VOID(packet.setApplicationData({0xAAU, 0x55U}));
+    TEST_VOID(packet.setSequenceCount(1U));
+    if (!validator.validate(packet).failed(ccsds::ValidationCode::Crc16))
+      return false;
+    TEST_VOID(packet.setSequenceCount(0U));
+    return validator.validate(packet).passed(ccsds::ValidationCode::Crc16);
+  });
+
+  tester->unitTest("Validator incremental CRC accepts an empty application span.", [] {
+    ccsds::Packet packet;
+    packet.setCrcConfig(0x8005U, 0x1D0FU, 0x5A5AU);
+    TEST_VOID(packet.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(17U, 1U, 0x1234U, 9U)));
+    if (!packet.serialize()) return false;
+    ccsds::Validator validator;
+    validator.configure(true, false, false);
+    return validator.validate(packet).passed(ccsds::ValidationCode::Crc16);
+  });
+
   tester->unitTest("Validator isolates a CRC failure.", [] {
     auto packet = finalizedPacket(1, ccsds::UNSEGMENTED, 9, {1, 2, 3});
     TEST_VOID(packet.setApplicationData({1, 2, 4}));
