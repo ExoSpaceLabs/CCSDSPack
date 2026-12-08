@@ -74,13 +74,13 @@ The C view is non-owning: buffers must remain valid while spans are used. C++ `P
 
 **v2.2 finalization rule (#198):** mutable C++ Packet subobjects and secondary-header shared pointers cannot reliably propagate cache-invalidating events to their parent. Packet serialization therefore recomputes Packet Data Length and optional CRC through C11 for aliased/externally mutable objects, while retaining an invalidation-guarded cache only for unaliased, secondary-header-free Packets. Manual mode verifies previously finalized fields instead. `Packet::serializeSnapshot() const` stages a local Packet and omits the legacy virtual secondary-header refresh callback; it is used for Manager read-style output to avoid mutating aliased secondary headers. Automatic/custom-header refresh and wire finalization are deliberately separate responsibilities. A custom callback that performs arbitrary mutation is not inherently failure-transactional.
 
-**A-05 integration candidate (2026-12-08):** C11 owns packet version/Idle
+**A-05 integrated via PR #216 (2026-12-08):** C11 owns packet version/Idle
 Packet predicates, sequence-count representability, primary-header word
 packing, PUS nibble/identifier validation and supported CUC numeric limits.
 C++ retains object-state checks and historical diagnostics, including
 pre-callback rejection, and delegates protected PUS wire operations to
 C11. See [boundary inventory](C_CPP_BOUNDARY.md) for compatibility caveats
-and pending combined acceptance; no physical qualification is implied.
+and accepted combined hosted evidence; no physical qualification is implied.
 
 ### PUS and packet policy
 
