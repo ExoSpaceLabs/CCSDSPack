@@ -175,18 +175,20 @@ namespace {
     RET_IF_ERR_MSG(header.getHeaderStatus() == ccsds::INVALID,
                    ccsds::ErrorCode::INVALID_HEADER_DATA,
                    "Cannot serialize packet: primary header is invalid.");
-    RET_IF_ERR_MSG(header.getVersionNumber() != 0U,
+    RET_IF_ERR_MSG(!ccsds_packet_version_is_supported(header.getVersionNumber()),
                    ccsds::ErrorCode::INVALID_HEADER_DATA,
                    "Cannot serialize packet: unsupported CCSDS packet version.");
 
     if (header.getAPID() == ccsds::IDLE_APID) {
-      RET_IF_ERR_MSG(header.getSecondaryHeaderFlag() != 0U,
+      RET_IF_ERR_MSG(!ccsds_packet_idle_secondary_header_is_valid(
+                       header.getAPID(), header.getSecondaryHeaderFlag()),
                      ccsds::ErrorCode::INVALID_HEADER_DATA,
                      "Cannot serialize Idle Packet: secondary-header flag must be zero.");
       RET_IF_ERR_MSG(dataField.getSecondaryHeaderFlag(),
                      ccsds::ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                      "Cannot serialize Idle Packet with a secondary header.");
-      RET_IF_ERR_MSG(dataField.getApplicationDataBytesSize() == 0U,
+      RET_IF_ERR_MSG(!ccsds_packet_idle_data_is_valid(
+                       header.getAPID(), dataField.getApplicationDataBytesSize()),
                      ccsds::ErrorCode::INVALID_DATA,
                      "Cannot serialize Idle Packet without mission-defined idle user data.");
       return true;
@@ -369,7 +371,8 @@ ccsds::ResultBool ccsds::Packet::loadFromConfigInPlace(const ccsds::Config &cfg)
   ASSIGN_CP(segmented, cfg.get<bool>("ccsds_segmented"));
   if (hasConfiguredType) ASSIGN_CP(configuredType, cfg.get<bool>("ccsds_type"));
 
-  RET_IF_ERR_MSG(versionNumber != 0, ErrorCode::CONFIG_FILE_ERROR,
+  RET_IF_ERR_MSG(!ccsds_packet_version_is_supported(static_cast<std::uint64_t>(versionNumber)),
+                 ErrorCode::CONFIG_FILE_ERROR,
                  "Config: ccsds_version_number must be 0 for CCSDS 133.0-B-2 Space Packets");
   RET_IF_ERR_MSG(APID < 0 || APID > static_cast<int>(IDLE_APID), ErrorCode::CONFIG_FILE_ERROR,
                  "Config: ccsds_APID must be between 0 and 2047");

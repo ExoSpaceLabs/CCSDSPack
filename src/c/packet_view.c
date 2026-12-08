@@ -49,7 +49,7 @@ static ccsds_status_t parse_parts(const uint8_t *header_data,
         reason = CCSDS_PACKET_PARSE_HEADER_INVALID;
         goto failure;
     }
-    if (view.primary_header.version_number != 0U) {
+    if (!ccsds_packet_version_is_supported(view.primary_header.version_number)) {
         status = CCSDS_STATUS_INVALID_HEADER_DATA;
         reason = CCSDS_PACKET_PARSE_VERSION;
         goto failure;
@@ -76,17 +76,17 @@ static ccsds_status_t parse_parts(const uint8_t *header_data,
     }
     /* Idle policy is applied before checking CRC, matching existing C++ error
        precedence for malformed idle packets. */
-    if (view.primary_header.apid == CCSDS_IDLE_APID) {
-        if (view.primary_header.secondary_header_flag != 0U) {
-            status = CCSDS_STATUS_INVALID_HEADER_DATA;
-            reason = CCSDS_PACKET_PARSE_IDLE_SECONDARY_HEADER;
-            goto failure;
-        }
-        if (required_body == crc_size) {
-            status = CCSDS_STATUS_INVALID_DATA;
-            reason = CCSDS_PACKET_PARSE_IDLE_DATA_REQUIRED;
-            goto failure;
-        }
+    if (!ccsds_packet_idle_secondary_header_is_valid(
+            view.primary_header.apid, view.primary_header.secondary_header_flag)) {
+        status = CCSDS_STATUS_INVALID_HEADER_DATA;
+        reason = CCSDS_PACKET_PARSE_IDLE_SECONDARY_HEADER;
+        goto failure;
+    }
+    if (!ccsds_packet_idle_data_is_valid(
+            view.primary_header.apid, required_body - crc_size)) {
+        status = CCSDS_STATUS_INVALID_DATA;
+        reason = CCSDS_PACKET_PARSE_IDLE_DATA_REQUIRED;
+        goto failure;
     }
     if (crc_size != 0U) {
         config = crc_config != NULL ? *crc_config : ccsds_crc16_default_config();

@@ -178,6 +178,43 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
            && packet.getPrimaryHeaderBytes().empty();
   });
 
+  tester->unitTest("Packet profile preflight preserves version and Idle Packet diagnostics.", [] {
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      1U, 0U, 1U, ccsds::IDLE_APID, ccsds::UNSEGMENTED, 0U, 0U}));
+    const auto version = packet.update();
+    if (version || version.error().code() != ccsds::INVALID_HEADER_DATA
+        || version.error().message() !=
+            "Cannot serialize packet: unsupported CCSDS packet version.") return false;
+    TEST_VOID(packet.getPrimaryHeader().setVersionNumber(0U));
+    const auto flag = packet.update();
+    if (flag || flag.error().code() != ccsds::INVALID_HEADER_DATA
+        || flag.error().message() !=
+            "Cannot serialize Idle Packet: secondary-header flag must be zero.") return false;
+    TEST_VOID(packet.getPrimaryHeader().setSecondaryHeaderFlag(0U));
+    const auto missing = packet.update();
+    if (missing || missing.error().code() != ccsds::INVALID_DATA
+        || missing.error().message() !=
+            "Cannot serialize Idle Packet without mission-defined idle user data.") return false;
+
+    TEST_VOID(packet.setSecondaryHeader(std::make_shared<ccsds::pus::rev_c::TcHeader>()));
+    TEST_VOID(packet.getPrimaryHeader().setSecondaryHeaderFlag(0U));
+    const auto object = packet.update();
+    if (object || object.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+        || object.error().message() !=
+            "Cannot serialize Idle Packet with a secondary header.") return false;
+
+    ccsds::Packet valid;
+    valid.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(valid.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, ccsds::IDLE_APID, ccsds::UNSEGMENTED, 0U, 0U}));
+    TEST_VOID(valid.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    const auto wire = valid.serialize();
+    return wire && wire.value() == std::vector<std::uint8_t>{
+      0x07U, 0xFFU, 0xC0U, 0x00U, 0U, 0U, 0xA5U};
+  });
+
   tester->unitTest("Configuration supports the complete APID range and rejects overflow", []() {
     const std::vector<int> validAPIDs{0, 255, 256, 2046, 2047};
     for (const auto apid : validAPIDs) {

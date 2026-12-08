@@ -16,6 +16,25 @@ extern "C" {
 #define CCSDS_IDLE_APID           ((uint16_t)0x07FFU)
 #define CCSDS_SEQUENCE_COUNT_MAX  ((uint16_t)0x3FFFU)
 
+/** @brief Space Packet profile version check, distinct from three-bit field validity.
+ *  Wide input allows hosted configuration to be checked before narrowing.
+ */
+static inline int ccsds_packet_version_is_supported(const uint64_t version) {
+    return version == UINT64_C(0);
+}
+
+/** @brief Idle Packets must not signal a secondary header; other APIDs are unaffected. */
+static inline int ccsds_packet_idle_secondary_header_is_valid(
+    const uint16_t apid, const uint8_t secondary_header_flag) {
+    return apid != CCSDS_IDLE_APID || secondary_header_flag == 0U;
+}
+
+/** @brief Idle Packets require user data, excluding any packet error-control trailer. */
+static inline int ccsds_packet_idle_data_is_valid(
+    const uint16_t apid, const size_t user_data_size) {
+    return apid != CCSDS_IDLE_APID || user_data_size != 0U;
+}
+
 /**
  * @brief Plain C representation of the six-octet CCSDS Space Packet primary header.
  *

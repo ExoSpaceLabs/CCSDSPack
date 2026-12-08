@@ -29,6 +29,17 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
+## A-05 packet-profile tranche (candidate)
+
+The packet version and Idle Packet flag/user-data rules use shared C11
+predicates in parsing, finalization, encoding, declared-size calculation
+and (for packet version) validation reports. The C++ Packet preflight
+uses the same rules before legacy mutating callbacks or serialization.
+Its independent object-state checks and historical error precedence
+remain intentional. Logical primary-header width validation is not
+restricted to version zero; only the Space Packet profile is. No change
+to the existing optional CRC or Idle Packet policy. Candidate CI pending.
+
 ## Boundary audit
 
 | API boundary | Rule ownership | Current classification / action |

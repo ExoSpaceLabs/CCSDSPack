@@ -150,7 +150,7 @@ ccsds_status_t ccsds_packet_declared_size(const uint8_t *data,
     if (status != CCSDS_STATUS_OK) {
         return status;
     }
-    if (header.version_number != 0U) {
+    if (!ccsds_packet_version_is_supported(header.version_number)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 

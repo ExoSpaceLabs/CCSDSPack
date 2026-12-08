@@ -157,7 +157,57 @@ static int test_no_crc_and_contiguous_error_parity(void) {
     return 0;
 }
 
+static int test_packet_profile_authority(void) {
+    const uint8_t user[] = {0xA5U};
+    const uint8_t expected[] = {0x07U, 0xFFU, 0xC0U, 0x00U, 0U, 0U, 0xA5U};
+    ccsds_primary_header_t h = {0U, 0U, 0U, CCSDS_IDLE_APID, 3U, 0U, 0U};
+    ccsds_buffer_view_t data = {user, sizeof(user)};
+    ccsds_packet_view_t view;
+    uint8_t output[sizeof(expected)] = {0U};
+    uint16_t crc = 0xBEEFU;
+    size_t size = 123U;
+    size_t written = 456U;
+    REQUIRE(ccsds_packet_version_is_supported(0U));
+    REQUIRE(!ccsds_packet_version_is_supported(1U));
+    REQUIRE(!ccsds_packet_version_is_supported(256U));
+    REQUIRE(!ccsds_packet_version_is_supported(UINT64_MAX));
+    REQUIRE(ccsds_packet_idle_secondary_header_is_valid(0x07FEU, 1U));
+    REQUIRE(!ccsds_packet_idle_secondary_header_is_valid(0x07FFU, 1U));
+    REQUIRE(ccsds_packet_idle_data_is_valid(0x07FEU, 0U));
+    REQUIRE(!ccsds_packet_idle_data_is_valid(0x07FFU, 0U));
+    REQUIRE(ccsds_packet_idle_data_is_valid(0x07FFU, 1U));
+
+    /* Logical primary-header width remains distinct from packet profile. */
+    h.version_number = 1U;
+    REQUIRE(ccsds_primary_header_validate(&h) == CCSDS_STATUS_OK);
+    REQUIRE(ccsds_packet_finalize(&h, 0U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+        NULL, &crc, &size) == CCSDS_STATUS_INVALID_HEADER_DATA);
+    REQUIRE(h.version_number == 1U && crc == 0xBEEFU && size == 123U);
+    h.version_number = 0U;
+    h.secondary_header_flag = 1U;
+    REQUIRE(ccsds_packet_finalize(&h, 0U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+        NULL, &crc, &size) == CCSDS_STATUS_INVALID_HEADER_DATA);
+    REQUIRE(h.secondary_header_flag == 1U && crc == 0xBEEFU && size == 123U);
+    h.secondary_header_flag = 0U;
+    data.size = 0U;
+    REQUIRE(ccsds_packet_finalize(&h, 0U, data, CCSDS_PACKET_ERROR_CONTROL_CRC16,
+        NULL, &crc, &size) == CCSDS_STATUS_INVALID_DATA);
+    REQUIRE(h.data_length == 0U && crc == 0xBEEFU && size == 123U);
+
+    data.size = sizeof(user);
+    REQUIRE(ccsds_packet_finalize(&h, 0U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+        NULL, &crc, &size) == CCSDS_STATUS_OK && size == sizeof(expected) && crc == 0U);
+    REQUIRE(ccsds_packet_encode(&h, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+        crc, output, sizeof(output), &written) == CCSDS_STATUS_OK);
+    REQUIRE(written == sizeof(expected) && memcmp(output, expected, sizeof(expected)) == 0);
+    REQUIRE(ccsds_packet_view_parse(expected, sizeof(expected),
+        CCSDS_PACKET_ERROR_CONTROL_NONE, NULL, &view) == CCSDS_STATUS_OK);
+    REQUIRE(view.primary_header.apid == CCSDS_IDLE_APID && view.data_field.size == 1U);
+    return 0;
+}
+
 int main(void) {
+    if (test_packet_profile_authority() != 0) return 1;
     if (test_crc_parts_and_contiguous() != 0
         || test_failures_and_transactions() != 0
         || test_no_crc_and_contiguous_error_parity() != 0) return 1;
