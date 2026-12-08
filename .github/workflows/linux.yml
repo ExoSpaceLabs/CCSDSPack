@@ -332,18 +332,98 @@ jobs:
             build/matched-pus-tailoring/metadata.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-09/D-10/D-12 protocol baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d09-d10-d12-small-helpers'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 12c68ddbffaaebe78663bcc5789ef4bc01c65f14 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-small-helpers"
+      - name: Upload D-09/D-10/D-12 matched evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d09-d10-d12-small-helpers'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-small-helpers-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-small-helpers/metadata.txt
+            build/matched-small-helpers/protocol-v2.0.csv
+            build/matched-small-helpers/protocol-v2.1.csv
+            build/matched-small-helpers/protocol-comparison.csv
+            build/matched-small-helpers/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
+      - name: Matched D-04 direct initialization (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-primary-direct-init'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 518c52119111bee4cea74ad8a071b5ca04ea3dc9 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d04-direct-init"
+      - name: Upload D-04 direct initialization evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-primary-direct-init'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d04-direct-init-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d04-direct-init/metadata.txt
+            build/matched-d04-direct-init/protocol-v2.0.csv
+            build/matched-d04-direct-init/protocol-v2.1.csv
+            build/matched-d04-direct-init/protocol-comparison.csv
+            build/matched-d04-direct-init/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
+      - name: Matched D-04.2 direct PUS CUC initialization (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-pus-direct-init'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline f67a305e82fd6f4bbd7c930713bcd39093843627 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d04-pus-direct"
+      - name: Upload D-04.2 direct initializer evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-pus-direct-init'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d04-pus-direct-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d04-pus-direct/metadata.txt
+            build/matched-d04-pus-direct/protocol-v2.0.csv
+            build/matched-d04-pus-direct/protocol-v2.1.csv
+            build/matched-d04-pus-direct/protocol-comparison.csv
+            build/matched-d04-pus-direct/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
+      - name: Matched D-06 PUS adapter consolidation (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d06-pus-codec-adapters'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 786b49061577d4c1fd9ec66c072b9da9a1bf1444 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d06"
+      - name: Upload D-06 adapter evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d06-pus-codec-adapters'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d06-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d06/metadata.txt
+            build/matched-d06/protocol-v2.0.csv
+            build/matched-d06/protocol-v2.1.csv
+            build/matched-d06/protocol-comparison.csv
+            build/matched-d06/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Matched D-05.2 full protocol (26.04 only)
         if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'
         run: |
           bash test/performance/run_matched_v2_0_vs_v2_1.sh \
-            --baseline 12c68ddbffaaebe78663bcc5789ef4bc01c65f14 \
+            --baseline db76decef5ec8c04159e50ef4cb52b3b800ea903 \
             --candidate "${{ github.event.pull_request.head.sha }}" \
             --output-dir "$PWD/build/matched-d05-2"
       - name: Matched D-05.2 direct C reassembly (26.04 only)
         if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'
         run: |
           bash test/performance/run_matched_pus_tailoring.sh \
-            12c68ddbffaaebe78663bcc5789ef4bc01c65f14 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-reassembly" \
+            db76decef5ec8c04159e50ef4cb52b3b800ea903 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-reassembly" \
             test/performance/reassembly_preflight_benchmark.c 4
       - name: Upload D-05.2 evidence (26.04 only)
         if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-d05-2-reassembly-preflight'

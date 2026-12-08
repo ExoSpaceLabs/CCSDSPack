@@ -222,6 +222,68 @@ static int test_shared_sequence_direction_rules(void) {
     return 0;
 }
 
+static int test_report_lookup_and_spare_boundaries(void) {
+    ccsds_validation_report_t report;
+    unsigned i;
+    ccsds_validation_report_reset(&report);
+    for (i = 0U; i < CCSDS_VALIDATION_CODE_COUNT; ++i) {
+        if (ccsds_validation_report_contains(&report, (ccsds_validation_code_t)i)
+            || ccsds_validation_report_passed(&report, (ccsds_validation_code_t)i)
+            || ccsds_validation_report_failed(&report, (ccsds_validation_code_t)i)) return 1;
+        if (ccsds_validation_report_set(&report, (ccsds_validation_code_t)i, i % 2U)
+            != CCSDS_STATUS_OK) return 1;
+    }
+    for (i = 0U; i < CCSDS_VALIDATION_CODE_COUNT; ++i) {
+        if (!ccsds_validation_report_contains(&report, (ccsds_validation_code_t)i)
+            || ccsds_validation_report_passed(&report, (ccsds_validation_code_t)i) != (int)(i % 2U)
+            || ccsds_validation_report_failed(&report, (ccsds_validation_code_t)i) != (int)(i % 2U == 0U)) return 1;
+    }
+    if (ccsds_validation_report_contains(NULL, 0U)
+        || ccsds_validation_report_passed(NULL, 0U)
+        || ccsds_validation_report_failed(NULL, 0U)
+        || ccsds_validation_report_contains(&report, 255U)
+        || ccsds_validation_report_passed(&report, 255U)
+        || ccsds_validation_report_failed(&report, 255U)) return 1;
+    /* Existing AND semantics and bounded handling of a malformed report. */
+    if (ccsds_validation_report_set(&report, 1U, 0) != CCSDS_STATUS_OK
+        || !ccsds_validation_report_failed(&report, 1U)) return 1;
+    report.size = SIZE_MAX;
+    for (i = 0U; i < CCSDS_VALIDATION_REPORT_CAPACITY; ++i) {
+        report.checks[i].code = 0U;
+        report.checks[i].passed = 1U;
+    }
+    if (ccsds_validation_report_contains(&report, 1U)
+        || ccsds_validation_report_passed(&report, 1U)
+        || ccsds_validation_report_failed(&report, 1U)
+        || ccsds_validation_report_valid(&report)
+        || ccsds_validation_report_set(&report, 1U, 1) != CCSDS_STATUS_INVALID_DATA) return 1;
+
+    /* Independent maximum-spare TC vectors with surrounding sentinels. */
+    {
+        const ccsds_pus_a_tc_tailoring_t a = {4U, 255U};
+        const ccsds_pus_c_tc_tailoring_t c = {255U};
+        const ccsds_pus_tc_fields_t fields = {9U, 17U, 1U, 0x1234U};
+        uint8_t bytes[264];
+        size_t written = 0U;
+        memset(bytes, 0xA5, sizeof(bytes));
+        if (ccsds_pus_a_tc_encode(&fields, &a, bytes + 1U, 262U, &written)
+            != CCSDS_STATUS_OK || written != 262U
+            || bytes[0] != 0xA5U || bytes[263] != 0xA5U
+            || bytes[1] != 0x19U || bytes[2] != 17U || bytes[3] != 1U
+            || bytes[4] != 0U || bytes[5] != 0U
+            || bytes[6] != 0x12U || bytes[7] != 0x34U) return 1;
+        for (i = 8U; i < 263U; ++i) if (bytes[i] != 0U) return 1;
+        memset(bytes, 0xA5, sizeof(bytes));
+        if (ccsds_pus_c_tc_encode(&fields, &c, bytes + 1U, 260U, &written)
+            != CCSDS_STATUS_OK || written != 260U
+            || bytes[0] != 0xA5U || bytes[261] != 0xA5U
+            || bytes[1] != 0x29U || bytes[2] != 17U || bytes[3] != 1U
+            || bytes[4] != 0x12U || bytes[5] != 0x34U) return 1;
+        for (i = 6U; i < 261U; ++i) if (bytes[i] != 0U) return 1;
+    }
+    return 0;
+}
+
 static int test_reassembly_preflight_precedence(void) {
     ccsds_reassembly_state_t state;
     ccsds_primary_header_t header = {0U, 0U, 0U, 42U, 3U, 16383U, 0U};
@@ -257,12 +319,33 @@ static int test_reassembly_preflight_precedence(void) {
           != CCSDS_STATUS_OK || state.written != 2U
         || ccsds_sequence_validator_expected_count(&state.sequence) != 1U
         || output[1] != 0xA5U) return 1;
+    /* Disabling sequence validation never disables primary-header
+       validation and must preserve the previous sequence state. */
+    ccsds_reassembly_reset(&state, 0);
+    state.sequence.state = 0xC123U;
+    written = 99U;
+    complete = 99;
+    header.sequence_flags = 4U;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_INVALID_HEADER_DATA
+        || state.sequence.state != 0xC123U || state.written != 0U
+        || written != 99U || complete != 99) return 1;
+    header.sequence_flags = 0U;
+    header.sequence_count = 0x3FFFU;
+    if (ccsds_reassembly_accept(&state, &header, data, output, sizeof(output), &written, &complete)
+          != CCSDS_STATUS_OK
+        || state.sequence.state != 0xC123U || state.written != 1U
+        || written != 1U || complete != 0) return 1;
     return 0;
 }
 
 int main(void) {
     if (test_reassembly_preflight_precedence() != 0) {
         fputs("reassembly preflight mismatch\n", stderr);
+        return 1;
+    }
+    if (test_report_lookup_and_spare_boundaries() != 0) {
+        fputs("report lookup/spare boundary mismatch\n", stderr);
         return 1;
     }
     if (test_shared_sequence_direction_rules() != 0) {

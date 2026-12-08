@@ -11,6 +11,7 @@
 #include "ccsdspack/c/pus_tm.h"
 #include <cstdint>
 #include <string>
+#include "ccsdspack/detail/PusCoreFieldLists.h"
 
 namespace ccsds::pus {
 
@@ -73,8 +74,8 @@ namespace ccsds::pus {
 
   [[nodiscard]] inline ResultBool validateTailoring(const rev_a::TcTailoring &tailoring) {
     const ccsds_pus_a_tc_tailoring_t core{
-      tailoring.sourceIdOctets,
-      tailoring.secondaryHeaderSpareOctets
+      CCSDSPACK_DETAIL_ATC_FIELDS(tailoring.sourceIdOctets,
+                                  tailoring.secondaryHeaderSpareOctets)
     };
     RET_IF_ERR_MSG(ccsds_pus_a_tc_validate_tailoring(&core) != CCSDS_STATUS_OK,
                    ErrorCode::INVALID_SECONDARY_HEADER_DATA,
@@ -84,16 +85,9 @@ namespace ccsds::pus {
 
   [[nodiscard]] inline ResultBool validateTailoring(const rev_a::TmTailoring &tailoring) {
     const ccsds_pus_a_tm_tailoring_t core{
-      tailoring.destinationIdOctets,
-      static_cast<std::uint8_t>(tailoring.packetSubcounterPresent ? 1U : 0U),
-      static_cast<std::uint8_t>(tailoring.timestampPresent ? 1U : 0U),
-      {
-        static_cast<ccsds_cuc_epoch_t>(tailoring.cuc.epoch),
-        static_cast<ccsds_cuc_pfield_mode_t>(tailoring.cuc.pField),
-        tailoring.cuc.coarseOctets,
-        tailoring.cuc.fineOctets
-      },
-      tailoring.secondaryHeaderSpareOctets
+      CCSDSPACK_DETAIL_ATM_FIELDS(tailoring.destinationIdOctets,
+        tailoring.packetSubcounterPresent, tailoring.timestampPresent,
+        tailoring.cuc, tailoring.secondaryHeaderSpareOctets)
     };
     const auto status = ccsds_pus_a_tm_validate_tailoring(&core);
     RET_IF_ERR_MSG(status == CCSDS_STATUS_PUS_INVALID_IDENTIFIER_WIDTH,
@@ -116,14 +110,8 @@ namespace ccsds::pus {
 
   [[nodiscard]] inline ResultBool validateTailoring(const rev_c::TmTailoring &tailoring) {
     const ccsds_pus_c_tm_tailoring_t core{
-      static_cast<std::uint8_t>(tailoring.timestampPresent ? 1U : 0U),
-      {
-        static_cast<ccsds_cuc_epoch_t>(tailoring.cuc.epoch),
-        static_cast<ccsds_cuc_pfield_mode_t>(tailoring.cuc.pField),
-        tailoring.cuc.coarseOctets,
-        tailoring.cuc.fineOctets
-      },
-      tailoring.secondaryHeaderSpareOctets
+      CCSDSPACK_DETAIL_CTM_FIELDS(tailoring.timestampPresent,
+        tailoring.cuc, tailoring.secondaryHeaderSpareOctets)
     };
     const auto status = ccsds_pus_c_tm_validate_tailoring(&core);
     RET_IF_ERR_MSG(status == CCSDS_STATUS_PUS_DISABLED_TIME_CONFIG,
@@ -138,5 +126,11 @@ namespace ccsds::pus {
   }
 
 } // namespace ccsds::pus
+
+#undef CCSDSPACK_DETAIL_CUC_FIELDS
+#undef CCSDSPACK_DETAIL_TIME_FIELDS
+#undef CCSDSPACK_DETAIL_ATC_FIELDS
+#undef CCSDSPACK_DETAIL_ATM_FIELDS
+#undef CCSDSPACK_DETAIL_CTM_FIELDS
 
 #endif // PUS_TAILORING_H

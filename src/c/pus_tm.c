@@ -4,6 +4,7 @@
 #include "ccsdspack/c/pus_tm.h"
 #include "ccsdspack/c/bytes.h"
 #include "pus_layout.h"
+#include "pus_spare.h"
 #include <string.h>
 
 static int cuc_is_empty(const ccsds_cuc_config_t *config) {
@@ -27,13 +28,6 @@ static ccsds_status_t validate_time_tailoring(const uint8_t timestamp_present,
     return CCSDS_STATUS_OK;
 }
 
-static void write_spare(uint8_t *output, const size_t offset,
-                        const uint8_t spare_octets) {
-    uint8_t index;
-    for (index = 0U; index < spare_octets; ++index) {
-        output[offset + (size_t)index] = 0U;
-    }
-}
 
 ccsds_status_t ccsds_pus_a_tm_validate_tailoring(
     const ccsds_pus_a_tm_tailoring_t *tailoring) {
@@ -145,7 +139,7 @@ ccsds_status_t ccsds_pus_a_tm_encode(
         offset += cuc_written;
     }
 
-    write_spare(output, offset, tailoring->secondary_header_spare_octets);
+    ccsds_internal_pus_write_spare(output, offset, tailoring->secondary_header_spare_octets);
     offset += (size_t)tailoring->secondary_header_spare_octets;
 
     *written_out = offset;
@@ -258,7 +252,7 @@ ccsds_status_t ccsds_pus_c_tm_encode(
         offset += cuc_written;
     }
 
-    write_spare(output, offset, tailoring->secondary_header_spare_octets);
+    ccsds_internal_pus_write_spare(output, offset, tailoring->secondary_header_spare_octets);
     offset += (size_t)tailoring->secondary_header_spare_octets;
 
     *written_out = offset;

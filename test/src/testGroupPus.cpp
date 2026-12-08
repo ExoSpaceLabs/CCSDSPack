@@ -136,6 +136,13 @@ namespace {
   }
 }
 
+// Inline public tailoring validation must not leak implementation macros.
+#if defined(CCSDSPACK_DETAIL_CUC_FIELDS) || defined(CCSDSPACK_DETAIL_TIME_FIELDS) \
+ || defined(CCSDSPACK_DETAIL_ATC_FIELDS) || defined(CCSDSPACK_DETAIL_ATM_FIELDS) \
+ || defined(CCSDSPACK_DETAIL_CTM_FIELDS)
+#error "Public PUS headers leak internal initializer macros"
+#endif
+
 void testGroupPus(TestManager *tester, const std::string &description) {
   std::cout << "  testGroupPus: " << description << std::endl;
 
@@ -301,6 +308,66 @@ void testGroupPus(TestManager *tester, const std::string &description) {
     ccsds::pus::rev_c::TmHeader decoded(tailoring);
     TEST_VOID(decoded.deserialize(expected));
     return decoded.getTimestamp() == ccsds::time::CucTime{0x11223344U, 0U};
+  });
+
+  tester->unitTest("All four PUS adapters commit only after successful checked decoding.", [] {
+    using namespace ccsds::pus;
+    const ccsds::time::CucConfiguration cfg{
+      ccsds::time::Epoch::Ccsds1958Tai, ccsds::time::PFieldMode::Implicit, 4U, 0U};
+    rev_a::TcHeader atc(rev_a::TcTailoring{1U, 1U});
+    rev_c::TcHeader ctc(rev_c::TcTailoring{1U});
+    rev_a::TmHeader atm(rev_a::TmTailoring{1U, true, true, cfg, 1U});
+    rev_c::TmHeader ctm(rev_c::TmTailoring{true, cfg, 1U});
+
+    // Independent wire values for both revisions/directions. Failure tests
+    // modify service fields as well, so an early partial commit is visible.
+    const auto check = [](auto &header, const std::vector<std::uint8_t> &wire,
+                          const char *versionError, const char *sizeError,
+                          const char *spareError) {
+      if (!header.deserialize(wire) || header.serialize() != wire) return false;
+      auto bad = wire;
+      bad[1] = 0xFEU;
+      bad[2] = 0xFDU;
+      bad[0] = 0x70U;
+      const auto version = header.deserialize(bad);
+      if (version || version.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || version.error().message() != versionError || header.serialize() != wire)
+        return false;
+      bad[0] = wire[0];
+      bad.back() = 0xA5U;
+      const auto spare = header.deserialize(bad);
+      if (spare || spare.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || spare.error().message() != spareError || header.serialize() != wire)
+        return false;
+      bad.pop_back();
+      const auto size = header.deserialize(bad);
+      if (size || size.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || size.error().message() != sizeError || header.serialize() != wire)
+        return false;
+      bad = wire;
+      bad[1] = 0xFEU;
+      bad[2] = 0xFDU;
+      return static_cast<bool>(header.deserialize(bad)) && header.serialize() == bad;
+    };
+
+    return check(atc, {0x1AU, 0x11U, 0x02U, 0x55U, 0x00U},
+                 "PUS-A TC reserved bit or version is invalid.",
+                 "PUS-A TC secondary-header size mismatch.",
+                 "PUS TC secondary-header spare octets must be zero.")
+        && check(ctc, {0x2FU, 0x11U, 0x01U, 0x12U, 0x34U, 0x00U},
+                 "PUS-C TC version is invalid.",
+                 "PUS-C TC secondary-header size mismatch.",
+                 "PUS TC secondary-header spare octets must be zero.")
+        && check(atm, {0x10U, 0x03U, 0x19U, 0x44U, 0x7EU,
+                       0x01U, 0x02U, 0x03U, 0x04U, 0x00U},
+                 "PUS-A TM reserved bits or version are invalid.",
+                 "PUS-A TM secondary-header size mismatch.",
+                 "PUS TM secondary-header spare octets must be zero.")
+        && check(ctm, {0x25U, 0x05U, 0x01U, 0x00U, 0x07U, 0x01U, 0x02U,
+                       0x11U, 0x22U, 0x33U, 0x44U, 0x00U},
+                 "PUS-C TM version is invalid.",
+                 "PUS-C TM secondary-header size mismatch.",
+                 "PUS TM secondary-header spare octets must be zero.");
   });
 
   tester->unitTest("Installing a directional PUS header synchronizes CCSDS Packet Type.", [] {
@@ -1038,6 +1105,27 @@ void testGroupPus(TestManager *tester, const std::string &description) {
         && badC.error().message() ==
              "CUC P-field does not match the configured epoch or widths."
         && tmC.serialize() == beforeC;
+  });
+
+  tester->unitTest("Owning and borrowed CUC decode retain exact value and error parity.", [] {
+    using namespace ccsds::time;
+    const CucConfiguration cfg{Epoch::Ccsds1958Tai, PFieldMode::Explicit, 4U, 2U};
+    const std::vector<std::vector<std::uint8_t>> inputs{
+      {0x1EU, 0x10U, 0x20U, 0x30U, 0x40U, 0x43U, 0x21U},
+      {}, {0x1EU}, {0x9EU, 0, 0, 0, 0, 0, 0}, {0x1DU, 0, 0, 0, 0, 0, 0},
+      {0x1EU, 0, 0, 0, 0, 0, 0, 0}};
+    for (std::size_t i = 0U; i < inputs.size(); ++i) {
+      const auto &bytes = inputs[i];
+      const auto owning = deserialize(bytes, cfg);
+      const auto borrowed = deserialize(bytes.data(), bytes.size(), cfg);
+      if (static_cast<bool>(owning) != static_cast<bool>(borrowed)) return false;
+      if (i == 0U) {
+        if (!owning || owning.value() != CucTime{0x10203040U, 0x4321U}
+            || owning.value() != borrowed.value()) return false;
+      } else if (owning || owning.error().code() != borrowed.error().code()
+                 || owning.error().message() != borrowed.error().message()) return false;
+    }
+    return true;
   });
 
   tester->unitTest("CUC rejects mismatched P-fields, invalid widths, and counter overflow.", [] {
