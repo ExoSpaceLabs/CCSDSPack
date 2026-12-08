@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PusSecondaryHeaders.h"
+#include "c/pus_layout.h"
 #include "ccsdspack/c/pus_tc.h"
 #include "ccsdspack/c/bytes.h"
 #include "ccsdspack/c/pus_tm.h"
@@ -240,8 +241,8 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
 #endif
 
 std::uint16_t ccsds::pus::TcSecondaryHeader::tcSize() const {
-  return static_cast<std::uint16_t>(3U + m_sourceIdOctets
-                                    + m_secondaryHeaderSpareOctets);
+  return static_cast<std::uint16_t>(
+    ccsds_internal_pus_tc_size(m_sourceIdOctets, m_secondaryHeaderSpareOctets));
 }
 
 void ccsds::pus::TcSecondaryHeader::appendTcBody(std::vector<std::uint8_t> &bytes) const {
@@ -452,9 +453,9 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::parseTmTail(
 }
 
 std::uint16_t ccsds::pus::TmSecondaryHeader::tmTailSize() const {
-  return static_cast<std::uint16_t>(m_destinationIdOctets
-                                    + (m_timestampPresent ? time::encodedSize(m_cuc) : 0U)
-                                    + m_secondaryHeaderSpareOctets);
+  return static_cast<std::uint16_t>(ccsds_internal_pus_tm_tail_size(
+    m_destinationIdOctets, m_timestampPresent ? time::encodedSize(m_cuc) : 0U,
+    m_secondaryHeaderSpareOctets));
 }
 
 ccsds::pus::rev_a::TcHeader::TcHeader()
@@ -475,10 +476,7 @@ ccsds::pus::rev_a::TcHeader::TcHeader(
 
 ccsds::ResultBool ccsds::pus::rev_a::TcHeader::deserialize(
     const std::vector<std::uint8_t> &data) {
-  const ccsds_pus_a_tc_tailoring_t tailoring{
-    m_sourceIdOctets,
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   ccsds_pus_tc_fields_t fields{};
   const auto status = ccsds_pus_a_tc_decode(
     data.data(), data.size(), &tailoring, &fields);
@@ -492,10 +490,7 @@ ccsds::ResultBool ccsds::pus::rev_a::TcHeader::deserialize(
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_a::TcHeader::serialize() const {
-  const ccsds_pus_a_tc_tailoring_t tailoring{
-    m_sourceIdOctets,
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   const ccsds_pus_tc_fields_t fields{
     m_acknowledgementFlags,
     m_serviceType,
@@ -534,25 +529,14 @@ ccsds::pus::rev_a::TmHeader::TmHeader(
     m_packetSubcounter(packetSubcounter) {}
 
 std::uint16_t ccsds::pus::rev_a::TmHeader::getSize() const {
-  return static_cast<std::uint16_t>(3U + (m_packetSubcounterPresent ? 1U : 0U)
-                                    + tmTailSize());
+  return static_cast<std::uint16_t>(
+    ccsds_internal_pus_a_tm_size(m_packetSubcounterPresent ? 1U : 0U, tmTailSize()));
 }
 
 ccsds::ResultBool ccsds::pus::rev_a::TmHeader::deserialize(
     const std::vector<std::uint8_t> &data) {
   // The C11 decoder performs all wire/tailoring validation.
-  const ccsds_pus_a_tm_tailoring_t tailoring{
-    m_destinationIdOctets,
-    static_cast<std::uint8_t>(m_packetSubcounterPresent ? 1U : 0U),
-    static_cast<std::uint8_t>(m_timestampPresent ? 1U : 0U),
-    {
-      static_cast<ccsds_cuc_epoch_t>(m_cuc.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(m_cuc.pField),
-      m_cuc.coarseOctets,
-      m_cuc.fineOctets
-    },
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   ccsds_pus_a_tm_fields_t fields{};
   const auto status = ccsds_pus_a_tm_decode(
     data.data(), data.size(), &tailoring, &fields);
@@ -562,30 +546,19 @@ ccsds::ResultBool ccsds::pus::rev_a::TmHeader::deserialize(
   m_serviceSubtype = fields.service_subtype;
   m_packetSubcounter = fields.packet_subcounter;
   m_destinationId = fields.destination_id;
-  m_timestamp = {fields.timestamp.coarse, fields.timestamp.fine};
+  m_timestamp = ccsds::detail::fromCoreCucTime(fields.timestamp);
   return true;
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_a::TmHeader::serialize() const {
   // The C11 encoder validates tailoring and wire fields in one operation.
-  const ccsds_pus_a_tm_tailoring_t tailoring{
-    m_destinationIdOctets,
-    static_cast<std::uint8_t>(m_packetSubcounterPresent ? 1U : 0U),
-    static_cast<std::uint8_t>(m_timestampPresent ? 1U : 0U),
-    {
-      static_cast<ccsds_cuc_epoch_t>(m_cuc.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(m_cuc.pField),
-      m_cuc.coarseOctets,
-      m_cuc.fineOctets
-    },
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   const ccsds_pus_a_tm_fields_t fields{
     m_serviceType,
     m_serviceSubtype,
     m_packetSubcounter,
     m_destinationId,
-    {m_timestamp.coarse, m_timestamp.fine}
+    ccsds::detail::toCoreCucTime(m_timestamp)
   };
   std::vector<std::uint8_t> bytes(ccsds_pus_a_tm_encoded_size(&tailoring));
   std::size_t written = 0U;
@@ -640,7 +613,7 @@ ccsds::pus::rev_c::TcHeader::TcHeader(
 
 ccsds::ResultBool ccsds::pus::rev_c::TcHeader::deserialize(
     const std::vector<std::uint8_t> &data) {
-  const ccsds_pus_c_tc_tailoring_t tailoring{m_secondaryHeaderSpareOctets};
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   ccsds_pus_tc_fields_t fields{};
   const auto status = ccsds_pus_c_tc_decode(
     data.data(), data.size(), &tailoring, &fields);
@@ -654,7 +627,7 @@ ccsds::ResultBool ccsds::pus::rev_c::TcHeader::deserialize(
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_c::TcHeader::serialize() const {
-  const ccsds_pus_c_tc_tailoring_t tailoring{m_secondaryHeaderSpareOctets};
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   const ccsds_pus_tc_fields_t fields{
     m_acknowledgementFlags,
     m_serviceType,
@@ -701,22 +674,13 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::setTimeReferenceStatus(
 }
 
 std::uint16_t ccsds::pus::rev_c::TmHeader::getSize() const {
-  return static_cast<std::uint16_t>(5U + tmTailSize());
+  return static_cast<std::uint16_t>(ccsds_internal_pus_c_tm_size(tmTailSize()));
 }
 
 ccsds::ResultBool ccsds::pus::rev_c::TmHeader::deserialize(
     const std::vector<std::uint8_t> &data) {
   // The C11 decoder performs all wire/tailoring validation.
-  const ccsds_pus_c_tm_tailoring_t tailoring{
-    static_cast<std::uint8_t>(m_timestampPresent ? 1U : 0U),
-    {
-      static_cast<ccsds_cuc_epoch_t>(m_cuc.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(m_cuc.pField),
-      m_cuc.coarseOctets,
-      m_cuc.fineOctets
-    },
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   ccsds_pus_c_tm_fields_t fields{};
   const auto status = ccsds_pus_c_tm_decode(
     data.data(), data.size(), &tailoring, &fields);
@@ -727,29 +691,20 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::deserialize(
   m_serviceSubtype = fields.service_subtype;
   m_messageTypeCounter = fields.message_type_counter;
   m_destinationId = fields.destination_id;
-  m_timestamp = {fields.timestamp.coarse, fields.timestamp.fine};
+  m_timestamp = ccsds::detail::fromCoreCucTime(fields.timestamp);
   return true;
 }
 
 std::vector<std::uint8_t> ccsds::pus::rev_c::TmHeader::serialize() const {
   // The C11 encoder validates tailoring and wire fields in one operation.
-  const ccsds_pus_c_tm_tailoring_t tailoring{
-    static_cast<std::uint8_t>(m_timestampPresent ? 1U : 0U),
-    {
-      static_cast<ccsds_cuc_epoch_t>(m_cuc.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(m_cuc.pField),
-      m_cuc.coarseOctets,
-      m_cuc.fineOctets
-    },
-    m_secondaryHeaderSpareOctets
-  };
+  const auto tailoring = ccsds::pus::detail::toCoreTailoring(getTailoring());
   const ccsds_pus_c_tm_fields_t fields{
     m_timeReferenceStatus,
     m_serviceType,
     m_serviceSubtype,
     m_messageTypeCounter,
     m_destinationId,
-    {m_timestamp.coarse, m_timestamp.fine}
+    ccsds::detail::toCoreCucTime(m_timestamp)
   };
   std::vector<std::uint8_t> bytes(ccsds_pus_c_tm_encoded_size(&tailoring));
   std::size_t written = 0U;

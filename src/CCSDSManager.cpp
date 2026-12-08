@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSManager.h"
+#include "CoreHeaderAdapters.h"
 #include "CCSDSUtils.h"
 #include "SecondaryHeaderContract.h"
 #include "ccsdspack/c/reassembly.h"
@@ -266,15 +267,7 @@ ccsds::ResultBuffer ccsds::Manager::getApplicationDataBuffer() {
     }
 
     const auto &header = packet.getPrimaryHeader();
-    const ccsds_primary_header_t coreHeader{
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
-    };
+    const auto coreHeader = detail::toCoreHeader(header);
     const auto applicationData = packet.getDataField().getApplicationDataView();
     std::size_t writtenNow = 0U;
     int complete = 0;

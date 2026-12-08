@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSHeader.h"
+#include "CoreHeaderAdapters.h"
 #include "ccsdspack/c/primary_header.h"
 
 void ccsds::Header::refreshStatus() {
@@ -57,15 +58,7 @@ ccsds::ResultBool ccsds::Header::deserialize(const std::vector<std::uint8_t> &da
     return Error(INVALID_HEADER_DATA, "Invalid Header Data provided.");
   }
 
-  FORWARD_RESULT(setData(PrimaryHeader{
-    decoded.version_number,
-    decoded.type,
-    decoded.secondary_header_flag,
-    decoded.apid,
-    decoded.sequence_flags,
-    decoded.sequence_count,
-    decoded.data_length
-  }));
+  FORWARD_RESULT(setData(detail::fromCoreHeader(decoded)));
   return true;
 }
 
@@ -77,15 +70,7 @@ ccsds::ResultBool ccsds::Header::setData(const std::uint64_t &data) {
     return Error(INVALID_HEADER_DATA, "Input data exceeds expected bit size for version or size.");
   }
 
-  FORWARD_RESULT(setData(PrimaryHeader{
-    decoded.version_number,
-    decoded.type,
-    decoded.secondary_header_flag,
-    decoded.apid,
-    decoded.sequence_flags,
-    decoded.sequence_count,
-    decoded.data_length
-  }));
+  FORWARD_RESULT(setData(detail::fromCoreHeader(decoded)));
   return true;
 }
 
@@ -98,15 +83,7 @@ std::vector<std::uint8_t> ccsds::Header::serialize() const {
     return {};
   }
 
-  const ccsds_primary_header_t header{
-    m_versionNumber,
-    m_type,
-    m_secondaryHeaderFlag,
-    m_APID,
-    m_sequenceFlags,
-    m_sequenceCount,
-    m_dataLength
-  };
+  const auto header = detail::toCoreHeader(*this);
   std::uint8_t bytes[CCSDS_PRIMARY_HEADER_SIZE]{};
   if (ccsds_primary_header_encode(&header, bytes, sizeof(bytes)) != CCSDS_STATUS_OK) {
     return {};
@@ -123,15 +100,7 @@ std::uint64_t ccsds::Header::getFullHeader() const {
     return 0U;
   }
 
-  const ccsds_primary_header_t header{
-    m_versionNumber,
-    m_type,
-    m_secondaryHeaderFlag,
-    m_APID,
-    m_sequenceFlags,
-    m_sequenceCount,
-    m_dataLength
-  };
+  const auto header = detail::toCoreHeader(*this);
   std::uint64_t packed = 0U;
   return ccsds_primary_header_pack(&header, &packed) == CCSDS_STATUS_OK ? packed : 0U;
 }
@@ -139,10 +108,7 @@ std::uint64_t ccsds::Header::getFullHeader() const {
 ccsds::ResultBool ccsds::Header::setData(const PrimaryHeader &data) {
   // Wire field widths have exactly one authority: the C11 primary-header core.
   // The C++ layer maps field identity to established diagnostic text.
-  const ccsds_primary_header_t core{
-    data.versionNumber, data.type, data.secondaryHeaderFlag, data.APID,
-    data.sequenceFlags, data.sequenceCount, data.dataLength
-  };
+  const auto core = detail::toCoreHeader(data);
   ccsds_primary_header_field_t invalid = CCSDS_PRIMARY_HEADER_FIELD_NONE;
   const auto status = ccsds_primary_header_validate_ex(&core, &invalid);
   if (status != CCSDS_STATUS_OK) {

@@ -257,6 +257,33 @@ jobs:
             build/matched-pus-tailoring/metadata.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-03/D-04 full protocol baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d03-d04-layout-adapters'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline d45ed3fae487326cc5ac6332f69752d63eedabf6 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d03-d04"
+      - name: Matched D-03/D-04 direct C PUS profiling (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d03-d04-layout-adapters'
+        run: |
+          bash test/performance/run_matched_pus_tailoring.sh \
+            d45ed3fae487326cc5ac6332f69752d63eedabf6 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-pus-tailoring"
+      - name: Upload D-03/D-04 matched evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d03-d04-layout-adapters'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d03-d04-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d03-d04/metadata.txt
+            build/matched-d03-d04/protocol-v2.0.csv
+            build/matched-d03-d04/protocol-v2.1.csv
+            build/matched-d03-d04/protocol-comparison.csv
+            build/matched-d03-d04/library-footprint.csv
+            build/matched-pus-tailoring/*.csv
+            build/matched-pus-tailoring/metadata.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7
