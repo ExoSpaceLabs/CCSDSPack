@@ -3,7 +3,7 @@
 
 #include "CCSDSValidator.h"
 #include "ccsdspack/c/crc.h"
-#include "PusSecondaryHeaders.h"
+#include "SecondaryHeaderContract.h"
 #include <array>
 
 namespace {
@@ -94,20 +94,6 @@ namespace {
     return false;
   }
 
-  bool sameSecondaryContract(const ccsds::Packet &lhs, const ccsds::Packet &rhs) noexcept {
-    const auto lhsHeader = lhs.getSecondaryHeader();
-    const auto rhsHeader = rhs.getSecondaryHeader();
-    if (static_cast<bool>(lhsHeader) != static_cast<bool>(rhsHeader)) return false;
-    if (!lhsHeader) return true;
-    const auto *lhsPus = lhsHeader->asPusHeader();
-    const auto *rhsPus = rhsHeader->asPusHeader();
-    if (lhsHeader->getType() != rhsHeader->getType()
-        || lhsHeader->getDirection() != rhsHeader->getDirection()
-        || static_cast<bool>(lhsPus) != static_cast<bool>(rhsPus)
-        || lhsHeader->isPusHeader() != rhsHeader->isPusHeader()) return false;
-    if (!lhsPus) return true;
-    return ccsds::pus::sameTailoring(*lhsPus, *rhsPus);
-  }
 }
 
 const char *ccsds::validationCodeName(const ValidationCode code) noexcept {
@@ -274,7 +260,7 @@ ccsds::ValidationReport ccsds::Validator::validate(const Packet &packet) {
       static_cast<std::uint8_t>(templateHeader.getHeaderStatus() != INVALID),
       static_cast<std::uint8_t>(
         m_templatePacket.getPacketErrorControlMode() == packet.getPacketErrorControlMode()),
-      static_cast<std::uint8_t>(sameSecondaryContract(m_templatePacket, packet))
+      static_cast<std::uint8_t>(detail::sameSecondaryContract(m_templatePacket, packet))
     };
     ccsds_validation_report_t coreReport{};
     ccsds_validation_report_reset(&coreReport);

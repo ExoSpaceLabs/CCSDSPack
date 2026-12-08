@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <CCSDSValidator.h>
+#include <CCSDSManager.h>
 #include <PusSecondaryHeaders.h>
 #include <iostream>
 #include <memory>
@@ -376,6 +377,54 @@ void testGroupValidator(TestManager *tester, const std::string &description) {
 
     auto validator = validatorWithTemplate(templatePacket, false, false);
     return validator.validate(packet).failed(ccsds::ValidationCode::TemplateSecondaryHeader);
+  });
+
+  tester->unitTest("Manager and Validator agree on secondary-header object contracts.", [] {
+    // All candidate packets share the template primary identifier and PEC.
+    // Header field values need not match; the type/direction/tailoring must.
+    auto bound = pusCTcPacket();
+    auto matching = bound;
+    TEST_VOID(matching.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(3U, 25U, 0x4321U, 0U)));
+    if (!matching.update()) return false;
+    ccsds::pus::rev_c::TcTailoring spare{};
+    spare.secondaryHeaderSpareOctets = 1U;
+    auto differentTailoring = bound;
+    TEST_VOID(differentTailoring.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(spare)));
+    if (!differentTailoring.update()) return false;
+    auto differentRevision = bound;
+    TEST_VOID(differentRevision.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_a::TcHeader>()));
+    if (!differentRevision.update()) return false;
+    auto opaque = bound;
+    TEST_VOID(opaque.setSecondaryHeader(std::vector<std::uint8_t>{0x29U, 17U, 1U, 0x12U, 0x34U}));
+    if (!opaque.update()) return false;
+
+    const auto check = [](const ccsds::Packet &reference,
+                          const ccsds::Packet &candidate, const bool expected) {
+      ccsds::Manager manager;
+      manager.setAutoValidateEnable(false);
+      if (!manager.setPacketTemplate(reference)) return false;
+      auto validator = validatorWithTemplate(reference, false, false);
+      const auto report = validator.validate(candidate);
+      const auto accepted = manager.addPacket(candidate);
+      if (static_cast<bool>(accepted) != expected
+          || report.passed(ccsds::ValidationCode::TemplateSecondaryHeader) != expected)
+        return false;
+      return expected
+        || (accepted.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+            && accepted.error().message() ==
+                 "Secondary-header type or tailoring does not match the Manager template");
+    };
+
+    auto noHeader = finalizedPacket(42U, ccsds::UNSEGMENTED, 0U);
+    return check(bound, matching, true)
+      && check(bound, differentTailoring, false)
+      && check(bound, differentRevision, false)
+      && check(bound, opaque, false)
+      && check(noHeader, noHeader, true)
+      && check(opaque, opaque, true);
   });
 
   tester->unitTest("Validator reports PUS Packet Type mismatch without a profile PEC concept.", [] {
