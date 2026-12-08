@@ -9,7 +9,6 @@
 #define CCSDS_TIME_H
 
 #include <CCSDSResult.h>
-#include "ccsdspack/c/cuc.h"
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -94,23 +93,5 @@ namespace ccsds::time {
                                             const CucConfiguration &configuration);
 
 } // namespace ccsds::time
-
-// Implementation detail needed by installed inline PUS tailoring adapters.
-// Not a checked codec or supported standalone public API.
-namespace ccsds::detail {
-  inline constexpr ccsds_cuc_config_t toCoreCuc(const time::CucConfiguration &cuc) noexcept {
-    return {static_cast<ccsds_cuc_epoch_t>(cuc.epoch),
-            static_cast<ccsds_cuc_pfield_mode_t>(cuc.pField),
-            cuc.coarseOctets, cuc.fineOctets};
-  }
-
-  inline constexpr ccsds_cuc_time_t toCoreCucTime(const time::CucTime &value) noexcept {
-    return {value.coarse, value.fine};
-  }
-
-  inline constexpr time::CucTime fromCoreCucTime(const ccsds_cuc_time_t &value) noexcept {
-    return {value.coarse, value.fine};
-  }
-}
 
 #endif // CCSDS_TIME_H

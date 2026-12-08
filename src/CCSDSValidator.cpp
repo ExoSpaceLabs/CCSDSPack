@@ -2,20 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSValidator.h"
+#include "CoreHeaderFieldList.h"
 #include "ccsdspack/c/crc.h"
 #include "SecondaryHeaderContract.h"
 #include <array>
+#include "ccsdspack/detail/PusCoreFieldLists.h"
 
 namespace {
   ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
     return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
+      CCSDSPACK_CORE_HEADER_FIELDS(header)
     };
   }
 
@@ -32,10 +28,16 @@ namespace {
     }
   }
 
+  ccsds_cuc_config_t toCoreCuc(const ccsds::time::CucConfiguration &cuc) noexcept {
+    return {
+      CCSDSPACK_DETAIL_CUC_FIELDS(cuc)
+    };
+  }
+
   bool coreTimestampValid(const ccsds::time::CucTime &timestamp,
                           const ccsds::time::CucConfiguration &cuc) noexcept {
-    const auto config = ccsds::detail::toCoreCuc(cuc);
-    const auto value = ccsds::detail::toCoreCucTime(timestamp);
+    const auto config = toCoreCuc(cuc);
+    const ccsds_cuc_time_t value{CCSDSPACK_DETAIL_TIME_FIELDS(timestamp)};
     std::array<std::uint8_t, 8U> bytes{};
     std::size_t written = 0U;
     return ccsds_cuc_encode(
@@ -47,8 +49,10 @@ namespace {
       const auto *tc = header.asTc();
       if (!tc) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const auto tailoring = ccsds::pus::detail::toCoreATc(
-          tc->getSourceIdOctets(), header.getSecondaryHeaderSpareOctets());
+        const ccsds_pus_a_tc_tailoring_t tailoring{
+          CCSDSPACK_DETAIL_ATC_FIELDS(tc->getSourceIdOctets(),
+                                     header.getSecondaryHeaderSpareOctets())
+        };
         return ccsds_pus_a_tc_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
@@ -61,17 +65,21 @@ namespace {
       const auto *tm = header.asTm();
       if (!tm) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const auto tailoring = ccsds::pus::detail::toCoreATm(
-          tm->getDestinationIdOctets(), tm->packetSubcounterPresent(),
-          tm->timestampPresent(), tm->getCucConfiguration(),
-          header.getSecondaryHeaderSpareOctets());
+        const auto &cuc = tm->getCucConfiguration();
+        const ccsds_pus_a_tm_tailoring_t tailoring{
+          CCSDSPACK_DETAIL_ATM_FIELDS(tm->getDestinationIdOctets(),
+            tm->packetSubcounterPresent(), tm->timestampPresent(), cuc,
+            header.getSecondaryHeaderSpareOctets())
+        };
         return ccsds_pus_a_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
         if (!ccsds_pus_c_identifier_width_is_valid(tm->getDestinationIdOctets())) return false;
-        const auto tailoring = ccsds::pus::detail::toCoreCTm(
-          tm->timestampPresent(), tm->getCucConfiguration(),
-          header.getSecondaryHeaderSpareOctets());
+        const auto &cuc = tm->getCucConfiguration();
+        const ccsds_pus_c_tm_tailoring_t tailoring{
+          CCSDSPACK_DETAIL_CTM_FIELDS(tm->timestampPresent(), cuc,
+            header.getSecondaryHeaderSpareOctets())
+        };
         return ccsds_pus_c_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
     }
@@ -289,3 +297,9 @@ void ccsds::Validator::clear() {
   m_templatePacket = {};
   m_templatePacket.setUpdatePacketEnable(false);
 }
+
+#undef CCSDSPACK_DETAIL_CUC_FIELDS
+#undef CCSDSPACK_DETAIL_TIME_FIELDS
+#undef CCSDSPACK_DETAIL_ATC_FIELDS
+#undef CCSDSPACK_DETAIL_ATM_FIELDS
+#undef CCSDSPACK_DETAIL_CTM_FIELDS
