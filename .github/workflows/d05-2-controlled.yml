@@ -1,0 +1,28 @@
+name: D-05.2 controlled direct reassembly diagnostics
+on:
+  push:
+    branches:
+      - perf/v2.2-d05-2-controlled-qualification
+    paths:
+      - '.github/workflows/d05-2-controlled.yml'
+      - 'test/audit/run_d05_2_controlled.sh'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pinned direct C11 benchmark and A/A controls
+        run: |
+          bash test/audit/run_d05_2_controlled.sh db76decef5ec8c04159e50ef4cb52b3b800ea903 24924f8809ee3551c176bd700fa4bd88a9cabb81 "$PWD/d05-diagnostics" test/performance/reassembly_preflight_benchmark.c 4
+      - name: Upload diagnostics
+        uses: actions/upload-artifact@v7
+        with:
+          name: d05-controlled-${{ github.run_id }}
+          path: d05-diagnostics/
+          if-no-files-found: error
+          retention-days: 30
