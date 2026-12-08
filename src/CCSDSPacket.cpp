@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSPacket.h"
+#include "CoreHeaderFieldList.h"
 #include "CCSDSDataField.h"
 #include "CCSDSUtils.h"
 #include "PusSecondaryHeaders.h"
@@ -31,13 +32,7 @@ namespace {
 
   ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
     return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
+      CCSDSPACK_CORE_HEADER_FIELDS(header)
     };
   }
 
@@ -153,13 +148,7 @@ namespace {
 
     ParsedPacketView parsed;
     const ccsds::PrimaryHeader header{
-      view.primary_header.version_number,
-      view.primary_header.type,
-      view.primary_header.secondary_header_flag,
-      view.primary_header.apid,
-      view.primary_header.sequence_flags,
-      view.primary_header.sequence_count,
-      view.primary_header.data_length
+      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
     };
     const auto headerResult = parsed.header.setData(header);
     if (!headerResult) return headerResult.error();
@@ -237,13 +226,7 @@ namespace {
 
     ParsedPacket parsed;
     const ccsds::PrimaryHeader header{
-      view.primary_header.version_number,
-      view.primary_header.type,
-      view.primary_header.secondary_header_flag,
-      view.primary_header.apid,
-      view.primary_header.sequence_flags,
-      view.primary_header.sequence_count,
-      view.primary_header.data_length
+      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
     };
     const auto headerResult = parsed.header.setData(header);
     if (!headerResult) return headerResult.error();

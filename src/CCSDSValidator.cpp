@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSValidator.h"
+#include "CoreHeaderFieldList.h"
 #include "ccsdspack/c/crc.h"
 #include "SecondaryHeaderContract.h"
 #include <array>
@@ -9,13 +10,7 @@
 namespace {
   ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
     return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
+      CCSDSPACK_CORE_HEADER_FIELDS(header)
     };
   }
 
