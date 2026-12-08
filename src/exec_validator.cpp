@@ -39,12 +39,6 @@ void printHelp() {
     << "tailoring comes from that header. Packet error control remains packet-level.\n";
 }
 
-int printError(const ccsds::Error &error) {
-  std::cerr << "[ Error " << static_cast<unsigned>(error.code()) << " ]: "
-            << error.message() << std::endl;
-  return static_cast<int>(error.code());
-}
-
 struct ValidatorSettings {
   ccsds::PacketErrorControlMode mode{ccsds::PacketErrorControlMode::CRC16};
   bool syncPatternEnable{};
@@ -59,10 +53,7 @@ loadValidatorSettings(const std::unordered_map<std::string, std::string> &args) 
 
   const auto configIt = args.find("config");
   if (configIt != args.end()) {
-    if (!ccsds::fileExists(configIt->second)) {
-      return ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                          "Configuration file does not exist: " + configIt->second};
-    }
+    FORWARD_RESULT(checkCliFile(configIt->second, "Configuration file"));
 
     ccsds::Config cfg;
     const auto loadResult = cfg.load(configIt->second);
@@ -74,29 +65,11 @@ loadValidatorSettings(const std::unordered_map<std::string, std::string> &args) 
     settings.mode = settings.templatePacket.getPacketErrorControlMode();
     settings.hasTemplate = true;
 
-    if (cfg.isKey("sync_pattern_enable")) {
-      const auto syncEnableResult = cfg.get<bool>("sync_pattern_enable");
-      if (!syncEnableResult) return syncEnableResult.error();
-      settings.syncPatternEnable = syncEnableResult.value();
-    }
-
-    if (settings.syncPatternEnable && cfg.isKey("sync_pattern")) {
-      const auto syncResult = cfg.get<int>("sync_pattern");
-      if (!syncResult) return syncResult.error();
-      settings.syncPattern = static_cast<std::uint32_t>(syncResult.value());
-    }
+    FORWARD_RESULT(readCliFraming(cfg, settings.syncPatternEnable, settings.syncPattern));
   }
 
-  const auto modeIt = args.find("packet-error-control");
-  if (modeIt != args.end()) {
-    const auto modeResult = parsePacketErrorControlMode(modeIt->second);
-    if (!modeResult) return modeResult.error();
-    settings.mode = modeResult.value();
-    if (settings.hasTemplate) {
-      const auto applied = applyPacketErrorControlMode(settings.templatePacket, settings.mode);
-      if (!applied) return applied.error();
-    }
-  }
+  FORWARD_RESULT(applyCliPecOverride(args, settings.mode,
+                                     settings.hasTemplate ? &settings.templatePacket : nullptr));
 
   return settings;
 }
@@ -158,30 +131,27 @@ int main(const int argc, char *argv[]) {
 
   const auto start = std::chrono::high_resolution_clock::now();
   const auto argumentResult = parseArguments(argc, argv, allowed, args, booleanArgs);
-  if (!argumentResult) return printError(argumentResult.error());
+  if (!argumentResult) return printCliError(argumentResult.error());
 
   if (args["help"] == "true") {
     printHelp();
     return 0;
   }
 
-  const auto inputIt = args.find("input");
-  if (inputIt == args.end() || inputIt->second.empty()) {
+  const auto input = requireCliPath(args, "input", "Input file");
+  if (!input) {
     printHelp();
-    return printError(ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                                   "Input file must be specified"});
+    return printCliError(input.error());
   }
-  if (!ccsds::fileExists(inputIt->second)) {
-    return printError(ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
-                                   "Input file does not exist: " + inputIt->second});
-  }
+  if (const auto result = checkCliFile(input.value(), "Input file"); !result)
+    return printCliError(result.error());
 
   const auto settingsResult = loadValidatorSettings(args);
-  if (!settingsResult) return printError(settingsResult.error());
+  if (!settingsResult) return printCliError(settingsResult.error());
   const ValidatorSettings settings = settingsResult.value();
 
-  const auto inputResult = ccsds::readBinaryFile(inputIt->second);
-  if (!inputResult) return printError(inputResult.error());
+  const auto inputResult = ccsds::readBinaryFile(input.value());
+  if (!inputResult) return printCliError(inputResult.error());
   const std::vector<std::uint8_t> inputBytes = inputResult.value();
 
   const auto layoutResult = inspectPacketStream(inputBytes,

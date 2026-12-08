@@ -35,6 +35,16 @@ static inline int ccsds_packet_idle_data_is_valid(
     return apid != CCSDS_IDLE_APID || user_data_size != 0U;
 }
 
+/** @brief Advance a count modulo 16384, without overflow for arbitrary size_t offsets.
+ *  Arithmetic only: does not validate the initial count or sequence state.
+ */
+static inline uint16_t ccsds_sequence_advance_modulo(
+    const uint16_t count, const size_t increment) {
+    return (uint16_t)(((size_t)count
+                     + (increment & (size_t)CCSDS_SEQUENCE_COUNT_MAX))
+                     & (size_t)CCSDS_SEQUENCE_COUNT_MAX);
+}
+
 /** @brief Returns nonzero when a value fits the 14-bit sequence-count field.
  *  This checks representability only, not sequence continuity or segmentation.
  */

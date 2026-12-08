@@ -184,7 +184,7 @@ ccsds_status_t ccsds_sequence_validator_accept(ccsds_sequence_validator_t *valid
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 
-    next = (uint16_t)((header->sequence_count + 1U) & CCSDS_SEQUENCE_COUNT_MASK);
+    next = ccsds_sequence_advance_modulo(header->sequence_count, 1U);
     state = (uint16_t)(CCSDS_SEQUENCE_INITIALIZED_MASK | next);
     if (header->sequence_flags == 1U || header->sequence_flags == 0U) {
         state = (uint16_t)(state | CCSDS_SEQUENCE_OPEN_MASK);
@@ -198,15 +198,6 @@ static ccsds_status_t set_check(ccsds_validation_report_t *report,
                                 const ccsds_validation_code_t code,
                                 const int passed) {
     return ccsds_validation_report_set(report, code, passed);
-}
-
-static int direction_valid(const uint8_t direction) {
-    return direction == CCSDS_PACKET_DIRECTION_TELEMETRY
-        || direction == CCSDS_PACKET_DIRECTION_TELECOMMAND;
-}
-
-static uint8_t packet_type_for_direction(const uint8_t direction) {
-    return direction == CCSDS_PACKET_DIRECTION_TELECOMMAND ? 1U : 0U;
 }
 
 ccsds_status_t ccsds_validate_packet_coherence(
@@ -265,9 +256,9 @@ ccsds_status_t ccsds_validate_packet_coherence(
         status = set_check(
             report,
             CCSDS_VALIDATION_SECONDARY_HEADER_DIRECTION,
-            direction_valid(input->secondary_direction)
+            ccsds_packet_direction_is_concrete(input->secondary_direction)
             && input->header.type
-                 == packet_type_for_direction(input->secondary_direction));
+                 == ccsds_packet_type_for_direction(input->secondary_direction));
         if (status != CCSDS_STATUS_OK) return status;
     }
 
@@ -308,7 +299,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
     if (status != CCSDS_STATUS_OK) return status;
 
     revision_valid = input->revision == 1U || input->revision == 2U;
-    direction_is_valid = direction_valid(input->direction);
+    direction_is_valid = ccsds_packet_direction_is_concrete(input->direction);
 
     status = set_check(report, CCSDS_VALIDATION_PUS_REVISION, revision_valid);
     if (status != CCSDS_STATUS_OK) return status;
@@ -317,7 +308,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
     status = set_check(
         report, CCSDS_VALIDATION_PUS_PACKET_TYPE,
         direction_is_valid
-        && input->packet_type == packet_type_for_direction(input->direction));
+        && input->packet_type == ccsds_packet_type_for_direction(input->direction));
     if (status != CCSDS_STATUS_OK) return status;
     status = set_check(report, CCSDS_VALIDATION_PUS_TAILORING,
                        input->tailoring_valid != 0U);
