@@ -2,22 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSValidator.h"
+#include "CoreHeaderAdapters.h"
 #include "ccsdspack/c/crc.h"
 #include "SecondaryHeaderContract.h"
 #include <array>
 
 namespace {
-  ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
-    return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
-    };
-  }
 
   std::uint8_t toCoreDirection(const ccsds::PacketDirection direction) noexcept {
     switch (direction) {
@@ -109,14 +99,14 @@ void ccsds::Validator::configure(const bool validatePacketCoherence,
 }
 
 void ccsds::Validator::acceptSequence(const Header &header) noexcept {
-  const auto coreHeader = toCoreHeader(header);
+  const auto coreHeader = ccsds::detail::toCoreHeader(header);
   (void)ccsds_sequence_validator_accept(&m_sequenceState, &coreHeader);
 }
 
 ccsds::ValidationReport ccsds::Validator::validate(const Packet &packet) {
   m_report = {};
   const auto &header = packet.getPrimaryHeader();
-  const auto coreHeader = toCoreHeader(header);
+  const auto coreHeader = ccsds::detail::toCoreHeader(header);
   const bool primaryHeaderValid =
     header.getHeaderStatus() != INVALID
     && ccsds_primary_header_validate(&coreHeader) == CCSDS_STATUS_OK;
@@ -256,7 +246,7 @@ ccsds::ValidationReport ccsds::Validator::validate(const Packet &packet) {
   if (m_validateAgainstTemplate) {
     const auto &templateHeader = m_templatePacket.getPrimaryHeader();
     const ccsds_template_coherence_input_t templateInput{
-      toCoreHeader(templateHeader),
+      ccsds::detail::toCoreHeader(templateHeader),
       static_cast<std::uint8_t>(templateHeader.getHeaderStatus() != INVALID),
       static_cast<std::uint8_t>(
         m_templatePacket.getPacketErrorControlMode() == packet.getPacketErrorControlMode()),

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSPacket.h"
+#include "CoreHeaderAdapters.h"
 #include "CCSDSDataField.h"
 #include "CCSDSUtils.h"
 #include "PusSecondaryHeaders.h"
@@ -28,18 +29,6 @@ namespace {
     std::uint16_t receivedCRC{};
     std::size_t packetSize{};
   };
-
-  ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
-    return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
-    };
-  }
 
   ccsds_packet_error_control_t toCoreErrorControl(
       const ccsds::PacketErrorControlMode mode) noexcept {
@@ -152,15 +141,7 @@ namespace {
     if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, false);
 
     ParsedPacketView parsed;
-    const ccsds::PrimaryHeader header{
-      view.primary_header.version_number,
-      view.primary_header.type,
-      view.primary_header.secondary_header_flag,
-      view.primary_header.apid,
-      view.primary_header.sequence_flags,
-      view.primary_header.sequence_count,
-      view.primary_header.data_length
-    };
+    const auto header = ccsds::detail::fromCoreHeader(view.primary_header);
     const auto headerResult = parsed.header.setData(header);
     if (!headerResult) return headerResult.error();
     parsed.dataField = view.data_field;
@@ -236,15 +217,7 @@ namespace {
     if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, true);
 
     ParsedPacket parsed;
-    const ccsds::PrimaryHeader header{
-      view.primary_header.version_number,
-      view.primary_header.type,
-      view.primary_header.secondary_header_flag,
-      view.primary_header.apid,
-      view.primary_header.sequence_flags,
-      view.primary_header.sequence_count,
-      view.primary_header.data_length
-    };
+    const auto header = ccsds::detail::fromCoreHeader(view.primary_header);
     const auto headerResult = parsed.header.setData(header);
     if (!headerResult) return headerResult.error();
     if (view.data_field.size != 0U) {
@@ -283,7 +256,7 @@ ccsds::ResultBool ccsds::Packet::finalizeDataFieldParts(
   RET_IF_ERR_MSG(packetDataFieldSize > maximumPacketDataFieldSize, ErrorCode::INVALID_DATA,
                  "Cannot finalize packet: Packet Data Field exceeds the CCSDS length field.");
 
-  auto coreHeader = toCoreHeader(m_primaryHeader);
+  auto coreHeader = ccsds::detail::toCoreHeader(m_primaryHeader);
   const ccsds_packet_data_parts_t coreDataField{
     {
       secondaryHeader.empty() ? nullptr : secondaryHeader.data(),
@@ -585,7 +558,7 @@ ccsds::Result<std::size_t> ccsds::Packet::serializePrepared(
   RET_IF_ERR_MSG(capacity < required, ErrorCode::INVALID_DATA,
                  "Cannot serialize packet: output buffer is too small.");
 
-  const auto coreHeader = toCoreHeader(m_primaryHeader);
+  const auto coreHeader = ccsds::detail::toCoreHeader(m_primaryHeader);
   const ccsds_packet_data_parts_t coreDataField{
     {secondaryHeader.empty() ? nullptr : secondaryHeader.data(), secondaryHeader.size()},
     applicationData
