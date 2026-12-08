@@ -98,10 +98,10 @@ jobs:
             src="$RUNNER_TEMP/$label"
             test "$(git -C "$src" rev-parse HEAD)" = "$sha"
             cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-            cmake --build "$src/build" --parallel 2
+            cmake --build "$src/build" --target CCSDSPack --parallel 2
             cp "$src/build/compile_commands.json" "$out/$label-compile_commands.json"
-            so="$(find "$src/build" -type f -name libccsdspack.so | head -n 1)"
-            test -n "$so"
+            so="$src/lib/libccsdspack.so"
+            test -f "$so"
             objdump -d -C "$so" > "$out/$label-disassembly.txt"
             nm -C -S --size-sort "$so" > "$out/$label-symbols.txt"
             sha256sum "$so" > "$out/$label-library.sha256"
