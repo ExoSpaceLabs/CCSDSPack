@@ -332,6 +332,26 @@ jobs:
             build/matched-pus-tailoring/metadata.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-09/D-10/D-12 protocol baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d09-d10-d12-small-helpers'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 12c68ddbffaaebe78663bcc5789ef4bc01c65f14 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-small-helpers"
+      - name: Upload D-09/D-10/D-12 matched evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d09-d10-d12-small-helpers'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-small-helpers-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-small-helpers/metadata.txt
+            build/matched-small-helpers/protocol-v2.0.csv
+            build/matched-small-helpers/protocol-v2.1.csv
+            build/matched-small-helpers/protocol-comparison.csv
+            build/matched-small-helpers/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7

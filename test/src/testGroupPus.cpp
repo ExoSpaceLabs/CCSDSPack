@@ -1040,6 +1040,27 @@ void testGroupPus(TestManager *tester, const std::string &description) {
         && tmC.serialize() == beforeC;
   });
 
+  tester->unitTest("Owning and borrowed CUC decode retain exact value and error parity.", [] {
+    using namespace ccsds::time;
+    const CucConfiguration cfg{Epoch::Ccsds1958Tai, PFieldMode::Explicit, 4U, 2U};
+    const std::vector<std::vector<std::uint8_t>> inputs{
+      {0x1EU, 0x10U, 0x20U, 0x30U, 0x40U, 0x43U, 0x21U},
+      {}, {0x1EU}, {0x9EU, 0, 0, 0, 0, 0, 0}, {0x1DU, 0, 0, 0, 0, 0, 0},
+      {0x1EU, 0, 0, 0, 0, 0, 0, 0}};
+    for (std::size_t i = 0U; i < inputs.size(); ++i) {
+      const auto &bytes = inputs[i];
+      const auto owning = deserialize(bytes, cfg);
+      const auto borrowed = deserialize(bytes.data(), bytes.size(), cfg);
+      if (static_cast<bool>(owning) != static_cast<bool>(borrowed)) return false;
+      if (i == 0U) {
+        if (!owning || owning.value() != CucTime{0x10203040U, 0x4321U}
+            || owning.value() != borrowed.value()) return false;
+      } else if (owning || owning.error().code() != borrowed.error().code()
+                 || owning.error().message() != borrowed.error().message()) return false;
+    }
+    return true;
+  });
+
   tester->unitTest("CUC rejects mismatched P-fields, invalid widths, and counter overflow.", [] {
     const ccsds::time::CucConfiguration configuration{
       ccsds::time::Epoch::Ccsds1958Tai,
