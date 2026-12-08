@@ -3,33 +3,13 @@
 
 #include "CCSDSManager.h"
 #include "CCSDSUtils.h"
-#include "PusSecondaryHeaders.h"
+#include "SecondaryHeaderContract.h"
 #include "ccsdspack/c/reassembly.h"
 #include "ccsdspack/c/primary_header.h"
 #include "ccsdspack/c/stream.h"
 #include <algorithm>
 #include <limits>
 #include <utility>
-
-namespace {
-  bool sameSecondaryContract(const ccsds::Packet &lhs,
-                             const ccsds::Packet &rhs) noexcept {
-    const auto lhsHeader = lhs.getSecondaryHeader();
-    const auto rhsHeader = rhs.getSecondaryHeader();
-    if (static_cast<bool>(lhsHeader) != static_cast<bool>(rhsHeader)) return false;
-    if (!lhsHeader) return true;
-    const auto *lhsPus = lhsHeader->asPusHeader();
-    const auto *rhsPus = rhsHeader->asPusHeader();
-    if (lhsHeader->getType() != rhsHeader->getType()
-        || lhsHeader->getDirection() != rhsHeader->getDirection()
-        || static_cast<bool>(lhsPus) != static_cast<bool>(rhsPus)
-        || lhsHeader->isPusHeader() != rhsHeader->isPusHeader()) {
-      return false;
-    }
-    if (!lhsPus) return true;
-    return ccsds::pus::sameTailoring(*lhsPus, *rhsPus);
-  }
-}
 
 void ccsds::Manager::setSyncPattern(const std::uint32_t syncPattern) { m_syncPattern = syncPattern; }
 std::uint32_t ccsds::Manager::getSyncPattern() const { return m_syncPattern; }
@@ -64,7 +44,7 @@ ccsds::ResultBool ccsds::Manager::validatePacketIdentifier(const Packet &packet)
   RET_IF_ERR_MSG(packet.getPacketErrorControlMode() != bound.getPacketErrorControlMode(),
                  ErrorCode::INVALID_DATA,
                  "Packet error-control mode does not match the Manager template");
-  RET_IF_ERR_MSG(!sameSecondaryContract(packet, bound),
+  RET_IF_ERR_MSG(!detail::sameSecondaryContract(packet, bound),
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Secondary-header type or tailoring does not match the Manager template");
   return true;
