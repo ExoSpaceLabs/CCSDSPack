@@ -1,0 +1,34 @@
+name: D-04 adapter codegen and alternating diagnostics
+on:
+  push:
+    branches:
+      - perf/v2.2-d04-adapter-diagnostics
+    paths:
+      - '.github/workflows/d04-adapter-diagnostics.yml'
+      - 'test/audit/d04_adapter_diagnostics.py'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare exact Release code generation and alternating CPU-pinned measurements
+        run: |
+          python3 test/audit/d04_adapter_diagnostics.py "$PWD" "$PWD/d04-diagnostics" \
+            baseline=518c52119111bee4cea74ad8a071b5ca04ea3dc9 primary=4dcc35229351efe9d8949355121affa24ec4765b pus=963eceb22f954150c302855b98d440f9b55c6d1a
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: d04-adapter-diagnostics-${{ github.run_id }}
+          path: |
+            d04-diagnostics/*.json
+            d04-diagnostics/*.txt
+            d04-diagnostics/*.sha256
+            d04-diagnostics/*.csv
+          if-no-files-found: error
+          retention-days: 30
