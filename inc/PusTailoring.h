@@ -69,21 +69,39 @@ namespace ccsds::pus {
   // Internal field mappings shared by inline validation and compiled
   // adapters. Deliberately do not validate or narrow numeric field values.
   namespace detail {
-    inline ccsds_pus_a_tc_tailoring_t toCoreTailoring(const rev_a::TcTailoring &t) noexcept {
-      return {t.sourceIdOctets, t.secondaryHeaderSpareOctets};
+    // Scalar entry points avoid constructing a second, intermediate C++
+    // tailoring aggregate in concrete codec hot paths.
+    inline constexpr ccsds_pus_a_tc_tailoring_t toCoreATc(
+        std::uint8_t width, std::uint8_t spare) noexcept {
+      return {width, spare};
     }
-    inline ccsds_pus_c_tc_tailoring_t toCoreTailoring(const rev_c::TcTailoring &t) noexcept {
-      return {t.secondaryHeaderSpareOctets};
+    inline constexpr ccsds_pus_c_tc_tailoring_t toCoreCTc(std::uint8_t spare) noexcept {
+      return {spare};
     }
-    inline ccsds_pus_a_tm_tailoring_t toCoreTailoring(const rev_a::TmTailoring &t) noexcept {
-      return {t.destinationIdOctets,
-              static_cast<std::uint8_t>(t.packetSubcounterPresent ? 1U : 0U),
-              static_cast<std::uint8_t>(t.timestampPresent ? 1U : 0U),
-              ccsds::detail::toCoreCuc(t.cuc), t.secondaryHeaderSpareOctets};
+    inline constexpr ccsds_pus_a_tm_tailoring_t toCoreATm(
+        std::uint8_t width, bool subcounter, bool timestamp,
+        const time::CucConfiguration &cuc, std::uint8_t spare) noexcept {
+      return {width, static_cast<std::uint8_t>(subcounter ? 1U : 0U),
+              static_cast<std::uint8_t>(timestamp ? 1U : 0U),
+              ccsds::detail::toCoreCuc(cuc), spare};
     }
-    inline ccsds_pus_c_tm_tailoring_t toCoreTailoring(const rev_c::TmTailoring &t) noexcept {
-      return {static_cast<std::uint8_t>(t.timestampPresent ? 1U : 0U),
-              ccsds::detail::toCoreCuc(t.cuc), t.secondaryHeaderSpareOctets};
+    inline constexpr ccsds_pus_c_tm_tailoring_t toCoreCTm(
+        bool timestamp, const time::CucConfiguration &cuc, std::uint8_t spare) noexcept {
+      return {static_cast<std::uint8_t>(timestamp ? 1U : 0U),
+              ccsds::detail::toCoreCuc(cuc), spare};
+    }
+    inline constexpr ccsds_pus_a_tc_tailoring_t toCoreTailoring(const rev_a::TcTailoring &t) noexcept {
+      return toCoreATc(t.sourceIdOctets, t.secondaryHeaderSpareOctets);
+    }
+    inline constexpr ccsds_pus_c_tc_tailoring_t toCoreTailoring(const rev_c::TcTailoring &t) noexcept {
+      return toCoreCTc(t.secondaryHeaderSpareOctets);
+    }
+    inline constexpr ccsds_pus_a_tm_tailoring_t toCoreTailoring(const rev_a::TmTailoring &t) noexcept {
+      return toCoreATm(t.destinationIdOctets, t.packetSubcounterPresent,
+                      t.timestampPresent, t.cuc, t.secondaryHeaderSpareOctets);
+    }
+    inline constexpr ccsds_pus_c_tm_tailoring_t toCoreTailoring(const rev_c::TmTailoring &t) noexcept {
+      return toCoreCTm(t.timestampPresent, t.cuc, t.secondaryHeaderSpareOctets);
     }
   }
 

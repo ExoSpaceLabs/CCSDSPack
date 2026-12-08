@@ -36,9 +36,8 @@ namespace {
       const auto *tc = header.asTc();
       if (!tc) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const auto tailoring = ccsds::pus::detail::toCoreTailoring(
-          ccsds::pus::rev_a::TcTailoring{tc->getSourceIdOctets(),
-                                        header.getSecondaryHeaderSpareOctets()});
+        const auto tailoring = ccsds::pus::detail::toCoreATc(
+          tc->getSourceIdOctets(), header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_a_tc_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
@@ -51,18 +50,17 @@ namespace {
       const auto *tm = header.asTm();
       if (!tm) return false;
       if (header.getRevision() == ccsds::pus::Revision::A) {
-        const auto tailoring = ccsds::pus::detail::toCoreTailoring(
-          ccsds::pus::rev_a::TmTailoring{
-            tm->getDestinationIdOctets(), tm->packetSubcounterPresent(),
-            tm->timestampPresent(), tm->getCucConfiguration(),
-            header.getSecondaryHeaderSpareOctets()});
+        const auto tailoring = ccsds::pus::detail::toCoreATm(
+          tm->getDestinationIdOctets(), tm->packetSubcounterPresent(),
+          tm->timestampPresent(), tm->getCucConfiguration(),
+          header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_a_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
       if (header.getRevision() == ccsds::pus::Revision::C) {
         if (!ccsds_pus_c_identifier_width_is_valid(tm->getDestinationIdOctets())) return false;
-        const auto tailoring = ccsds::pus::detail::toCoreTailoring(
-          ccsds::pus::rev_c::TmTailoring{tm->timestampPresent(),
-            tm->getCucConfiguration(), header.getSecondaryHeaderSpareOctets()});
+        const auto tailoring = ccsds::pus::detail::toCoreCTm(
+          tm->timestampPresent(), tm->getCucConfiguration(),
+          header.getSecondaryHeaderSpareOctets());
         return ccsds_pus_c_tm_validate_tailoring(&tailoring) == CCSDS_STATUS_OK;
       }
     }
