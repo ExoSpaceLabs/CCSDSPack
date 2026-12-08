@@ -745,3 +745,17 @@ is used by the matched performance campaigns. Do not silently substitute
 a different harness in prior results. The direct C benchmark runner was
 parameterized in D-05.1; direct C benchmark source identity remains
 independent of this change.
+
+### Direct C benchmark measurement utilities (D-11)
+
+The direct PUS and packet preflight benchmark sources share the hosted-only
+`c_benchmark_measurement.h` for the monotonic timer, failure checking and CSV
+row reporting. Independent wire checks, timed operations, sinks, warmups,
+iterations and CSV column/operation names remain specific to each benchmark.
+Historical results remain tied to their original source bytes. The matched
+runner extracts the benchmark source **and**, when required, its shared
+header from the exact candidate commit, records both SHA-256 digests, and
+compiles identical source bundles against the two pinned C-only libraries.
+Older standalone benchmark revisions remain supported. Do not mix timings
+from different harness source identities. No production target includes
+this test-only header.

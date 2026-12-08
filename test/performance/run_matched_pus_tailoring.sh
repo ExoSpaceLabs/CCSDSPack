@@ -29,11 +29,19 @@ baseline="$(git -C "$root" rev-parse "$1^{commit}")"
 candidate="$(git -C "$root" rev-parse "$2^{commit}")"
 # Read benchmark source from the exact candidate object, not PR merge ref.
 git -C "$root" show "$candidate:$benchmark_source" > "$tmp/benchmark.c"
+benchmark_header="test/performance/c_benchmark_measurement.h"
+if grep -Fq '#include "c_benchmark_measurement.h"' "$tmp/benchmark.c"; then
+  git -C "$root" show "$candidate:$benchmark_header" > "$tmp/c_benchmark_measurement.h"
+fi
 {
   echo "benchmark_source=$benchmark_source"
   echo "baseline_sha=$baseline"
   echo "candidate_sha=$candidate"
   echo "benchmark_sha256=$(sha256sum "$tmp/benchmark.c" | cut -d' ' -f1)"
+  if [[ -f "$tmp/c_benchmark_measurement.h" ]]; then
+    echo "benchmark_header=$benchmark_header"
+    echo "benchmark_header_sha256=$(sha256sum "$tmp/c_benchmark_measurement.h" | cut -d' ' -f1)"
+  fi
   echo "compiler=$(gcc -dumpfullversion)"
   cmake --version
   uname -a

@@ -7,18 +7,11 @@
 #include <string.h>
 #include <time.h>
 #include "ccsdspack/c/ccsdspack.h"
+#include "c_benchmark_measurement.h"
 
 static volatile uint64_t sink;
-static uint64_t now_ns(void) {
-    struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) exit(2);
-    return (uint64_t)ts.tv_sec * UINT64_C(1000000000) + (uint64_t)ts.tv_nsec;
-}
 static void check(int ok) {
-    if (!ok) {
-        fputs("packet preflight benchmark wire/status mismatch\n", stderr);
-        exit(1);
-    }
+    benchmark_check(ok, "packet preflight benchmark wire/status mismatch\n");
 }
 static void measure(const char *label, int finalize, int crc_enabled) {
     const size_t iterations = 1000000U;
@@ -53,9 +46,11 @@ static void measure(const char *label, int finalize, int crc_enabled) {
             sink += output[written - 1U];
         }
     }
-    printf("%s,%s_%s,%zu,%.3f\n", label, finalize ? "finalize" : "encode",
-           crc_enabled ? "crc16" : "none", iterations,
-           (double)(now_ns() - start) / (double)iterations);
+    const uint64_t elapsed = now_ns() - start;
+    const char *operation = finalize
+        ? (crc_enabled ? "finalize_crc16" : "finalize_none")
+        : (crc_enabled ? "encode_crc16" : "encode_none");
+    benchmark_report(label, operation, iterations, elapsed);
 }
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
