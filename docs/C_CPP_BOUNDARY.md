@@ -29,11 +29,14 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
-## A-05 integrated candidate (2026-12-08)
+## A-05 integrated acceptance (2026-12-08)
 
 Baseline: `46bba6e2a50f36c84a974adbbf55bb19acb35377` on develop.
 Each focused PR passed its Linux, Windows, Robustness and Doxygen workflows
-on its own implementation head. Combined qualification is pending.
+on its own implementation head. PR #216 combined CI passed on
+`ac9ff3f118e8ee61388f90b656479b3ce836d901`, including 178/178 C++ tests.
+It was squash-merged to develop at `b29e4fc8f3bb3f980d8547ca410e439dae3849ba`;
+the complete diff is identical. Focused PRs #210–#215 were superseded and closed.
 
 | Package | Focused PR / qualified head | Integrated ownership |
 | --- | --- | --- |
@@ -48,8 +51,9 @@ Source integration preserves all non-documentation changes from the six
 focused PRs. Overlapping additions to common headers and tests are
 combined; no tests are removed. A new integration-only matched benchmark
 compares the exact pre-A-05 baseline with the candidate using the existing
-protocol benchmark on the same runner. Timing/allocation results still
-require review; passing the benchmark process is not performance sign-off.
+protocol benchmark on the same runner. Five complete matched runs were reviewed and accepted: all 21 paired
+medians within +/-5%, no allocation regressions across 105 comparisons.
+See [performance evidence](PERFORMANCE.md) for variability and limitations.
 
 **Intentional C++ boundaries:** object status, secondary-header presence and
 direction, early rejection before callbacks, vector ownership and span
@@ -65,13 +69,12 @@ unchanged in scope. Legacy protected void append helpers now leave output
 unchanged for invalid widths/values, and scalar reads return zero on invalid
 span/width or absent identifier; checked parsers return explicit errors.
 The supported PUS identifier widths remain 0/1/2/4. Custom derived callers
-that relied on three-octet identifiers or truncation require review before
-merge; this is a deliberate stricter behavior, not an ABI change. Empty
+that relied on three-octet identifiers or truncation must adapt to the
+accepted stricter behavior; this is not an ABI change. Empty
 no-spare vectors retain their previous behavior. Derived callers requiring
 explicit failure must validate before invoking void/scalar helpers.
 
-**Remaining:** combined CI, matched performance review, compatibility
-review and post-merge develop verification. A-07 residual CRC allocations
+**Remaining:** post-merge develop verification and release acceptance. A-07 residual CRC allocations
 and repeated C11 preflights remain a separate measured follow-up. Neither
 this candidate nor hosted CI constitutes physical release acceptance.
 
@@ -87,7 +90,7 @@ this candidate nor hosted CI constitutes physical release acceptance.
 | `Header::setData` and primary-header setters | C11 `ccsds_primary_header_validate_ex` identifies first invalid field; C++ retains state transition and error mapping | **Implemented in PR #189**: removes C++ range constants; C++ maps the C11 field reason into the existing messages and keeps atomic assignment, INVALID recovery and IDLE transitions. |
 | `Packet` contiguous/split parse | C11 packet_view / packet_parts | **Already consolidated** by PR #184. The C++ object factory and secondary-header selection stay C++. |
 | `Validator` packet and PUS coherence | C11 validation core | Integration PR #202 includes #195 per-Packet CRC16 policy and #197 RTTI-free typed PUS dispatch. Manager inspection now uses stateless validation (#196), while sequence-aware ingest still advances validator state. A-07 temporary CRC aggregation is still a performance follow-up. |
-| Manager segmentation, reassembly, stream | C11 segmentation/reassembly/stream core | C++ packet collection, policy, indexing and ownership remain legitimate. Integration PR #202 addresses A-03 read-state mutation and A-04 subtype casting; A-05 identifier packing is consolidated in the integration candidate; A-08 count narrowing was resolved by PR #208. |
+| Manager segmentation, reassembly, stream | C11 segmentation/reassembly/stream core | C++ packet collection, policy, indexing and ownership remain legitimate. Integration PR #202 addresses A-03 read-state mutation and A-04 subtype casting; A-05 identifier packing is consolidated by merged PR #216; A-08 count narrowing was resolved by PR #208. |
 | Packet `update` / `serialize` / Manager readback | C11 finalization owns length/CRC, C++ owns optional custom callback and manual packet policy | Integration PR #202 includes #199 guarded CRC finalization/cache coherency for mutable aliases, manual stale-length/CRC rejection, and callback-free `Packet::serializeSnapshot() const` for Manager readback. Explicitly invoked third-party custom-header update callbacks remain side-effectful and not failure-transactional. |
 | PUS runtime classification / clone | RTTI-free typed PUS virtual views, concrete clone dispatch | Integration PR #202 includes #197: typed `asPusHeader()`, `asTc()`, `asTm()` views and concrete final PUS cloning. Unsupported custom PUS-like classes fail explicitly instead of unsafe downcasting. |
 | `DataField` capacity and registered headers | C++ object/container state | Integration PR #202 includes #194 checked null and overflow-safe raw-buffer handling while preserving C++ capacity and custom-header policy. The C++ configured maximum remains distinct from the full C11 data-field wire representability (A-12). |
@@ -102,6 +105,6 @@ should reject independent reimplementations of C11 validation constants.
 
 The [deep v2.2 audit](V2_2_ARCHITECTURE_AUDIT.md) records the historical
 findings and later integration dispositions. A-01..A-04 and A-11 were
-resolved via PR #202; A-05 integrated acceptance and residual A-07 review
-remain outstanding. Final source freeze and physical hardware qualification
+resolved via PR #202; A-05 integrated acceptance is recorded; post-merge verification and
+residual A-07 review remain outstanding. Final source freeze and physical hardware qualification
 are separate release gates.

@@ -517,3 +517,76 @@ allocating and is intentionally not claimed to be accelerated.
 These measurements are hosted and not a matched, physically validated
 v2.2 release benchmark. Hardware and final source-freeze gates remain.
 
+## v2.2 A-05 integrated protocol-authority acceptance (2026-12-08)
+
+PR #216 was squash-merged to develop at
+`b29e4fc8f3bb3f980d8547ca410e439dae3849ba`. Its complete diff matches the
+qualified PR head. The accepted protected-helper compatibility tightening
+is recorded in [the boundary audit](C_CPP_BOUNDARY.md).
+
+Five full matched protocol benchmarks compared the exact pre-A-05 baseline
+`46bba6e2a50f36c84a974adbbf55bb19acb35377` against the integration head
+`ac9ff3f118e8ee61388f90b656479b3ce836d901`, using Ubuntu 26.04 x86_64,
+GCC 15.2.0, CMake 4.5.1 and benchmark SHA-256
+`b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`.
+
+- Run 1: [Linux CI 48064466137](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48064466137),
+  job 147470733032.
+- Runs 2–5: [matched repetitions 48066338166](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48066338166),
+  jobs 147477228694, 147477228218, 147477228751, 147477228815 respectively.
+  The performance-only workflow branch pins the implementation and benchmark
+  source; it is not part of the production merge.
+- All five jobs completed, with all 21 comparison rows each; original raw
+  comparison CSVs, metadata and footprint files were uploaded to Actions.
+  Artifacts have finite retention. The table below preserves the paired
+  statistics independently of artifact availability.
+
+Each entry is the per-run percentage change `100*(candidate_ns/baseline_ns-1)`.
+The median, mean and sample standard deviation are across the five paired
+changes, not the ratio of separately aggregated absolute timings.
+Negative is faster. Values rounded to two decimals.
+
+| Operation | Median % | Mean % | Sample SD (pp) | Min % | Max % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CRC16 64 B | -0.06 | 0.42 | 1.04 | -0.68 | 1.97 |
+| CRC16 1024 B | -0.03 | 1.09 | 2.73 | -0.28 | 5.97 |
+| CRC16 32768 B | -0.24 | -0.27 | 0.22 | -0.51 | 0.01 |
+| CUC encode | 0.34 | 12.00 | 26.01 | -3.40 | 58.24 |
+| CUC decode | 0.25 | 5.49 | 12.31 | -0.85 | 27.48 |
+| Manager segmentation | -0.12 | -0.77 | 2.07 | -4.02 | 1.23 |
+| Manager reassembly | -2.20 | 1.07 | 7.21 | -5.26 | 12.72 |
+| Manager stream load | 0.61 | 0.86 | 1.94 | -1.07 | 4.10 |
+| Split CRC 64 B | 0.45 | 0.87 | 1.16 | -0.04 | 2.76 |
+| Split CRC 1024 B | 0.17 | 0.45 | 0.76 | -0.17 | 1.74 |
+| Split no CRC 64 B | 2.78 | 3.12 | 3.43 | -1.91 | 6.46 |
+| Split no CRC 1024 B | -4.16 | 9.93 | 26.51 | -8.54 | 53.94 |
+| PUS-A TC encode | 0.31 | 7.99 | 17.92 | -1.06 | 40.02 |
+| PUS-A TC decode | 3.41 | 7.64 | 21.10 | -12.24 | 41.66 |
+| PUS-A TM encode | 2.78 | 11.52 | 26.15 | -4.82 | 57.94 |
+| PUS-A TM decode | -0.73 | 10.37 | 28.09 | -5.98 | 60.37 |
+| PUS-C TC encode | 1.94 | 8.27 | 18.45 | -6.55 | 39.08 |
+| PUS-C TC decode | 3.12 | 6.38 | 17.77 | -9.70 | 35.90 |
+| PUS-C TM encode | -0.13 | 9.38 | 24.12 | -4.57 | 52.38 |
+| PUS-C TM decode | -0.25 | 11.85 | 30.09 | -4.04 | 65.59 |
+| Validator | 0.26 | 0.54 | 1.43 | -0.69 | 2.91 |
+
+Run 2 showed correlated timing excursions across multiple short operations.
+Runner interference is plausible but not demonstrated; no data was excluded.
+The five-run paired median is a robust descriptive measure, not a proof of
+equivalence, statistical significance, worst-case latency or WCET.
+All 21 medians were within +/-5% (an analytical review reference, not a
+pre-agreed normative acceptance limit). Small-packet no-CRC split decoding
+was slower in four runs; modest overhead remains plausible.
+
+All 105 comparisons preserved allocations/op and allocated bytes/op.
+All five runs reproduced the C11 shared-library file size of 60,888 B
+and C++ file sizes 544,904 B before / 545,232 B after (+328 B, +0.060%).
+Hosted library file sizes are not target RAM/flash footprints.
+
+**Accepted scope:** hosted functional, architectural and performance
+acceptance for A-05, approved in PR #216. PR-head CI passed Linux/Windows,
+ASan/UBSan/fuzz and Doxygen, including 178/178 C++ unit tests on Ubuntu 24.04,
+C-only installed consumers and H755 cross-build. Post-merge CI is separate.
+A-07 Validator CRC temporary allocations remain measurable (6 allocations,
+800 B/op for the 256-byte PUS-C TC CRC16 case; paired median change +0.26%).
+No physical qualification or release performance sign-off is claimed.
