@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <CCSDSPacket.h>
+#include <PusSecondaryHeaders.h>
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -243,6 +244,96 @@ void testGroupParsing(TestManager *tester, const std::string &description) {
         return false;
     }
     return true;
+  });
+
+  tester->unitTest("All four Packet parse paths share transactional finalization.", [] {
+    // Independent literal CRC16-CCITT-FALSE vectors (APID 42, seq 16383).
+    const std::vector<std::uint8_t> plain{
+      0x00U, 0x2AU, 0xFFU, 0xFFU, 0U, 2U, 0xA5U, 0xD0U, 0xE5U};
+    const std::vector<std::uint8_t> plainTooLarge{
+      0x00U, 0x2AU, 0xFFU, 0xFFU, 0U, 3U, 0xA5U, 0xA6U, 0xCCU, 0x61U};
+    const std::vector<std::uint8_t> typed{
+      0x18U, 0x2AU, 0xFFU, 0xFFU, 0U, 7U, 0x29U, 0x11U, 1U,
+      0x12U, 0x34U, 0xA5U, 0x5CU, 0x73U};
+    const std::vector<std::uint8_t> typedTooLarge{
+      0x18U, 0x2AU, 0xFFU, 0xFFU, 0U, 8U, 0x29U, 0x11U, 1U,
+      0x12U, 0x34U, 0xA5U, 0xA6U, 0xE4U, 0x97U};
+    const std::vector<std::uint8_t> opaque{
+      0x08U, 0x2AU, 0xFFU, 0xFFU, 0U, 4U, 0xABU, 0xCDU, 0xA5U, 0x28U, 0x8CU};
+    const std::vector<std::uint8_t> opaqueTooLarge{
+      0x08U, 0x2AU, 0xFFU, 0xFFU, 0U, 5U, 0xABU, 0xCDU,
+      0xA5U, 0xA6U, 0x56U, 0x17U};
+
+    for (unsigned path = 0U; path < 4U; ++path) {
+      ccsds::Packet target;
+      const auto &wire = path == 1U ? typed : path == 2U ? opaque : plain;
+      const auto &tooLarge = path == 1U ? typedTooLarge
+                            : path == 2U ? opaqueTooLarge : plainTooLarge;
+      target.setDataFieldSize(static_cast<std::uint16_t>(wire.size() - 8U));
+      if (path == 1U) {
+        TEST_VOID(target.setSecondaryHeader(std::make_shared<ccsds::pus::rev_c::TcHeader>()));
+      }
+      target.setUpdatePacketEnable(false);
+      // A reference escaped before parsing; it must remain a live alias
+      // and the Packet must not incorrectly reuse finalization afterward.
+      auto &headerAlias = target.getPrimaryHeader();
+      const auto parse = [&](const std::vector<std::uint8_t> &input) -> ccsds::ResultBool {
+        if (path == 3U) {
+          return target.deserialize(
+            std::vector<std::uint8_t>(input.begin(), input.begin() + 6),
+            std::vector<std::uint8_t>(input.begin() + 6, input.end()));
+        }
+        const auto result = path == 2U
+          ? target.deserializeBounded(input, static_cast<std::uint16_t>(2U))
+          : target.deserializeBounded(input);
+        if (!result) return result.error();
+        return result.value() == input.size();
+      };
+      TEST_VOID(parse(wire));
+      const auto &readOnly = static_cast<const ccsds::Packet &>(target);
+      const auto beforeCRC = readOnly.getCRC();
+      const auto beforeSecondary = readOnly.getSecondaryHeaderBytes();
+      if (headerAlias.getAPID() != 42U || headerAlias.getSequenceCount() != 16383U
+          || readOnly.getPacketErrorControlMode() != ccsds::PacketErrorControlMode::CRC16
+          || readOnly.getApplicationDataBytes() != std::vector<std::uint8_t>{0xA5U})
+        return false;
+      const auto encoded = target.serialize();
+      if (!encoded || encoded.value() != wire) return false;
+
+      // Valid wire CRC but late application capacity failure: all prior
+      // committed state, including the received CRC and header, survives.
+      const auto rejected = parse(tooLarge);
+      if (!hasErrorCode(rejected, ccsds::INVALID_APPLICATION_DATA)
+          || rejected.error().message() != "Application data field exceeds available size"
+          || readOnly.getCRC() != beforeCRC
+          || readOnly.getSecondaryHeaderBytes() != beforeSecondary
+          || readOnly.getApplicationDataBytes() != std::vector<std::uint8_t>{0xA5U})
+        return false;
+      const auto after = target.serialize();
+      if (!after || after.value() != wire) return false;
+
+      TEST_VOID(headerAlias.setSequenceCount(0U));
+      if (!hasErrorCode(target.serialize(), ccsds::INVALID_CHECKSUM)) return false;
+    }
+    return true;
+  });
+
+  tester->unitTest("Typed and opaque parsing accept empty application spans.", [] {
+    const std::vector<std::uint8_t> typed{
+      0x18U, 0x2AU, 0xFFU, 0xFFU, 0U, 6U, 0x29U, 0x11U, 1U,
+      0x12U, 0x34U, 0xF2U, 0xCEU};
+    const std::vector<std::uint8_t> opaque{
+      0x08U, 0x2AU, 0xFFU, 0xFFU, 0U, 3U, 0xABU, 0xCDU, 0x2CU, 0x79U};
+    ccsds::Packet a, b;
+    TEST_VOID(a.setSecondaryHeader(std::make_shared<ccsds::pus::rev_c::TcHeader>()));
+    a.setUpdatePacketEnable(false);
+    b.setUpdatePacketEnable(false);
+    TEST_VOID(a.deserialize(typed));
+    TEST_VOID(b.deserialize(opaque, static_cast<std::uint16_t>(2U)));
+    const auto aa = a.serialize();
+    const auto bb = b.serialize();
+    return a.getApplicationDataBytes().empty() && b.getApplicationDataBytes().empty()
+      && aa && aa.value() == typed && bb && bb.value() == opaque;
   });
 
   tester->unitTest("Separated header and body input must match the declared packet length.", [] {
