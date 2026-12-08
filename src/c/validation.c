@@ -3,6 +3,7 @@
 
 #include "ccsdspack/c/validation.h"
 #include "ccsdspack/c/pus.h"
+#include "sequence_internal.h"
 
 void ccsds_validation_report_reset(ccsds_validation_report_t *report) {
     size_t index;
@@ -172,9 +173,6 @@ int ccsds_sequence_count_valid(const ccsds_sequence_validator_t *validator,
 
 ccsds_status_t ccsds_sequence_validator_accept(ccsds_sequence_validator_t *validator,
                                                const ccsds_primary_header_t *header) {
-    uint16_t state;
-    uint16_t next;
-
     if (validator == NULL || header == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
@@ -182,12 +180,7 @@ ccsds_status_t ccsds_sequence_validator_accept(ccsds_sequence_validator_t *valid
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 
-    next = ccsds_sequence_advance_modulo(header->sequence_count, 1U);
-    state = (uint16_t)(CCSDS_SEQUENCE_INITIALIZED_MASK | next);
-    if (header->sequence_flags == 1U || header->sequence_flags == 0U) {
-        state = (uint16_t)(state | CCSDS_SEQUENCE_OPEN_MASK);
-    }
-    validator->state = state;
+    ccsds_internal_sequence_commit_validated(validator, header);
     return CCSDS_STATUS_OK;
 }
 
