@@ -158,6 +158,52 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return header.getHeaderStatus() == ccsds::NORMAL && header.serialize().size() == 6U;
   });
 
+  tester->unitTest("Primary-header word packing retains fixed wire bytes and Manager binding.", [] {
+    ccsds::Header header;
+    TEST_VOID(header.setData(ccsds::PrimaryHeader{
+      7U, 1U, 1U, 2047U, ccsds::UNSEGMENTED, 16383U, 0x1234U}));
+    const std::vector<std::uint8_t> expected{0xFFU, 0xFFU, 0xFFU, 0xFFU, 0x12U, 0x34U};
+    if (header.serialize() != expected || header.getFullHeader() != UINT64_C(0xFFFFFFFF1234))
+      return false;
+    const auto bad = header.setSequenceCount(16384U);
+    if (bad || header.getHeaderStatus() != ccsds::INVALID
+        || !header.serialize().empty() || header.getFullHeader() != 0U) return false;
+    TEST_VOID(header.setSequenceCount(16383U));
+    if (header.serialize() != expected) return false;
+
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U}));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    ccsds::Manager manager;
+    TEST_VOID(manager.setPacketTemplate(packet));
+    manager.setAutoValidateEnable(false);
+    TEST_VOID(manager.addPacket(packet));
+
+    // Isolate each identifier field, with general packet validation disabled.
+    const ccsds::PrimaryHeader different[] = {
+      {1U, 0U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 1U, 0U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 0U, 1U, 0x123U, ccsds::UNSEGMENTED, 4U, 0U},
+      {0U, 0U, 0U, 0x124U, ccsds::UNSEGMENTED, 4U, 0U}
+    };
+    for (const auto &fields : different) {
+      auto candidate = packet;
+      TEST_VOID(candidate.setPrimaryHeader(fields));
+      const auto rejected = manager.addPacket(candidate);
+      if (rejected || rejected.error().code() != ccsds::INVALID_HEADER_DATA
+          || rejected.error().message() !=
+            "Packet identifier does not match the Manager-bound stream identifier"
+          || manager.getTotalPacketsSize() != 1U) return false;
+    }
+    // Sequence fields and data length are not part of the bound identifier.
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 0x123U, ccsds::FIRST_SEGMENT, 16383U, 9U}));
+    TEST_VOID(manager.addPacket(packet));
+    return manager.getTotalPacketsSize() == 2U;
+  });
+
   tester->unitTest("Packed primary header derives idle APID status", []() {
     ccsds::Header header;
     TEST_VOID(header.setData(static_cast<std::uint64_t>(ccsds::IDLE_APID) << 32));

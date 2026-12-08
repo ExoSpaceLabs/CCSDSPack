@@ -88,12 +88,11 @@ ccsds_status_t ccsds_primary_header_encode(const ccsds_primary_header_t *header,
         return status;
     }
 
-    packet_id = (uint16_t)(((uint16_t)header->version_number << 13U)
-             | ((uint16_t)header->type << 12U)
-             | ((uint16_t)header->secondary_header_flag << 11U)
-             | header->apid);
-    sequence = (uint16_t)(((uint16_t)header->sequence_flags << 14U)
-            | header->sequence_count);
+    packet_id = ccsds_primary_header_packet_id_word(
+        header->version_number, header->type, header->secondary_header_flag,
+        header->apid);
+    sequence = ccsds_primary_header_sequence_control_word(
+        header->sequence_flags, header->sequence_count);
 
     ccsds_store_be16(data_out, packet_id);
     ccsds_store_be16(data_out + 2U, sequence);

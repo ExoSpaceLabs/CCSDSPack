@@ -16,7 +16,43 @@ static int expect_status(const char *name,
     return 1;
 }
 
+static int test_primary_header_word_packing(void) {
+    /* Independent bit-isolation and all-ones boundary vectors. */
+    if (ccsds_primary_header_packet_id_word(0U, 0U, 0U, 0U) != 0x0000U
+        || ccsds_primary_header_packet_id_word(7U, 0U, 0U, 0U) != 0xE000U
+        || ccsds_primary_header_packet_id_word(0U, 1U, 0U, 0U) != 0x1000U
+        || ccsds_primary_header_packet_id_word(0U, 0U, 1U, 0U) != 0x0800U
+        || ccsds_primary_header_packet_id_word(0U, 0U, 0U, 2047U) != 0x07FFU
+        || ccsds_primary_header_packet_id_word(7U, 1U, 1U, 2047U) != 0xFFFFU
+        || ccsds_primary_header_packet_id_word(0U, 1U, 1U, 0x123U) != 0x1923U
+        || ccsds_primary_header_sequence_control_word(0U, 0U) != 0x0000U
+        || ccsds_primary_header_sequence_control_word(1U, 0U) != 0x4000U
+        || ccsds_primary_header_sequence_control_word(2U, 0U) != 0x8000U
+        || ccsds_primary_header_sequence_control_word(3U, 0U) != 0xC000U
+        || ccsds_primary_header_sequence_control_word(0U, 16383U) != 0x3FFFU
+        || ccsds_primary_header_sequence_control_word(3U, 16383U) != 0xFFFFU
+        || ccsds_primary_header_sequence_control_word(3U, 42U) != 0xC02AU)
+        return 1;
+
+    {
+        const ccsds_primary_header_t h = {7U, 1U, 1U, 2047U, 3U, 16383U, 0x1234U};
+        const uint8_t expected[] = {0xFFU, 0xFFU, 0xFFU, 0xFFU, 0x12U, 0x34U};
+        uint8_t output[sizeof(expected)] = {0U};
+        uint64_t packed = 0U;
+        /* This is a logical header vector, not a valid version-zero packet. */
+        if (ccsds_primary_header_encode(&h, output, sizeof(output)) != CCSDS_STATUS_OK
+            || memcmp(output, expected, sizeof(expected)) != 0
+            || ccsds_primary_header_pack(&h, &packed) != CCSDS_STATUS_OK
+            || packed != UINT64_C(0xFFFFFFFF1234)) return 1;
+    }
+    return 0;
+}
+
 int main(void) {
+    if (test_primary_header_word_packing() != 0) {
+        fputs("Primary-header word packing regression\n", stderr);
+        return 1;
+    }
     static const uint8_t crc_vector[] = {
         (uint8_t)'1', (uint8_t)'2', (uint8_t)'3',
         (uint8_t)'4', (uint8_t)'5', (uint8_t)'6',

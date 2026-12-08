@@ -29,6 +29,18 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
+## A-05 primary-header word packing tranche (candidate)
+
+C11 pure word-packing primitives now own the identifier/version and
+sequence-control bit layout. The C11 encoder calls them after validation;
+C++ Header uses them only after a successful C11 field check, while Manager
+uses the retained width-validated Header fields for its identifier binding.
+These helpers are explicitly preconditioned, not unchecked replacement
+codecs; no new policy is introduced. Existing Header cache members are
+retained for ABI/layout continuity. C++ object status, identifier binding
+and diagnostics remain unchanged. Independent field-isolation and maximum
+word vectors and Manager negative tests are added. Candidate CI pending.
+
 ## Boundary audit
 
 | API boundary | Rule ownership | Current classification / action |

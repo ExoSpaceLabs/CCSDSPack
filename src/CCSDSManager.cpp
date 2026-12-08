@@ -5,6 +5,7 @@
 #include "CCSDSUtils.h"
 #include "PusSecondaryHeaders.h"
 #include "ccsdspack/c/reassembly.h"
+#include "ccsdspack/c/primary_header.h"
 #include "ccsdspack/c/stream.h"
 #include <algorithm>
 #include <limits>
@@ -37,11 +38,12 @@ bool ccsds::Manager::getSyncPatternEnable() const { return m_syncPattEnable; }
 
 std::uint16_t ccsds::Manager::packetIdentifier(const Packet &packet) {
   const auto &header = packet.getPrimaryHeader();
-  return static_cast<std::uint16_t>(
-    (static_cast<std::uint16_t>(header.getVersionNumber()) << 13U)
-    | (static_cast<std::uint16_t>(header.getType()) << 12U)
-    | (static_cast<std::uint16_t>(header.getSecondaryHeaderFlag()) << 11U)
-    | header.getAPID());
+  // Header stores only width-validated logical fields; a rejected setter
+  // marks its status INVALID without replacing those fields. Preserve
+  // identifier binding independently of sequence fields and object status.
+  return ccsds_primary_header_packet_id_word(
+    header.getVersionNumber(), header.getType(),
+    header.getSecondaryHeaderFlag(), header.getAPID());
 }
 
 bool ccsds::Manager::hasIdentifierBinding() const {

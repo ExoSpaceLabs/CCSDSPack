@@ -31,6 +31,33 @@ typedef struct ccsds_primary_header {
     uint16_t data_length;
 } ccsds_primary_header_t;
 
+/**
+ * @brief Packs the first primary-header word from already validated fields.
+ * @pre version_number, type, secondary_header_flag and apid fit their
+ *      respective logical field widths (see ccsds_primary_header_validate).
+ * @note This pure packing primitive does not perform validation or impose
+ *       the version-zero Space Packet profile. It does not access buffers.
+ */
+static inline uint16_t ccsds_primary_header_packet_id_word(
+    const uint8_t version_number, const uint8_t type,
+    const uint8_t secondary_header_flag, const uint16_t apid) {
+    return (uint16_t)(((uint32_t)version_number << 13U)
+         | ((uint32_t)type << 12U)
+         | ((uint32_t)secondary_header_flag << 11U)
+         | (uint32_t)apid);
+}
+
+/**
+ * @brief Packs the sequence-control word from already validated fields.
+ * @pre sequence_flags and sequence_count fit their logical field widths.
+ * @note This does not perform validation or check sequence continuity.
+ */
+static inline uint16_t ccsds_primary_header_sequence_control_word(
+    const uint8_t sequence_flags, const uint16_t sequence_count) {
+    return (uint16_t)(((uint32_t)sequence_flags << 14U)
+         | (uint32_t)sequence_count);
+}
+
 /** @brief Identifies the first out-of-range field without duplicating wire limits. */
 typedef enum ccsds_primary_header_field {
     CCSDS_PRIMARY_HEADER_FIELD_NONE = 0,

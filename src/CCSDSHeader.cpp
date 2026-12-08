@@ -173,13 +173,12 @@ ccsds::ResultBool ccsds::Header::setData(const PrimaryHeader &data) {
   m_sequenceFlags = data.sequenceFlags;
   m_sequenceCount = data.sequenceCount;
   m_dataLength = data.dataLength;
-  m_packetSequenceControl = static_cast<std::uint16_t>(
-    (static_cast<std::uint16_t>(m_sequenceFlags) << 14U) | m_sequenceCount);
-  m_packetIdentificationAndVersion = static_cast<std::uint16_t>(
-    (static_cast<std::uint16_t>(m_versionNumber) << 13U)
-    | (static_cast<std::uint16_t>(m_type) << 12U)
-    | (static_cast<std::uint16_t>(m_secondaryHeaderFlag) << 11U)
-    | m_APID);
+  // The proposed fields were checked by C11 above; packing needs no
+  // second validation or serialization. Retain the existing object layout.
+  m_packetSequenceControl = ccsds_primary_header_sequence_control_word(
+    m_sequenceFlags, m_sequenceCount);
+  m_packetIdentificationAndVersion = ccsds_primary_header_packet_id_word(
+    m_versionNumber, m_type, m_secondaryHeaderFlag, m_APID);
   refreshStatus();
   return true;
 }
