@@ -352,6 +352,26 @@ jobs:
             build/matched-small-helpers/library-footprint.csv
           if-no-files-found: error
           retention-days: 30
+      - name: Matched D-04 direct initialization (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-primary-direct-init'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline 518c52119111bee4cea74ad8a071b5ca04ea3dc9 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-d04-direct-init"
+      - name: Upload D-04 direct initialization evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d04-primary-direct-init'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d04-direct-init-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d04-direct-init/metadata.txt
+            build/matched-d04-direct-init/protocol-v2.0.csv
+            build/matched-d04-direct-init/protocol-v2.1.csv
+            build/matched-d04-direct-init/protocol-comparison.csv
+            build/matched-d04-direct-init/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7

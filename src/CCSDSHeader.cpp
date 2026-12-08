@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSHeader.h"
+#include "CoreHeaderFieldList.h"
 #include "ccsdspack/c/primary_header.h"
 
 void ccsds::Header::refreshStatus() {
@@ -58,13 +59,7 @@ ccsds::ResultBool ccsds::Header::deserialize(const std::vector<std::uint8_t> &da
   }
 
   FORWARD_RESULT(setData(PrimaryHeader{
-    decoded.version_number,
-    decoded.type,
-    decoded.secondary_header_flag,
-    decoded.apid,
-    decoded.sequence_flags,
-    decoded.sequence_count,
-    decoded.data_length
+    CCSDSPACK_CPP_PRIMARY_FIELDS(decoded)
   }));
   return true;
 }
@@ -78,13 +73,7 @@ ccsds::ResultBool ccsds::Header::setData(const std::uint64_t &data) {
   }
 
   FORWARD_RESULT(setData(PrimaryHeader{
-    decoded.version_number,
-    decoded.type,
-    decoded.secondary_header_flag,
-    decoded.apid,
-    decoded.sequence_flags,
-    decoded.sequence_count,
-    decoded.data_length
+    CCSDSPACK_CPP_PRIMARY_FIELDS(decoded)
   }));
   return true;
 }
@@ -99,13 +88,7 @@ std::vector<std::uint8_t> ccsds::Header::serialize() const {
   }
 
   const ccsds_primary_header_t header{
-    m_versionNumber,
-    m_type,
-    m_secondaryHeaderFlag,
-    m_APID,
-    m_sequenceFlags,
-    m_sequenceCount,
-    m_dataLength
+    CCSDSPACK_CORE_HEADER_FIELDS(*this)
   };
   std::uint8_t bytes[CCSDS_PRIMARY_HEADER_SIZE]{};
   if (ccsds_primary_header_encode(&header, bytes, sizeof(bytes)) != CCSDS_STATUS_OK) {
@@ -124,13 +107,7 @@ std::uint64_t ccsds::Header::getFullHeader() const {
   }
 
   const ccsds_primary_header_t header{
-    m_versionNumber,
-    m_type,
-    m_secondaryHeaderFlag,
-    m_APID,
-    m_sequenceFlags,
-    m_sequenceCount,
-    m_dataLength
+    CCSDSPACK_CORE_HEADER_FIELDS(*this)
   };
   std::uint64_t packed = 0U;
   return ccsds_primary_header_pack(&header, &packed) == CCSDS_STATUS_OK ? packed : 0U;
