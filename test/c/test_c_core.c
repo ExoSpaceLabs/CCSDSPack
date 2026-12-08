@@ -1781,6 +1781,63 @@ int main(void) {
         }
 
         {
+            /* Checked encoding must retain the invalid-header precedence
+               and leave output/written untouched on all preflight errors. */
+            ccsds_primary_header_t invalid = packet_header;
+            uint8_t sentinel[sizeof(expected_packet)];
+            uint8_t before_bytes[sizeof(expected_packet)];
+            size_t untouched = 99U;
+            uint16_t untouched_crc = 0x1234U;
+            size_t untouched_size = 99U;
+            ccsds_primary_header_t before_header;
+            memset(sentinel, 0xA5, sizeof(sentinel));
+            memcpy(before_bytes, sentinel, sizeof(sentinel));
+            invalid.sequence_flags = 4U;
+            invalid.data_length = 0U; /* also incorrect for this payload */
+            memcpy(&before_header, &invalid, sizeof(invalid));
+            failed |= expect_status("packet-encode-header-before-size-capacity",
+                ccsds_packet_encode(&invalid, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_NONE, 0U,
+                    sentinel, 0U, &untouched), CCSDS_STATUS_INVALID_HEADER_DATA);
+            failed |= expect_status("packet-finalize-crc-invalid-header",
+                ccsds_packet_finalize(&invalid, 0U, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_CRC16, NULL,
+                    &untouched_crc, &untouched_size), CCSDS_STATUS_INVALID_HEADER_DATA);
+            failed |= expect_status("packet-finalize-none-invalid-header",
+                ccsds_packet_finalize(&invalid, 0U, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_NONE, NULL,
+                    &untouched_crc, &untouched_size), CCSDS_STATUS_INVALID_HEADER_DATA);
+            invalid = packet_header;
+            invalid.data_length = 0U;
+            failed |= expect_status("packet-encode-length-before-capacity",
+                ccsds_packet_encode(&invalid, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_NONE, 0U,
+                    sentinel, 0U, &untouched), CCSDS_STATUS_INVALID_DATA);
+            failed |= expect_status("packet-encode-capacity-before-null",
+                ccsds_packet_encode(&packet_header, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_NONE, 0U,
+                    NULL, 0U, &untouched), CCSDS_STATUS_BUFFER_TOO_SMALL);
+            failed |= expect_status("packet-encode-null-after-capacity",
+                ccsds_packet_encode(&packet_header, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_NONE, 0U,
+                    NULL, sizeof(sentinel), &untouched), CCSDS_STATUS_NULL_POINTER);
+            if (memcmp(sentinel, before_bytes, sizeof(sentinel)) != 0
+                || untouched != 99U || untouched_crc != 0x1234U || untouched_size != 99U) {
+                fprintf(stderr, "packet preflight transaction mismatch\n");
+                failed = 1;
+            }
+            /* Repeat with an invalid header to check the complete staged
+               header object remains unchanged on finalize failure. */
+            memcpy(&invalid, &before_header, sizeof(invalid));
+            failed |= expect_status("packet-finalize-invalid-header-unchanged",
+                ccsds_packet_finalize(&invalid, 0U, data_field,
+                    CCSDS_PACKET_ERROR_CONTROL_CRC16, NULL,
+                    &untouched_crc, &untouched_size), CCSDS_STATUS_INVALID_HEADER_DATA);
+            if (memcmp(&invalid, &before_header, sizeof(invalid)) != 0
+                || untouched_crc != 0x1234U || untouched_size != 99U) failed = 1;
+        }
+
+        {
             const ccsds_primary_header_t before = packet_header;
             uint16_t untouched_crc = 0x1234U;
             size_t untouched_size = 99U;
