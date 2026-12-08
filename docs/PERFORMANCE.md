@@ -726,3 +726,22 @@ The private size helpers remove repeated tailoring validation only after
 the public codec has checked it. Public checked sizing, field validation,
 nested CUC checks, error precedence and failure-atomic output are retained.
 A-07.2 accepted by the user for integration. See the architecture audit.
+
+### Benchmark infrastructure consolidation (D-11)
+
+The auxiliary packet parse, packet serialization and CUC path executables
+share `test/performance/benchmark_measurement.h` for ordinary scalar/array
+allocation interception and one-round timing. The original warmup counts
+(32, 16, and 256 before the seven CUC rounds), iteration counts, CSV
+columns, precision and independent operation checks remain unchanged.
+CUC retains median/min and mean allocation reporting over seven rounds.
+The header is test-only and included in exactly one translation unit per
+executable. Allocation counts are not a comprehensive heap profiler.
+
+The historical full-protocol benchmark is intentionally left standalone:
+its pinned source SHA-256
+`b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`
+is used by the matched performance campaigns. Do not silently substitute
+a different harness in prior results. The direct C benchmark runner was
+parameterized in D-05.1; direct C benchmark source identity remains
+independent of this change.

@@ -409,6 +409,71 @@ void testGroupPus(TestManager *tester, const std::string &description) {
     return consumed == packetBytes.size() && header->getSourceId() == 0x1234U;
   });
 
+  tester->unitTest("PUS structural sizing preserves legacy sizes and checked C11 parity.", [] {
+    using namespace ccsds::pus;
+    // Independent formula expectations, including unsupported identifier
+    // widths, must not be obtained from the production layout helpers.
+    for (unsigned w = 0U; w <= 255U; ++w) {
+      const auto width = static_cast<std::uint8_t>(w);
+      const bool validWidth = w == 0U || w == 1U || w == 2U || w == 4U;
+      const rev_a::TcTailoring tc{width, 255U};
+      const rev_a::TcHeader atc(tc);
+      const ccsds_pus_a_tc_tailoring_t ctc{width, 255U};
+      if (atc.getSize() != 258U + w
+          || ccsds_pus_a_tc_encoded_size(&ctc) != (validWidth ? 258U + w : 0U)
+          || atc.serialize().size() != (validWidth ? 258U + w : 0U))
+        return false;
+      TcBodyProbe tcProbe(width, 255U, 0U);
+      if (tcProbe.getSize() != 258U + w) return false;
+
+      const rev_a::TmTailoring tm{width, true, false, {}, 255U};
+      const rev_a::TmHeader atm(tm);
+      const ccsds_pus_a_tm_tailoring_t ctm{width, 1U, 0U, {}, 255U};
+      if (atm.getSize() != 259U + w
+          || ccsds_pus_a_tm_encoded_size(&ctm) != (validWidth ? 259U + w : 0U)
+          || atm.serialize().size() != (validWidth ? 259U + w : 0U))
+        return false;
+      TmTailProbe tmProbe(width, false, {}, 255U, 0U, {});
+      if (tmProbe.getSize() != 255U + w) return false;
+    }
+
+    for (unsigned coarse = 0U; coarse <= 5U; ++coarse) {
+      for (unsigned fine = 0U; fine <= 4U; ++fine) {
+        for (unsigned explicitField = 0U; explicitField <= 1U; ++explicitField) {
+          const ccsds::time::CucConfiguration cfg{
+            ccsds::time::Epoch::Ccsds1958Tai,
+            explicitField ? ccsds::time::PFieldMode::Explicit
+                          : ccsds::time::PFieldMode::Implicit,
+            static_cast<std::uint8_t>(coarse), static_cast<std::uint8_t>(fine)};
+          const ccsds_cuc_config_t ccfg{
+            CCSDS_CUC_EPOCH_CCSDS_1958_TAI,
+            explicitField ? CCSDS_CUC_PFIELD_EXPLICIT : CCSDS_CUC_PFIELD_IMPLICIT,
+            static_cast<std::uint8_t>(coarse), static_cast<std::uint8_t>(fine)};
+          const bool valid = coarse >= 1U && coarse <= 4U && fine <= 3U;
+          const auto timestampSize = coarse + fine + explicitField;
+          const rev_a::TmHeader a(rev_a::TmTailoring{4U, true, true, cfg, 255U});
+          const rev_c::TmHeader c(rev_c::TmTailoring{true, cfg, 255U});
+          const ccsds_pus_a_tm_tailoring_t ca{4U, 1U, 1U, ccfg, 255U};
+          const ccsds_pus_c_tm_tailoring_t cc{1U, ccfg, 255U};
+          if (a.getSize() != 263U + timestampSize || c.getSize() != 262U + timestampSize
+              || ccsds_pus_a_tm_encoded_size(&ca) != (valid ? a.getSize() : 0U)
+              || ccsds_pus_c_tm_encoded_size(&cc) != (valid ? c.getSize() : 0U)
+              || a.serialize().size() != (valid ? a.getSize() : 0U)
+              || c.serialize().size() != (valid ? c.getSize() : 0U))
+            return false;
+        }
+      }
+    }
+    const rev_c::TcHeader ctc(rev_c::TcTailoring{255U});
+    const ccsds_pus_c_tc_tailoring_t ctcLayout{255U};
+    const ccsds::time::CucConfiguration disabledNonempty{
+      ccsds::time::Epoch::Ccsds1958Tai, ccsds::time::PFieldMode::Explicit, 4U, 3U};
+    const rev_c::TmHeader disabled(rev_c::TmTailoring{false, disabledNonempty, 1U});
+    return ctc.getSize() == 260U && ctc.serialize().size() == 260U
+        && ccsds_pus_c_tc_encoded_size(&ctcLayout) == 260U
+        && disabled.getSize() == 8U && disabled.serialize().empty();
+  });
+
   tester->unitTest("Invalid PUS tailoring, reserved bits, time overflow, and spare bytes fail.", [] {
     ccsds::pus::rev_a::TcTailoring invalidA;
     invalidA.sourceIdOctets = 3U;
@@ -973,6 +1038,27 @@ void testGroupPus(TestManager *tester, const std::string &description) {
         && badC.error().message() ==
              "CUC P-field does not match the configured epoch or widths."
         && tmC.serialize() == beforeC;
+  });
+
+  tester->unitTest("Owning and borrowed CUC decode retain exact value and error parity.", [] {
+    using namespace ccsds::time;
+    const CucConfiguration cfg{Epoch::Ccsds1958Tai, PFieldMode::Explicit, 4U, 2U};
+    const std::vector<std::vector<std::uint8_t>> inputs{
+      {0x1EU, 0x10U, 0x20U, 0x30U, 0x40U, 0x43U, 0x21U},
+      {}, {0x1EU}, {0x9EU, 0, 0, 0, 0, 0, 0}, {0x1DU, 0, 0, 0, 0, 0, 0},
+      {0x1EU, 0, 0, 0, 0, 0, 0, 0}};
+    for (std::size_t i = 0U; i < inputs.size(); ++i) {
+      const auto &bytes = inputs[i];
+      const auto owning = deserialize(bytes, cfg);
+      const auto borrowed = deserialize(bytes.data(), bytes.size(), cfg);
+      if (static_cast<bool>(owning) != static_cast<bool>(borrowed)) return false;
+      if (i == 0U) {
+        if (!owning || owning.value() != CucTime{0x10203040U, 0x4321U}
+            || owning.value() != borrowed.value()) return false;
+      } else if (owning || owning.error().code() != borrowed.error().code()
+                 || owning.error().message() != borrowed.error().message()) return false;
+    }
+    return true;
   });
 
   tester->unitTest("CUC rejects mismatched P-fields, invalid widths, and counter overflow.", [] {

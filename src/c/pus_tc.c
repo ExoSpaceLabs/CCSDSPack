@@ -3,6 +3,8 @@
 
 #include "ccsdspack/c/pus_tc.h"
 #include "ccsdspack/c/bytes.h"
+#include "pus_layout.h"
+#include "pus_spare.h"
 
 static ccsds_status_t validate_fields(const ccsds_pus_tc_fields_t *fields,
                                       const uint8_t source_id_octets) {
@@ -18,13 +20,6 @@ static ccsds_status_t validate_fields(const ccsds_pus_tc_fields_t *fields,
     return CCSDS_STATUS_OK;
 }
 
-static void write_spare(uint8_t *output, const size_t offset,
-                        const uint8_t spare_octets) {
-    uint8_t index;
-    for (index = 0U; index < spare_octets; ++index) {
-        output[offset + (size_t)index] = 0U;
-    }
-}
 
 ccsds_status_t ccsds_pus_a_tc_validate_tailoring(
     const ccsds_pus_a_tc_tailoring_t *tailoring) {
@@ -39,9 +34,8 @@ ccsds_status_t ccsds_pus_a_tc_validate_tailoring(
 
 /* Only called after successful tailoring validation in this translation unit. */
 static size_t pus_a_tc_size_validated(const ccsds_pus_a_tc_tailoring_t *tailoring) {
-    return (size_t)3U
-         + (size_t)tailoring->source_id_octets
-         + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_tc_size(tailoring->source_id_octets,
+                                      tailoring->secondary_header_spare_octets);
 }
 
 size_t ccsds_pus_a_tc_encoded_size(const ccsds_pus_a_tc_tailoring_t *tailoring) {
@@ -55,7 +49,8 @@ size_t ccsds_pus_c_tc_encoded_size(const ccsds_pus_c_tc_tailoring_t *tailoring) 
     if (tailoring == NULL) {
         return 0U;
     }
-    return (size_t)5U + (size_t)tailoring->secondary_header_spare_octets;
+    return ccsds_internal_pus_tc_size(CCSDS_PUS_C_IDENTIFIER_OCTETS,
+                                      tailoring->secondary_header_spare_octets);
 }
 
 ccsds_status_t ccsds_pus_a_tc_encode(
@@ -86,7 +81,7 @@ ccsds_status_t ccsds_pus_a_tc_encode(
     ccsds_store_uint(output + offset, tailoring->source_id_octets,
                      fields->source_id, CCSDS_BYTE_ORDER_BIG);
     offset += (size_t)tailoring->source_id_octets;
-    write_spare(output, offset, tailoring->secondary_header_spare_octets);
+    ccsds_internal_pus_write_spare(output, offset, tailoring->secondary_header_spare_octets);
     offset += (size_t)tailoring->secondary_header_spare_octets;
 
     *written_out = offset;
@@ -149,7 +144,7 @@ ccsds_status_t ccsds_pus_c_tc_encode(
     ccsds_store_uint(output + offset, CCSDS_PUS_C_IDENTIFIER_OCTETS,
                      fields->source_id, CCSDS_BYTE_ORDER_BIG);
     offset += CCSDS_PUS_C_IDENTIFIER_OCTETS;
-    write_spare(output, offset, tailoring->secondary_header_spare_octets);
+    ccsds_internal_pus_write_spare(output, offset, tailoring->secondary_header_spare_octets);
     offset += (size_t)tailoring->secondary_header_spare_octets;
 
     *written_out = offset;
