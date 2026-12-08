@@ -303,6 +303,66 @@ void testGroupPus(TestManager *tester, const std::string &description) {
     return decoded.getTimestamp() == ccsds::time::CucTime{0x11223344U, 0U};
   });
 
+  tester->unitTest("All four PUS adapters commit only after successful checked decoding.", [] {
+    using namespace ccsds::pus;
+    const ccsds::time::CucConfiguration cfg{
+      ccsds::time::Epoch::Ccsds1958Tai, ccsds::time::PFieldMode::Implicit, 4U, 0U};
+    rev_a::TcHeader atc(rev_a::TcTailoring{1U, 1U});
+    rev_c::TcHeader ctc(rev_c::TcTailoring{1U});
+    rev_a::TmHeader atm(rev_a::TmTailoring{1U, true, true, cfg, 1U});
+    rev_c::TmHeader ctm(rev_c::TmTailoring{true, cfg, 1U});
+
+    // Independent wire values for both revisions/directions. Failure tests
+    // modify service fields as well, so an early partial commit is visible.
+    const auto check = [](auto &header, const std::vector<std::uint8_t> &wire,
+                          const char *versionError, const char *sizeError,
+                          const char *spareError) {
+      if (!header.deserialize(wire) || header.serialize() != wire) return false;
+      auto bad = wire;
+      bad[1] = 0xFEU;
+      bad[2] = 0xFDU;
+      bad[0] = 0x70U;
+      const auto version = header.deserialize(bad);
+      if (version || version.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || version.error().message() != versionError || header.serialize() != wire)
+        return false;
+      bad[0] = wire[0];
+      bad.back() = 0xA5U;
+      const auto spare = header.deserialize(bad);
+      if (spare || spare.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || spare.error().message() != spareError || header.serialize() != wire)
+        return false;
+      bad.pop_back();
+      const auto size = header.deserialize(bad);
+      if (size || size.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || size.error().message() != sizeError || header.serialize() != wire)
+        return false;
+      bad = wire;
+      bad[1] = 0xFEU;
+      bad[2] = 0xFDU;
+      return static_cast<bool>(header.deserialize(bad)) && header.serialize() == bad;
+    };
+
+    return check(atc, {0x1AU, 0x11U, 0x02U, 0x55U, 0x00U},
+                 "PUS-A TC reserved bit or version is invalid.",
+                 "PUS-A TC secondary-header size mismatch.",
+                 "PUS TC secondary-header spare octets must be zero.")
+        && check(ctc, {0x2FU, 0x11U, 0x01U, 0x12U, 0x34U, 0x00U},
+                 "PUS-C TC version is invalid.",
+                 "PUS-C TC secondary-header size mismatch.",
+                 "PUS TC secondary-header spare octets must be zero.")
+        && check(atm, {0x10U, 0x03U, 0x19U, 0x44U, 0x7EU,
+                       0x01U, 0x02U, 0x03U, 0x04U, 0x00U},
+                 "PUS-A TM reserved bits or version are invalid.",
+                 "PUS-A TM secondary-header size mismatch.",
+                 "PUS TM secondary-header spare octets must be zero.")
+        && check(ctm, {0x25U, 0x05U, 0x01U, 0x00U, 0x07U, 0x01U, 0x02U,
+                       0x11U, 0x22U, 0x33U, 0x44U, 0x00U},
+                 "PUS-C TM version is invalid.",
+                 "PUS-C TM secondary-header size mismatch.",
+                 "PUS TM secondary-header spare octets must be zero.");
+  });
+
   tester->unitTest("Installing a directional PUS header synchronizes CCSDS Packet Type.", [] {
     ccsds::Packet packet;
     TEST_VOID(packet.setPrimaryHeader(primary(ccsds::PacketDirection::Telemetry)));
