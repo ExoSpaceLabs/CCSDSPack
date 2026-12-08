@@ -27,6 +27,9 @@ ccsds_status_t ccsds_validation_report_set(ccsds_validation_report_t *report,
         return CCSDS_STATUS_INVALID_DATA;
     }
 
+    if (report->size > CCSDS_VALIDATION_REPORT_CAPACITY) {
+        return CCSDS_STATUS_INVALID_DATA;
+    }
     for (index = 0U; index < report->size; ++index) {
         if (report->checks[index].code == code) {
             report->checks[index].passed =
@@ -47,7 +50,7 @@ ccsds_status_t ccsds_validation_report_set(ccsds_validation_report_t *report,
 
 int ccsds_validation_report_valid(const ccsds_validation_report_t *report) {
     size_t index;
-    if (report == NULL) {
+    if (report == NULL || report->size > CCSDS_VALIDATION_REPORT_CAPACITY) {
         return 0;
     }
     for (index = 0U; index < report->size; ++index) {
@@ -58,38 +61,37 @@ int ccsds_validation_report_valid(const ccsds_validation_report_t *report) {
     return 1;
 }
 
+/* A missing code is neither passed nor failed. The first matching entry
+ * retains the existing semantics, even for caller-populated reports.
+ * Limit the scan to the actual storage for malformed public report sizes.
+ */
+static const ccsds_validation_check_t *find_check(
+    const ccsds_validation_report_t *report,
+    const ccsds_validation_code_t code) {
+    size_t index;
+    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) return NULL;
+    for (index = 0U; index < report->size
+                     && index < CCSDS_VALIDATION_REPORT_CAPACITY; ++index) {
+        if (report->checks[index].code == code) return &report->checks[index];
+    }
+    return NULL;
+}
+
 int ccsds_validation_report_contains(const ccsds_validation_report_t *report,
                                      const ccsds_validation_code_t code) {
-    size_t index;
-    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) {
-        return 0;
-    }
-    for (index = 0U; index < report->size; ++index) {
-        if (report->checks[index].code == code) {
-            return 1;
-        }
-    }
-    return 0;
+    return find_check(report, code) != NULL;
 }
 
 int ccsds_validation_report_passed(const ccsds_validation_report_t *report,
                                    const ccsds_validation_code_t code) {
-    size_t index;
-    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) {
-        return 0;
-    }
-    for (index = 0U; index < report->size; ++index) {
-        if (report->checks[index].code == code) {
-            return report->checks[index].passed != 0U;
-        }
-    }
-    return 0;
+    const ccsds_validation_check_t *check = find_check(report, code);
+    return check != NULL && check->passed != 0U;
 }
 
 int ccsds_validation_report_failed(const ccsds_validation_report_t *report,
                                    const ccsds_validation_code_t code) {
-    return ccsds_validation_report_contains(report, code)
-        && !ccsds_validation_report_passed(report, code);
+    const ccsds_validation_check_t *check = find_check(report, code);
+    return check != NULL && check->passed == 0U;
 }
 
 const char *ccsds_validation_code_name(const ccsds_validation_code_t code) {

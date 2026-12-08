@@ -102,10 +102,5 @@ ccsds::Result<ccsds::time::CucTime> ccsds::time::deserialize(
 ccsds::Result<ccsds::time::CucTime> ccsds::time::deserialize(
     const std::vector<std::uint8_t> &data,
     const CucConfiguration &configuration) {
-  const auto coreConfig = toCoreConfig(configuration);
-  ccsds_cuc_time_t value{};
-
-  const auto status = ccsds_cuc_decode(data.data(), data.size(), &coreConfig, &value);
-  if (status != CCSDS_STATUS_OK) return cucError(status);
-  return CucTime{value.coarse, value.fine};
+  return deserialize(data.data(), data.size(), configuration);
 }
