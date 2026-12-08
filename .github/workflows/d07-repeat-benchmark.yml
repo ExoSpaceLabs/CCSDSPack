@@ -1,0 +1,74 @@
+name: D-07 matched benchmark repetitions
+
+on:
+  push:
+    branches:
+      - perf/v2.2-d07-repeat-qualification
+    paths:
+      - '.github/workflows/d07-repeat-benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  matched:
+    name: Matched D-07 run ${{ matrix.repetition }}
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        repetition: [2, 3, 4, 5]
+    steps:
+      - name: Checkout exact qualified implementation
+        uses: actions/checkout@v7
+        with:
+          ref: fc73c0043e43aa72d38a7810d0ca19d469c3964e
+          persist-credentials: false
+
+      - name: Install base build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake make gcc g++
+
+      - name: Verify source and benchmark identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "fc73c0043e43aa72d38a7810d0ca19d469c3964e"
+          # Verify the checked-out bytes against the exact repository blob.
+          # Restore only this benchmark file from the pinned Git object.
+          benchmark=test/performance/protocol_benchmark.cpp
+          expected_blob=80278cdad0cc141c371291f885c589676220398e
+          test "$(git rev-parse HEAD:$benchmark)" = "$expected_blob"
+          printf 'Checkout digest before normalization: '
+          sha256sum "$benchmark"
+          git cat-file blob "$expected_blob" > "$benchmark"
+          test "$(git hash-object --no-filters "$benchmark")" = "$expected_blob"
+          sha256sum "$benchmark"
+          echo "b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5  $benchmark" | sha256sum -c -
+
+      - name: Run full matched protocol benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline d45ed3fae487326cc5ac6332f69752d63eedabf6 \
+            --candidate fc73c0043e43aa72d38a7810d0ca19d469c3964e \
+            --output-dir "$PWD/build/matched-d07"
+          test "$(wc -l < build/matched-d07/protocol-comparison.csv)" -eq 22
+          printf 'repetition=%s\nworkflow_run_id=%s\nworkflow_run_attempt=%s\n' \
+            "${{ matrix.repetition }}" "${{ github.run_id }}" "${{ github.run_attempt }}" \
+            >> build/matched-d07/metadata.txt
+
+      - name: Upload full comparison
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d07-run-${{ matrix.repetition }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/matched-d07/metadata.txt
+            build/matched-d07/protocol-v2.0.csv
+            build/matched-d07/protocol-v2.1.csv
+            build/matched-d07/protocol-comparison.csv
+            build/matched-d07/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
