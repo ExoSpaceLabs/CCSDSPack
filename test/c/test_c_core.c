@@ -17,6 +17,26 @@ static int expect_status(const char *name,
 }
 
 int main(void) {
+    /* Independent boundaries, including values that would truncate to valid fields. */
+    if (!ccsds_pus_acknowledgement_flags_is_valid(0U)
+        || !ccsds_pus_acknowledgement_flags_is_valid(15U)
+        || ccsds_pus_acknowledgement_flags_is_valid(16U)
+        || ccsds_pus_acknowledgement_flags_is_valid(256U)
+        || ccsds_pus_acknowledgement_flags_is_valid(UINT64_MAX)
+        || !ccsds_pus_time_reference_status_is_valid(0U)
+        || !ccsds_pus_time_reference_status_is_valid(15U)
+        || ccsds_pus_time_reference_status_is_valid(16U)
+        || ccsds_pus_time_reference_status_is_valid(256U)
+        || ccsds_pus_time_reference_status_is_valid(UINT64_MAX)
+        || !ccsds_pus_c_identifier_width_is_valid(2U)
+        || ccsds_pus_c_identifier_width_is_valid(0U)
+        || ccsds_pus_c_identifier_width_is_valid(1U)
+        || ccsds_pus_c_identifier_width_is_valid(4U)
+        || ccsds_pus_c_identifier_width_is_valid(258U)) {
+        fputs("PUS field validation boundary failure\n", stderr);
+        return 1;
+    }
+
     static const uint8_t crc_vector[] = {
         (uint8_t)'1', (uint8_t)'2', (uint8_t)'3',
         (uint8_t)'4', (uint8_t)'5', (uint8_t)'6',

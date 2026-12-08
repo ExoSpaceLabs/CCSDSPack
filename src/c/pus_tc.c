@@ -9,7 +9,7 @@ static ccsds_status_t validate_fields(const ccsds_pus_tc_fields_t *fields,
     if (fields == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    if (fields->acknowledgement_flags > 0x0FU) {
+    if (!ccsds_pus_acknowledgement_flags_is_valid(fields->acknowledgement_flags)) {
         return CCSDS_STATUS_PUS_INVALID_ACK_FLAGS;
     }
     if (!ccsds_pus_identifier_fits(fields->source_id, source_id_octets)) {
@@ -131,7 +131,7 @@ ccsds_status_t ccsds_pus_c_tc_encode(
     if (tailoring == NULL || written_out == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    status = validate_fields(fields, 2U);
+    status = validate_fields(fields, CCSDS_PUS_C_IDENTIFIER_OCTETS);
     if (status != CCSDS_STATUS_OK) return status;
 
     required = ccsds_pus_c_tc_encoded_size(tailoring);
@@ -141,8 +141,9 @@ ccsds_status_t ccsds_pus_c_tc_encode(
     output[offset++] = (uint8_t)(0x20U | fields->acknowledgement_flags);
     output[offset++] = fields->service_type;
     output[offset++] = fields->service_subtype;
-    ccsds_store_uint(output + offset, 2U, fields->source_id, CCSDS_BYTE_ORDER_BIG);
-    offset += 2U;
+    ccsds_store_uint(output + offset, CCSDS_PUS_C_IDENTIFIER_OCTETS,
+                     fields->source_id, CCSDS_BYTE_ORDER_BIG);
+    offset += CCSDS_PUS_C_IDENTIFIER_OCTETS;
     write_spare(output, offset, tailoring->secondary_header_spare_octets);
     offset += (size_t)tailoring->secondary_header_spare_octets;
 
@@ -172,6 +173,6 @@ ccsds_status_t ccsds_pus_c_tc_decode(
     fields_out->service_type = data[1];
     fields_out->service_subtype = data[2];
     fields_out->source_id = (uint32_t)ccsds_load_uint(
-        data + 3U, 2U, CCSDS_BYTE_ORDER_BIG);
+        data + 3U, CCSDS_PUS_C_IDENTIFIER_OCTETS, CCSDS_BYTE_ORDER_BIG);
     return CCSDS_STATUS_OK;
 }

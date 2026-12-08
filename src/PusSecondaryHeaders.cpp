@@ -89,19 +89,22 @@ namespace {
 #ifndef CCSDS_MCU
   ccsds::Result<std::uint64_t> requiredUnsigned(const ccsds::Config &config,
                                                 const char *key,
-                                                const std::uint64_t maximum) {
+                                                const std::uint64_t maximum,
+                                                int (*wireValid)(std::uint64_t) = nullptr) {
     RET_IF_ERR_MSG(!config.isKey(key), ccsds::ErrorCode::CONFIG_FILE_ERROR,
                    std::string{"Config: Missing uint field: "} + key);
     const auto unsignedResult = config.get<std::uint64_t>(key);
     if (unsignedResult) {
-      RET_IF_ERR_MSG(unsignedResult.value() > maximum,
+      RET_IF_ERR_MSG(unsignedResult.value() > maximum
+                     || (wireValid && !wireValid(unsignedResult.value())),
                      ccsds::ErrorCode::CONFIG_FILE_ERROR,
                      std::string{"Config: Out-of-range uint field: "} + key);
       return unsignedResult.value();
     }
     const auto intResult = config.get<int>(key);
     RET_IF_ERR_MSG(!intResult || intResult.value() < 0
-                   || static_cast<std::uint64_t>(intResult.value()) > maximum,
+                   || static_cast<std::uint64_t>(intResult.value()) > maximum
+                   || (wireValid && !wireValid(static_cast<std::uint64_t>(intResult.value()))),
                    ccsds::ErrorCode::CONFIG_FILE_ERROR,
                    std::string{"Config: Invalid unsigned field: "} + key);
     return static_cast<std::uint64_t>(intResult.value());
@@ -178,7 +181,7 @@ ccsds::pus::TcSecondaryHeader::TcSecondaryHeader(
 
 ccsds::ResultBool ccsds::pus::TcSecondaryHeader::setAcknowledgementFlags(
     const std::uint8_t flags) {
-  RET_IF_ERR_MSG(flags > 0x0FU, ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_pus_acknowledgement_flags_is_valid(flags), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS acknowledgement flags exceed four bits.");
   m_acknowledgementFlags = flags;
   return true;
@@ -207,7 +210,7 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
   } else if (config.isKey("pus_source_id_octets")) {
     std::uint64_t width{};
     ASSIGN_CP(width, requiredUnsigned(config, "pus_source_id_octets", 4U));
-    RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
+    RET_IF_ERR_MSG(!ccsds_pus_c_identifier_width_is_valid(width), ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TC source ID is fixed at two octets.");
   }
 
@@ -218,7 +221,8 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::loadFromConfig(
   ASSIGN_CP(serviceType, requiredUnsigned(config, "pus_service_type", UINT8_MAX));
   ASSIGN_CP(serviceSubtype, requiredUnsigned(config, "pus_service_subtype", UINT8_MAX));
   ASSIGN_CP(acknowledgementFlags,
-            requiredUnsigned(config, "pus_acknowledgement_flags", 0x0FU));
+            requiredUnsigned(config, "pus_acknowledgement_flags", UINT64_MAX,
+                             ccsds_pus_acknowledgement_flags_is_valid));
   ASSIGN_CP(sourceId, requiredUnsigned(config, "pus_source_id", UINT32_MAX));
   m_serviceType = static_cast<std::uint8_t>(serviceType);
   m_serviceSubtype = static_cast<std::uint8_t>(serviceSubtype);
@@ -306,7 +310,7 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::loadFromConfig(
   } else if (config.isKey("pus_destination_id_octets")) {
     std::uint64_t width{};
     ASSIGN_CP(width, requiredUnsigned(config, "pus_destination_id_octets", 4U));
-    RET_IF_ERR_MSG(width != 2U, ErrorCode::CONFIG_FILE_ERROR,
+    RET_IF_ERR_MSG(!ccsds_pus_c_identifier_width_is_valid(width), ErrorCode::CONFIG_FILE_ERROR,
                    "Config: PUS-C TM destination ID is fixed at two octets.");
   }
 
@@ -601,7 +605,7 @@ ccsds::pus::rev_c::TcHeader::TcHeader(
     TcTailoring tailoring, const std::uint8_t serviceType,
     const std::uint8_t serviceSubtype, const std::uint32_t sourceId,
     const std::uint8_t acknowledgementFlags)
-  : TcSecondaryHeader(2U, tailoring.secondaryHeaderSpareOctets, serviceType,
+  : TcSecondaryHeader(CCSDS_PUS_C_IDENTIFIER_OCTETS, tailoring.secondaryHeaderSpareOctets, serviceType,
                       serviceSubtype, sourceId, acknowledgementFlags) {}
 
 ccsds::ResultBool ccsds::pus::rev_c::TcHeader::deserialize(
@@ -653,14 +657,14 @@ ccsds::pus::rev_c::TmHeader::TmHeader(
     const std::uint8_t serviceSubtype, const std::uint16_t messageTypeCounter,
     const std::uint32_t destinationId, const std::uint8_t timeReferenceStatus,
     time::CucTime timestamp)
-  : TmSecondaryHeader(2U, tailoring.timestampPresent, tailoring.cuc,
+  : TmSecondaryHeader(CCSDS_PUS_C_IDENTIFIER_OCTETS, tailoring.timestampPresent, tailoring.cuc,
                       tailoring.secondaryHeaderSpareOctets, serviceType,
                       serviceSubtype, destinationId, std::move(timestamp)),
     m_messageTypeCounter(messageTypeCounter), m_timeReferenceStatus(timeReferenceStatus) {}
 
 ccsds::ResultBool ccsds::pus::rev_c::TmHeader::setTimeReferenceStatus(
     const std::uint8_t value) {
-  RET_IF_ERR_MSG(value > 0x0FU, ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_pus_time_reference_status_is_valid(value), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS-C time-reference status exceeds four bits.");
   m_timeReferenceStatus = value;
   return true;
@@ -737,7 +741,8 @@ ccsds::ResultBool ccsds::pus::rev_c::TmHeader::loadFromConfig(
   ASSIGN_CP(messageTypeCounter,
             requiredUnsigned(config, "pus_message_type_counter", UINT16_MAX));
   ASSIGN_CP(timeReferenceStatus,
-            requiredUnsigned(config, "pus_time_reference_status", 0x0FU));
+            requiredUnsigned(config, "pus_time_reference_status", UINT64_MAX,
+                             ccsds_pus_time_reference_status_is_valid));
   m_messageTypeCounter = static_cast<std::uint16_t>(messageTypeCounter);
   FORWARD_RESULT(setTimeReferenceStatus(static_cast<std::uint8_t>(timeReferenceStatus)));
   FORWARD_RESULT(validateTailoring(getTailoring()));

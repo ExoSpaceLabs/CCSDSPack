@@ -155,6 +155,51 @@ void testGroupPus(TestManager *tester, const std::string &description) {
            && cTm.getDirection() == ccsds::PacketDirection::Telemetry;
   });
 
+  tester->unitTest("PUS four-bit setters preserve diagnostics and fixed wire bytes on rejection.", [] {
+    ccsds::pus::rev_a::TcHeader a;
+    ccsds::pus::rev_c::TcHeader c;
+    ccsds::pus::rev_c::TmHeader tm;
+    if (!a.setAcknowledgementFlags(15U) || !c.setAcknowledgementFlags(15U)
+        || !tm.setTimeReferenceStatus(15U)) return false;
+    const auto aWire = a.serialize();
+    const auto cWire = c.serialize();
+    const auto tmWire = tm.serialize();
+    if (aWire.empty() || cWire.empty() || tmWire.empty()
+        || aWire[0] != 0x1FU || cWire[0] != 0x2FU || tmWire[0] != 0x2FU) return false;
+    const auto badA = a.setAcknowledgementFlags(16U);
+    const auto badC = c.setAcknowledgementFlags(255U);
+    const auto badTm = tm.setTimeReferenceStatus(16U);
+    return !badA && !badC && !badTm
+        && badA.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badC.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badTm.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badA.error().message() == "PUS acknowledgement flags exceed four bits."
+        && badC.error().message() == "PUS acknowledgement flags exceed four bits."
+        && badTm.error().message() == "PUS-C time-reference status exceeds four bits."
+        && a.serialize() == aWire && c.serialize() == cWire && tm.serialize() == tmWire;
+  });
+
+  tester->unitTest("Hosted PUS four-bit config rejects wide values before narrowing.", [] {
+    const std::string path{"ccsdspack_pus_a05_wide_field.cfg"};
+    for (const auto direction : {ccsds::PacketDirection::Telecommand,
+                                 ccsds::PacketDirection::Telemetry}) {
+      const bool tc = direction == ccsds::PacketDirection::Telecommand;
+      const std::string key = tc ? "pus_acknowledgement_flags" : "pus_time_reference_status";
+      auto config = pusConfig(ccsds::pus::Revision::C, direction);
+      const auto begin = config.find(key + ":uint=");
+      if (begin == std::string::npos) return false;
+      const auto end = config.find('\n', begin);
+      config.replace(begin, end - begin, key + ":uint=256");
+      if (!writeTextFile(path, config)) return false;
+      ccsds::Packet packet;
+      const auto loaded = packet.loadFromConfigFile(path);
+      std::remove(path.c_str());
+      if (loaded || loaded.error().code() != ccsds::CONFIG_FILE_ERROR
+          || loaded.error().message().find(key) == std::string::npos) return false;
+    }
+    return true;
+  });
+
   tester->unitTest("Custom header registration rejects the reserved PUS namespace.", [] {
     ccsds::SecondaryHeaderFactory custom;
     return !custom.registerType<ReservedCustomHeader>()

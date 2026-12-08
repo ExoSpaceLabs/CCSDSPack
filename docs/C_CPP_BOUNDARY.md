@@ -47,6 +47,20 @@ width/epoch, or other wire rules.
 | `DataField` capacity and registered headers | C++ object/container state | Integration PR #202 includes #194 checked null and overflow-safe raw-buffer handling while preserving C++ capacity and custom-header policy. The C++ configured maximum remains distinct from the full C11 data-field wire representability (A-12). |
 | CRC16 utility | C11 CRC | C++ wrapper delegates to C11; no second polynomial implementation. |
 
+## A-05 first tranche: PUS field authority (candidate)
+
+The common C11 PUS predicates own acknowledgement flag and PUS-C TM
+time-reference representability, as well as the fixed PUS-C identifier
+width. C11 codecs, validation reports, C++ prospective setters and hosted
+configuration adapters use these predicates; wide hosted values are
+checked before narrowing while existing diagnostic categories are retained.
+The C++ configuration reader still owns schema/type checks and object
+assignment. No wire semantics or mission tailoring are changed.
+This tranche does not close A-05: Packet/Manager primary-header policy
+and identifier packing, protected PUS wire helpers and remaining hosted
+CUC/identifier configuration rules require separate review. CI acceptance
+is pending for this candidate.
+
 ## Gate for future C/C++ boundary PRs
 
 A PR touching a C11/C++ codec boundary must explain **which check has one
