@@ -41,7 +41,7 @@ static inline int ccsds_packet_idle_data_is_valid(
 static inline uint16_t ccsds_sequence_advance_modulo(
     const uint16_t count, const size_t increment) {
     return (uint16_t)(((size_t)count
-                     + (increment & (size_t)CCDS_SEQUENCE_COUNT_MAX))
+                     + (increment & (size_t)CCSDS_SEQUENCE_COUNT_MAX))
                      & (size_t)CCSDS_SEQUENCE_COUNT_MAX);
 }
 
