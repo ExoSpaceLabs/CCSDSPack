@@ -136,6 +136,13 @@ namespace {
   }
 }
 
+// Inline public tailoring validation must not leak implementation macros.
+#if defined(CCSDSPACK_DETAIL_CUC_FIELDS) || defined(CCSDSPACK_DETAIL_TIME_FIELDS) \
+ || defined(CCSDSPACK_DETAIL_ATC_FIELDS) || defined(CCSDSPACK_DETAIL_ATM_FIELDS) \
+ || defined(CCSDSPACK_DETAIL_CTM_FIELDS)
+#error "Public PUS headers leak internal initializer macros"
+#endif
+
 void testGroupPus(TestManager *tester, const std::string &description) {
   std::cout << "  testGroupPus: " << description << std::endl;
 
