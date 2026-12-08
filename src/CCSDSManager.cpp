@@ -133,7 +133,7 @@ void ccsds::Manager::setAutoSequenceCountEnable(const bool enable) {
 }
 
 ccsds::ResultBool ccsds::Manager::setSequenceCount(const std::uint16_t count) {
-  RET_IF_ERR_MSG(count > CCSDS_SEQUENCE_COUNT_MAX, ErrorCode::INVALID_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_sequence_count_is_representable(count), ErrorCode::INVALID_HEADER_DATA,
                  "Unable to set Manager sequence count above 16383");
   if (m_templateIsSet) FORWARD_RESULT(m_templatePacket.setSequenceCount(count));
   m_sequenceCount = (m_sequenceCount & AUTO_SEQUENCE_DISABLED_MASK) | count;

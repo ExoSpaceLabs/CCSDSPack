@@ -16,6 +16,13 @@ extern "C" {
 #define CCSDS_IDLE_APID           ((uint16_t)0x07FFU)
 #define CCSDS_SEQUENCE_COUNT_MAX  ((uint16_t)0x3FFFU)
 
+/** @brief Returns nonzero when a value fits the 14-bit sequence-count field.
+ *  This checks representability only, not sequence continuity or segmentation.
+ */
+static inline int ccsds_sequence_count_is_representable(const uint64_t count) {
+    return count <= CCSDS_SEQUENCE_COUNT_MAX;
+}
+
 /**
  * @brief Plain C representation of the six-octet CCSDS Space Packet primary header.
  *

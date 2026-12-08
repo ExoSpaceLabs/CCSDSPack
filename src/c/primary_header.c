@@ -26,7 +26,7 @@ ccsds_status_t ccsds_primary_header_validate_ex(
         invalid = CCSDS_PRIMARY_HEADER_FIELD_APID;
     } else if (header->sequence_flags > 0x03U) {
         invalid = CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_FLAGS;
-    } else if (header->sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    } else if (!ccsds_sequence_count_is_representable(header->sequence_count)) {
         invalid = CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_COUNT;
     }
 

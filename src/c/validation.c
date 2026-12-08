@@ -163,7 +163,7 @@ int ccsds_sequence_flags_valid(const ccsds_sequence_validator_t *validator,
 
 int ccsds_sequence_count_valid(const ccsds_sequence_validator_t *validator,
                                const uint16_t sequence_count) {
-    if (validator == NULL || sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (validator == NULL || !ccsds_sequence_count_is_representable(sequence_count)) {
         return 0;
     }
     return !ccsds_sequence_validator_initialized(validator)

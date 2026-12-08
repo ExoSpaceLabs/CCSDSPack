@@ -89,7 +89,7 @@ ccsds_status_t ccsds_packet_finalize_parts(
     if (header == NULL || crc_out == NULL || serialized_size_out == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    if (sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (!ccsds_sequence_count_is_representable(sequence_count)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 

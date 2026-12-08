@@ -29,6 +29,18 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
+## A-05 sequence-count tranche (candidate)
+
+The common C11 sequence-count representability predicate is reused by
+primary-header validation, finalization, segmentation planning, stateful
+sequence validation and the C++ Packet/Manager setters. Legacy masks
+alias the existing C11 maximum; C++ policy flags remain object-local.
+Keep the early Packet/Manager range rejection to preserve their error
+text and avoid invalidating the Header object on a rejected count.
+Stateful continuity, flag transitions and modulo rollover are unchanged.
+C/C++ fixed vectors and boundary/transaction regressions are added.
+Candidate CI is pending; this tranche alone does not close A-05.
+
 ## Boundary audit
 
 | API boundary | Rule ownership | Current classification / action |

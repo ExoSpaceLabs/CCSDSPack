@@ -158,6 +158,47 @@ void testGroupEdgeCases(TestManager *tester, const std::string &description) {
     return header.getHeaderStatus() == ccsds::NORMAL && header.serialize().size() == 6U;
   });
 
+  tester->unitTest("Sequence count range rejection preserves Packet and Manager state.", [] {
+    ccsds::Packet packet;
+    packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    TEST_VOID(packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 1U, ccsds::UNSEGMENTED, 0U, 0U}));
+    TEST_VOID(packet.setApplicationData(std::vector<std::uint8_t>{0xA5U}));
+    TEST_VOID(packet.setSequenceCount(16383U));
+    const std::vector<std::uint8_t> expected{0U, 1U, 0xFFU, 0xFFU, 0U, 0U, 0xA5U};
+    const auto before = packet.serialize();
+    if (!before || before.value() != expected) return false;
+    for (const std::uint16_t invalid : {std::uint16_t{16384U}, std::uint16_t{65535U}}) {
+      const auto bad = packet.setSequenceCount(invalid);
+      if (bad || bad.error().code() != ccsds::INVALID_HEADER_DATA
+          || bad.error().message() != "Unable to set sequence count above 16383"
+          || packet.getPrimaryHeader().getHeaderStatus() != ccsds::NORMAL
+          || packet.getPrimaryHeader().getSequenceCount() != 16383U
+          || packet.getPacketErrorControlMode() != ccsds::PacketErrorControlMode::None)
+        return false;
+      const auto after = packet.serialize();
+      if (!after || after.value() != expected) return false;
+    }
+    ccsds::Manager manager;
+    manager.setAutoSequenceCountEnable(false);
+    TEST_VOID(manager.setSequenceCount(16383U));
+    const auto noTemplate = manager.setSequenceCount(16384U);
+    if (noTemplate || noTemplate.error().code() != ccsds::INVALID_HEADER_DATA
+        || noTemplate.error().message() != "Unable to set Manager sequence count above 16383"
+        || manager.getSequenceCount() != 16383U || manager.getAutoSequenceCountEnable())
+      return false;
+    TEST_VOID(manager.setPacketTemplate(packet));
+    const auto bad = manager.setSequenceCount(65535U);
+    if (bad || bad.error().code() != ccsds::INVALID_HEADER_DATA
+        || bad.error().message() != "Unable to set Manager sequence count above 16383"
+        || manager.getSequenceCount() != 16383U || manager.getAutoSequenceCountEnable())
+      return false;
+    const auto templateWire = manager.getPacketTemplate();
+    if (!templateWire || templateWire.value() != expected) return false;
+    TEST_VOID(manager.setSequenceCount(0U));
+    return manager.getSequenceCount() == 0U && !manager.getAutoSequenceCountEnable();
+  });
+
   tester->unitTest("Packed primary header derives idle APID status", []() {
     ccsds::Header header;
     TEST_VOID(header.setData(static_cast<std::uint64_t>(ccsds::IDLE_APID) << 32));

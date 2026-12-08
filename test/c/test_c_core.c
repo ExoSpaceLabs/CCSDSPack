@@ -16,7 +16,57 @@ static int expect_status(const char *name,
     return 1;
 }
 
+static int test_sequence_count_authority(void) {
+    const uint8_t user[] = {0xA5U};
+    const uint8_t expected[] = {0x00U, 0x01U, 0xFFU, 0xFFU, 0U, 0U, 0xA5U};
+    ccsds_primary_header_t header = {0U, 0U, 0U, 1U, 3U, 0U, 0U};
+    const ccsds_buffer_view_t data = {user, sizeof(user)};
+    ccsds_primary_header_field_t field = CCSDS_PRIMARY_HEADER_FIELD_NONE;
+    ccsds_sequence_validator_t sequence = {0};
+    ccsds_segment_plan_t plan = {0};
+    uint16_t crc = 0xBEEFU;
+    size_t size = 123U;
+    size_t written = 0U;
+    uint8_t output[sizeof(expected)] = {0U};
+
+    if (!ccsds_sequence_count_is_representable(0U)
+        || !ccsds_sequence_count_is_representable(16383U)
+        || ccsds_sequence_count_is_representable(16384U)
+        || ccsds_sequence_count_is_representable(65535U)
+        || ccsds_sequence_count_is_representable(65536U)
+        || ccsds_sequence_count_is_representable(UINT64_MAX)) return 1;
+
+    header.sequence_count = 16384U;
+    if (ccsds_primary_header_validate_ex(&header, &field) != CCSDS_STATUS_INVALID_HEADER_DATA
+        || field != CCSDS_PRIMARY_HEADER_FIELD_SEQUENCE_COUNT) return 1;
+    header.sequence_count = 0U;
+    if (ccsds_packet_finalize(&header, 16384U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            NULL, &crc, &size) != CCSDS_STATUS_INVALID_HEADER_DATA
+        || header.sequence_count != 0U || crc != 0xBEEFU || size != 123U) return 1;
+    plan.sequence_count = 42U;
+    if (ccsds_segmentation_plan(1U, 1U, 0U, 16384U, 1, &plan)
+            != CCSDS_STATUS_INVALID_HEADER_DATA || plan.sequence_count != 42U) return 1;
+    ccsds_sequence_validator_reset(&sequence);
+    if (!ccsds_sequence_count_valid(&sequence, 16383U)
+        || ccsds_sequence_count_valid(&sequence, 16384U)) return 1;
+
+    if (ccsds_packet_finalize(&header, 16383U, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            NULL, &crc, &size) != CCSDS_STATUS_OK
+        || ccsds_packet_encode(&header, data, CCSDS_PACKET_ERROR_CONTROL_NONE,
+            crc, output, sizeof(output), &written) != CCSDS_STATUS_OK
+        || written != sizeof(expected) || memcmp(output, expected, sizeof(expected)) != 0)
+        return 1;
+    if (ccsds_sequence_validator_accept(&sequence, &header) != CCSDS_STATUS_OK
+        || !ccsds_sequence_count_valid(&sequence, 0U)
+        || ccsds_sequence_count_valid(&sequence, 16383U)) return 1;
+    return 0;
+}
+
 int main(void) {
+    if (test_sequence_count_authority() != 0) {
+        fputs("Sequence count authority regression\n", stderr);
+        return 1;
+    }
     static const uint8_t crc_vector[] = {
         (uint8_t)'1', (uint8_t)'2', (uint8_t)'3',
         (uint8_t)'4', (uint8_t)'5', (uint8_t)'6',

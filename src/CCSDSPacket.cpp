@@ -1006,7 +1006,7 @@ void ccsds::Packet::setSequenceFlags(const ESequenceFlag flags) {
 
 ccsds::ResultBool ccsds::Packet::setSequenceCount(const std::uint16_t count) {
   m_wireFinalized = false;
-  RET_IF_ERR_MSG(count > SEQUENCE_COUNT_MASK, ErrorCode::INVALID_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_sequence_count_is_representable(count), ErrorCode::INVALID_HEADER_DATA,
                  "Unable to set sequence count above 16383");
   FORWARD_RESULT(m_primaryHeader.setSequenceCount(count));
   m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK) | count;
