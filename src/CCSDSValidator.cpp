@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSValidator.h"
-#include "CCSDSUtils.h"
+#include "ccsdspack/c/crc.h"
 #include "PusSecondaryHeaders.h"
 #include <array>
 
@@ -142,13 +142,29 @@ ccsds::ValidationReport ccsds::Validator::validate(const Packet &packet) {
     const auto secondary = packet.getSecondaryHeader();
     bool crcValid{true};
     if (packet.getPacketErrorControlMode() == PacketErrorControlMode::CRC16) {
-      auto crcInput = header.serialize();
-      const auto dataFieldBytes = packet.getFullDataFieldBytes();
-      crcInput.insert(crcInput.end(), dataFieldBytes.begin(), dataFieldBytes.end());
+      // Preserve the serialized header and data-field byte order without
+      // materializing either concatenation or copying the application data.
+      // An INVALID header previously serialized to an empty vector; the
+      // coherence report still rejects it before reporting any CRC result.
+      std::array<std::uint8_t, CCSDS_PRIMARY_HEADER_SIZE> headerBytes{};
+      const bool headerEncoded = header.getHeaderStatus() != INVALID
+        && ccsds_primary_header_encode(&coreHeader, headerBytes.data(),
+                                       headerBytes.size()) == CCSDS_STATUS_OK;
+      const auto secondaryBytes = packet.getSecondaryHeaderBytes();
+      const auto application = packet.getDataField().getApplicationDataView();
       const CRC16Config crcConfig = packet.getCrcConfig();
-      const auto calculatedCRC = ccsds::crc16(
-        crcInput, crcConfig.polynomial, crcConfig.initialValue, crcConfig.finalXorValue);
-      crcValid = calculatedCRC == packet.getCRC();
+      auto state = crcConfig.initialValue;
+      const auto headerStatus = ccsds_crc16_update(
+        &state, headerBytes.data(), headerEncoded ? headerBytes.size() : 0U,
+        crcConfig.polynomial);
+      const auto secondaryStatus = ccsds_crc16_update(
+        &state, secondaryBytes.data(), secondaryBytes.size(), crcConfig.polynomial);
+      const auto applicationStatus = ccsds_crc16_update(
+        &state, application.data, application.size, crcConfig.polynomial);
+      crcValid = headerStatus == CCSDS_STATUS_OK
+        && secondaryStatus == CCSDS_STATUS_OK
+        && applicationStatus == CCSDS_STATUS_OK
+        && static_cast<std::uint16_t>(state ^ crcConfig.finalXorValue) == packet.getCRC();
     }
 
     const ccsds_packet_coherence_input_t input{

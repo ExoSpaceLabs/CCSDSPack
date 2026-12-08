@@ -96,6 +96,20 @@ this candidate nor hosted CI constitutes physical release acceptance.
 | `DataField` capacity and registered headers | C++ object/container state | Integration PR #202 includes #194 checked null and overflow-safe raw-buffer handling while preserving C++ capacity and custom-header policy. The C++ configured maximum remains distinct from the full C11 data-field wire representability (A-12). |
 | CRC16 utility | C11 CRC | C++ wrapper delegates to C11; no second polynomial implementation. |
 
+## A-07 Validator CRC span candidate
+
+Use the C11 incremental CRC state across a six-octet stack primary header,
+the existing serialized secondary header and a borrowed application-data
+view. Apply the Packet's configured final XOR once after the last span.
+Do not concatenate vectors, copy application bytes, refresh custom-header
+callbacks or recompute the Packet's stored CRC. Preserve the existing
+secondary-header serialization calls and report ordering, including invalid
+primary-header handling. A separate PUS coherence serialization remains
+intentional in this narrow candidate; no changes to custom codec contracts.
+Independent non-default CRC vectors and per-span mutation tests added.
+The matched performance gate compares the pre-change baseline with this
+candidate before acceptance; remaining A-07 work stays open.
+
 ## Gate for future C/C++ boundary PRs
 
 A PR touching a C11/C++ codec boundary must explain **which check has one

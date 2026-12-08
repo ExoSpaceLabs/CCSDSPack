@@ -210,6 +210,26 @@ jobs:
             build/matched-a05/library-footprint.csv
           if-no-files-found: error
           retention-days: 30
+      - name: Matched A-07 Validator CRC baseline vs candidate (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-a07-validator-crc-spans'
+        run: |
+          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
+            --baseline f2905c3de88768c2efe7f404498e6164cf59c6d1 \
+            --candidate "${{ github.event.pull_request.head.sha }}" \
+            --output-dir "$PWD/build/matched-a07"
+      - name: Upload matched A-07 performance (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'perf/v2.2-a07-validator-crc-spans'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-a07-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-a07/metadata.txt
+            build/matched-a07/protocol-v2.0.csv
+            build/matched-a07/protocol-v2.1.csv
+            build/matched-a07/protocol-comparison.csv
+            build/matched-a07/library-footprint.csv
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7
