@@ -46,6 +46,31 @@ namespace {
     }
   };
 
+  // Probe only the legacy protected API, not the built-in C11 codecs.
+  class TcBodyProbe final : public ccsds::pus::TcSecondaryHeader {
+  public:
+    TcBodyProbe(std::uint8_t width, std::uint8_t spare, std::uint32_t source)
+      : TcSecondaryHeader(width, spare, 0x11U, 0x22U, source, 0U) {}
+    [[nodiscard]] ccsds::pus::Revision getRevision() const noexcept override {
+      return ccsds::pus::Revision::A;
+    }
+    [[nodiscard]] std::uint16_t getSize() const override { return tcSize(); }
+    [[nodiscard]] std::vector<std::uint8_t> serialize() const override {
+      std::vector<std::uint8_t> output{0x10U};
+      appendTcBody(output);
+      return output;
+    }
+    [[nodiscard]] ccsds::ResultBool deserialize(
+        const std::vector<std::uint8_t> &data) override { return parseTcBody(data, 1U); }
+    ccsds::ResultBool parseAt(const std::vector<std::uint8_t> &data, std::size_t offset) {
+      return parseTcBody(data, offset);
+    }
+    void appendTo(std::vector<std::uint8_t> &data) const { appendTcBody(data); }
+    using SecondaryHeader::appendIdentifier;
+    using SecondaryHeader::readIdentifier;
+    using SecondaryHeader::trailingSpareIsZero;
+  };
+
   class ReservedCustomHeader final : public ccsds::SecondaryHeaderAbstract {
   public:
     [[nodiscard]] ccsds::ResultBool deserialize(const std::vector<std::uint8_t> &data) override {
@@ -444,6 +469,88 @@ void testGroupPus(TestManager *tester, const std::string &description) {
         return false;
     }
     return true;
+  });
+
+  tester->unitTest("Protected PUS identifier helpers share bounded C11 byte operations.", [] {
+    struct Case { std::uint8_t width; std::uint32_t id; std::vector<std::uint8_t> wire; };
+    const Case cases[] = {
+      {0U, 0U, {}}, {1U, 0xABU, {0xABU}},
+      {2U, 0x1234U, {0x12U, 0x34U}},
+      {4U, 0x12345678U, {0x12U, 0x34U, 0x56U, 0x78U}}
+    };
+    for (const auto &item : cases) {
+      std::vector<std::uint8_t> output{0xA5U};
+      TcBodyProbe::appendIdentifier(output, item.id, item.width);
+      auto expected = std::vector<std::uint8_t>{0xA5U};
+      expected.insert(expected.end(), item.wire.begin(), item.wire.end());
+      if (output != expected
+          || TcBodyProbe::readIdentifier(output, 1U, item.width) != item.id)
+        return false;
+    }
+    std::vector<std::uint8_t> output{0xA5U};
+    TcBodyProbe::appendIdentifier(output, 1U, 0U);
+    TcBodyProbe::appendIdentifier(output, 0x100U, 1U);
+    TcBodyProbe::appendIdentifier(output, 1U, 3U);
+    TcBodyProbe::appendIdentifier(output, 1U, 255U);
+    if (output != std::vector<std::uint8_t>{0xA5U}
+        || TcBodyProbe::readIdentifier(output, 0U, 2U) != 0U
+        || TcBodyProbe::readIdentifier(output, 0U, 255U) != 0U
+        || TcBodyProbe::readIdentifier(output, static_cast<std::size_t>(-1), 1U) != 0U)
+      return false;
+    TcBodyProbe noSpare(0U, 0U, 0U);
+    TcBodyProbe spare(0U, 1U, 0U);
+    return noSpare.trailingSpareIsZero({}) && !spare.trailingSpareIsZero({})
+        && spare.trailingSpareIsZero({0xA5U, 0U})
+        && !spare.trailingSpareIsZero({0xA5U, 1U});
+  });
+
+  tester->unitTest("Protected TC body rejects invalid spans and tailoring without partial updates.", [] {
+    TcBodyProbe tc(2U, 1U, 0x1234U);
+    const std::vector<std::uint8_t> expected{0x10U, 0x11U, 0x22U, 0x12U, 0x34U, 0U};
+    if (tc.serialize() != expected) return false;
+    const std::vector<std::uint8_t> incoming{0x10U, 0x33U, 0x44U, 0x56U, 0x78U, 0U};
+    if (!tc.deserialize(incoming) || tc.getServiceType() != 0x33U
+        || tc.getServiceSubtype() != 0x44U || tc.getSourceId() != 0x5678U) return false;
+    for (const auto offset : {std::size_t{2U}, incoming.size(), static_cast<std::size_t>(-1)}) {
+      const auto failure = tc.parseAt(expected, offset);
+      if (failure || failure.error().code() != ccsds::INVALID_SECONDARY_HEADER_DATA
+          || failure.error().message() !=
+             "PUS TC secondary-header size does not match its tailoring."
+          || tc.serialize() != incoming) return false;
+    }
+    auto nonzeroSpare = expected;
+    nonzeroSpare.back() = 1U;
+    const auto failure = tc.deserialize(nonzeroSpare);
+    if (failure || failure.error().message() !=
+          "PUS TC secondary-header spare octets must be zero."
+        || tc.serialize() != incoming) return false;
+
+    TcBodyProbe invalidWidth(3U, 0U, 0U);
+    TcBodyProbe overflow(1U, 0U, 0x100U);
+    std::vector<std::uint8_t> output{0xA5U};
+    invalidWidth.appendTo(output);
+    overflow.appendTo(output);
+    const auto badWidth = invalidWidth.deserialize({0x10U, 1U, 2U, 3U, 4U, 5U});
+    return output == std::vector<std::uint8_t>{0xA5U} && !badWidth
+        && badWidth.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && invalidWidth.getSourceId() == 0U;
+  });
+
+  tester->unitTest("Protected TM tails reject invalid identifiers and preserve empty tails.", [] {
+    TmTailProbe empty(0U, false, {}, 0U, 0U, {});
+    if (!empty.deserialize({}) || !empty.serialize().empty()) return false;
+    TmTailProbe invalidWidth(3U, false, {}, 0U, 0U, {});
+    TmTailProbe overflow(1U, false, {}, 0U, 0x100U, {});
+    std::vector<std::uint8_t> output{0xA5U};
+    const auto badWidth = invalidWidth.appendTo(output);
+    const auto badValue = overflow.appendTo(output);
+    const auto badDecode = invalidWidth.deserialize({1U, 2U, 3U});
+    return !badWidth && !badValue && !badDecode
+        && badWidth.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && badValue.error().message() == "PUS destination ID does not fit the configured width."
+        && badDecode.error().code() == ccsds::INVALID_SECONDARY_HEADER_DATA
+        && invalidWidth.getDestinationId() == 0U
+        && output == std::vector<std::uint8_t>{0xA5U};
   });
 
   tester->unitTest("Protected TM tail helpers decode borrowed CUC and stay transactional.", [] {

@@ -29,6 +29,26 @@ width/epoch, or other wire rules.
 - Native C consumers, MCU cross-builds, fuzz, sanitizer, C++ negative tests
   and matched benchmarks must continue to pass across refactors.
 
+## A-05 protected PUS wire-helper tranche (candidate)
+
+Protected identifier append/read and trailing spare validation delegate to
+the C11 byte and PUS primitives. C++ retains vector ownership, offset/size
+checks, error mapping and transactional assignment. The built-in PUS-A/C
+codecs already delegate to C11 and are unchanged.
+
+Legacy protected signatures are retained. The void identifier/TC append
+helpers leave the destination unchanged for unsupported identifier widths
+or nonrepresentable values; the scalar read returns zero on invalid spans
+or widths. These are explicit legacy failure conventions, not a checked
+codec replacement: derived callers requiring error distinction must validate
+before calling. Widths outside the supported 0/1/2/4-octet profile and
+truncating identifier values are no longer accepted by these helpers.
+Checked TC/TM parsing rejects invalid widths, and TC parsing now checks
+the entire caller-provided offset/body span before accessing data or
+committing fields. TM append rejects invalid identifiers before appending
+any bytes; existing CUC error precedence is retained. Empty/no-spare
+vectors retain their previous valid behavior. Candidate CI pending.
+
 ## Boundary audit
 
 | API boundary | Rule ownership | Current classification / action |

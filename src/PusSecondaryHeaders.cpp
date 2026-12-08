@@ -3,6 +3,7 @@
 
 #include "PusSecondaryHeaders.h"
 #include "ccsdspack/c/pus_tc.h"
+#include "ccsdspack/c/bytes.h"
 #include "ccsdspack/c/pus_tm.h"
 #include <array>
 #include <utility>
@@ -142,30 +143,33 @@ bool ccsds::pus::SecondaryHeader::identifierFits(const std::uint32_t value,
 void ccsds::pus::SecondaryHeader::appendIdentifier(std::vector<std::uint8_t> &bytes,
                                                     const std::uint32_t value,
                                                     const std::uint8_t octets) {
-  for (std::uint8_t i = 0; i < octets; ++i) {
-    const auto shift = static_cast<std::uint8_t>((octets - i - 1U) * 8U);
-    bytes.push_back(static_cast<std::uint8_t>((value >> shift) & 0xFFU));
-  }
+  // The legacy void API cannot report failure. Reject invalid input
+  // before touching the destination; checked body helpers report errors.
+  if (!ccsds_pus_identifier_fits(value, octets) || octets == 0U) return;
+  std::array<std::uint8_t, sizeof(value)> encoded{};
+  ccsds_store_be_uint(encoded.data(), octets, value);
+  bytes.insert(bytes.end(), encoded.begin(), encoded.begin() + octets);
 }
 
 std::uint32_t ccsds::pus::SecondaryHeader::readIdentifier(
     const std::vector<std::uint8_t> &bytes, const std::size_t offset,
     const std::uint8_t octets) {
-  std::uint32_t result = 0U;
-  for (std::uint8_t i = 0; i < octets; ++i) {
-    result = static_cast<std::uint32_t>((result << 8U) | bytes[offset + i]);
-  }
-  return result;
+  // Check before pointer arithmetic. Zero is also the legacy return
+  // value for an absent identifier; checked parsers reject bad spans first.
+  if (!ccsds_pus_identifier_width_is_valid(octets)
+      || offset > bytes.size() || octets > bytes.size() - offset
+      || octets == 0U) return 0U;
+  return static_cast<std::uint32_t>(
+    ccsds_load_be_uint(bytes.data() + offset, octets));
 }
 
 bool ccsds::pus::SecondaryHeader::trailingSpareIsZero(
     const std::vector<std::uint8_t> &bytes) const {
-  const auto spare = static_cast<std::size_t>(m_secondaryHeaderSpareOctets);
-  if (spare > bytes.size()) return false;
-  for (std::size_t i = bytes.size() - spare; i < bytes.size(); ++i) {
-    if (bytes[i] != 0U) return false;
-  }
-  return true;
+  // Preserve the C++ empty-vector/no-spare case without passing a null
+  // pointer to the C11 predicate, which intentionally rejects null input.
+  if (bytes.empty()) return m_secondaryHeaderSpareOctets == 0U;
+  return ccsds_pus_spare_is_zero(
+    bytes.data(), bytes.size(), m_secondaryHeaderSpareOctets) != 0;
 }
 
 ccsds::pus::TcSecondaryHeader::TcSecondaryHeader(
@@ -234,6 +238,8 @@ std::uint16_t ccsds::pus::TcSecondaryHeader::tcSize() const {
 }
 
 void ccsds::pus::TcSecondaryHeader::appendTcBody(std::vector<std::uint8_t> &bytes) const {
+  // Reject unsupported widths/overflow before modifying any caller bytes.
+  if (!identifierFits(m_sourceId, m_sourceIdOctets)) return;
   bytes.push_back(m_serviceType);
   bytes.push_back(m_serviceSubtype);
   appendIdentifier(bytes, m_sourceId, m_sourceIdOctets);
@@ -246,6 +252,14 @@ ccsds::ResultBool ccsds::pus::TcSecondaryHeader::parseTcBody(
                  "PUS TC secondary-header size does not match its tailoring.");
   RET_IF_ERR_MSG(!trailingSpareIsZero(data), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS TC secondary-header spare octets must be zero.");
+  RET_IF_ERR_MSG(!ccsds_pus_identifier_width_is_valid(m_sourceIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TC source-ID width must be 0, 1, 2, or 4 octets.");
+  const auto bodyEnd = data.size() - m_secondaryHeaderSpareOctets;
+  RET_IF_ERR_MSG(offset > bodyEnd
+                   || static_cast<std::size_t>(2U) + m_sourceIdOctets > bodyEnd - offset,
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TC secondary-header size does not match its tailoring.");
   const auto source = readIdentifier(data, offset + 2U, m_sourceIdOctets);
   m_serviceType = data[offset];
   m_serviceSubtype = data[offset + 1U];
@@ -388,6 +402,9 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::appendTmTail(
     if (!encoded) return encoded.error();
     timestampSize = encoded.value();
   }
+  RET_IF_ERR_MSG(!identifierFits(m_destinationId, m_destinationIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS destination ID does not fit the configured width.");
   appendIdentifier(bytes, m_destinationId, m_destinationIdOctets);
   bytes.insert(bytes.end(), timestampBytes.begin(),
                timestampBytes.begin() + static_cast<std::ptrdiff_t>(timestampSize));
@@ -403,13 +420,17 @@ ccsds::ResultBool ccsds::pus::TmSecondaryHeader::parseTmTail(
                  "PUS TM secondary-header size does not match its tailoring.");
   RET_IF_ERR_MSG(!trailingSpareIsZero(data), ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "PUS TM secondary-header spare octets must be zero.");
+  RET_IF_ERR_MSG(!ccsds_pus_identifier_width_is_valid(m_destinationIdOctets),
+                 ErrorCode::INVALID_SECONDARY_HEADER_DATA,
+                 "PUS TM destination-ID width must be 0, 1, 2, or 4 octets.");
   const auto destination = readIdentifier(data, offset, m_destinationIdOctets);
   time::CucTime timestamp{};
   if (m_timestampPresent) {
     const auto timestampOffset = offset + m_destinationIdOctets;
     const auto timestampSize = time::encodedSize(m_cuc);
     ASSIGN_CP(timestamp, time::deserialize(
-      data.data() + timestampOffset, timestampSize, m_cuc));
+      data.empty() ? data.data() : data.data() + timestampOffset,
+      timestampSize, m_cuc));
   }
   // Decode is transactional with respect to both fields.
   m_destinationId = destination;

@@ -45,8 +45,16 @@ namespace ccsds::pus {
     explicit SecondaryHeader(const std::uint8_t spareOctets = 0U)
       : m_secondaryHeaderSpareOctets(spareOctets) {}
     [[nodiscard]] bool identifierFits(std::uint32_t value, std::uint8_t octets) const;
+    /** @brief Append a representable PUS identifier via the C11 byte primitive.
+     *  Invalid width/value leaves bytes unchanged; the legacy void signature
+     *  cannot report failure. Call identifierFits first for explicit errors.
+     */
     static void appendIdentifier(std::vector<std::uint8_t> &bytes,
                                  std::uint32_t value, std::uint8_t octets);
+    /** @brief Read a bounded PUS identifier via the C11 byte primitive.
+     *  Returns zero for absent identifiers or invalid width/span. Callers
+     *  needing error distinction must check width and bounds before calling.
+     */
     static std::uint32_t readIdentifier(const std::vector<std::uint8_t> &bytes,
                                         std::size_t offset, std::uint8_t octets);
     [[nodiscard]] bool trailingSpareIsZero(const std::vector<std::uint8_t> &bytes) const;
@@ -75,6 +83,10 @@ namespace ccsds::pus {
                       std::uint8_t serviceType, std::uint8_t serviceSubtype,
                       std::uint32_t sourceId, std::uint8_t acknowledgementFlags);
     [[nodiscard]] std::uint16_t tcSize() const;
+    /** @brief Append TC body; invalid identifier tailoring/value leaves bytes unchanged.
+     *  The legacy void signature is retained. Validate identifierFits first
+     *  when the derived codec must explicitly report a failed append.
+     */
     void appendTcBody(std::vector<std::uint8_t> &bytes) const;
     ResultBool parseTcBody(const std::vector<std::uint8_t> &data, std::size_t offset);
     std::uint8_t m_sourceIdOctets{0U};
