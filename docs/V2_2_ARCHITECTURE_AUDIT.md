@@ -19,8 +19,9 @@ The maintenance code work is integrated. Follow-up #241/#243 integrated at
 on Ubuntu 24.04). Both retain C11 wire-policy authority. The
 [combined performance campaign](PERFORMANCE.md) recovers the targeted split
 regression but documents residual Manager and direct-C reassembly timing.
-Final timing disposition, source freeze and real-target qualification remain
-separate open gates. The historical notes below are not evidence of
+The subsequent three-run [hosted timing disposition](PERFORMANCE.md)
+recovers #240/#242, documents bounded residuals, and leaves source freeze
+and real-target qualification as separate gates. The historical notes below are not evidence of
 new physical v2.2 execution or an expanded compliance claim.
 
 ## Current architecture / compliance disposition (2026-12-08)
