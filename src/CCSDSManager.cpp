@@ -155,12 +155,11 @@ ccsds::ResultBool ccsds::Manager::setApplicationData(const std::vector<std::uint
                    "Cannot plan CCSDS application-data segment");
 
     Packet packet = m_templatePacket;
-    const std::vector<std::uint8_t> chunk(
-      data.begin() + static_cast<std::ptrdiff_t>(plan.offset),
-      data.begin() + static_cast<std::ptrdiff_t>(plan.offset + plan.size));
     packet.setSequenceFlags(static_cast<ESequenceFlag>(plan.sequence_flags));
     FORWARD_RESULT(packet.setSequenceCount(plan.sequence_count));
-    FORWARD_RESULT(packet.setApplicationData(chunk));
+    // The successful C11 plan bounds a non-empty range inside data.
+    // Packet's owning setter copies it directly; no temporary chunk vector.
+    FORWARD_RESULT(packet.setApplicationData(data.data() + plan.offset, plan.size));
     packet.setUpdatePacketEnable(m_updateEnable);
     generated.push_back(std::move(packet));
   }
