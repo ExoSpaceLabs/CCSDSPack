@@ -814,6 +814,47 @@ Same-build-toolchain shared-file sizes: C11 DSO **56,280 → 60,840 B**
 These are host DSO byte counts, **not** link-time Cortex-M7 retained
 text/data/bss or RAM usage; that target evidence is outstanding.
 
+### Direct C11 matched companion campaign
+
+[Workflow 48215068897](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48215068897),
+artifact `ccsdspack-release-wide-direct-c-f8b00a74`
+(ID 16243090671), passed **14/14** additional measured direct-C scenarios.
+The same released v2.1.0 and integrated v2.2 source commits were
+independently built as C-only Release shared libraries with GCC 15.2.0
+on Ubuntu 26.04, using three **identical candidate-source benchmark files**
+compiled against both libraries. Each source and the shared measurement
+header has a pinned SHA-256 in the artifact's metadata. The PUS, packet
+and reassembly benchmark-source hashes are respectively:
+
+- `86a3333fc6ddb9c737e265ea993d69f9d5ebd4b67f6776517465fa940acaa4f4`;
+- `b28a0d9b185fb290c91023a4f64a4b362d7b4fe9029c970ed7571dfd5e861ca8`;
+- `37893bc2ddc5e23861581b52b822fd139de39ad57ec6b68b967af757c96e0c20`.
+
+Shared measurement header SHA-256:
+`5750a1b8ace10d3215a197cf43686154c1f3e1d4f35277dab2f6c29f8e0acd5f`.
+This separate direct-C harness alternates baseline/candidate execution order
+over five pairs; unlike the C++ campaign above, **it does not pin one CPU**.
+Percentages are medians of the five paired changes. No C11 allocation
+counting is performed in this suite; C11 no-heap properties require
+independent API/build inspection and tests, not timing inference.
+
+| Direct C11 operation | Median paired time change | Sample SD (pp) |
+| --- | ---: | ---: |
+| PUS-A TC encode / decode | **−40.12% / −46.10%** | 3.39 / 7.50 |
+| PUS-A TM encode / decode | +2.50% / −4.54% | 0.32 / 2.17 |
+| PUS-C TM encode / decode | −4.10% / −9.44% | 3.69 / 2.47 |
+| Packet preflight finalize, no CRC / CRC16 | −7.46% / −3.47% | 1.50 / 0.53 |
+| Packet preflight encode, no CRC / CRC16 | +1.19% / −2.23% | **10.55 / 10.99** |
+| Reassembly checked, 1 / 256 | **−14.51% / −14.72%** | 2.40 / 3.99 |
+| Reassembly unchecked, 1 / 256 | +3.73% / +3.69% | **13.69 / 11.12** |
+
+The 14 direct-C results reinforce that several consolidated operations
+improved, but noisy unchecked reassembly and packet-encode measurements do
+not justify stable regression/improvement claims. The C++ no-CRC split
+decode cost remains a separately measured release-performance exception
+requiring disposition under [issue #240](https://github.com/ExoSpaceLabs/CCSDSPack/issues/240).
+Neither hosted suite measures actual Cortex-M7 runtime or WCET.
+
 ### Performance gate: explicit exception or remediation required
 
 The no-CRC split-buffer slowdown is **consistent with the tradeoff already
