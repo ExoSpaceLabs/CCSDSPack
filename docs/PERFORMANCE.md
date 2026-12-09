@@ -759,3 +759,76 @@ compiles identical source bundles against the two pinned C-only libraries.
 Older standalone benchmark revisions remain supported. Do not mix timings
 from different harness source identities. No production target includes
 this test-only header.
+
+
+## v2.2 pre-freeze release-wide matched protocol campaign (2026-12-09)
+
+**Status: measured, with release-performance acceptance pending.**
+[Workflow 48214025866](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48214025866),
+job 147997145113; artifact `ccsdspack-release-wide-prefreeze-f8b00a74`
+(ID 16242254085). Both libraries were independently built with Release flags
+on one GitHub-hosted Ubuntu 26.04 x86_64 runner (GCC 15.2.0, CMake 4.5.1).
+CPU affinity was pinned to logical CPU 0. For every one of five repetitions,
+the candidate was bracketed by the baseline before and after, with an A/A
+drift control. Each reported time delta is the **median of five paired
+percentage changes** against the within-round baseline mean, not a ratio
+of global means. Sample SD and raw CSV pairs are in the uploaded artifact.
+
+- **Baseline:** released `v2.1.0` tag commit
+  `92a345e71a6f85c07683126d9789973a4cf76937`.
+- **Candidate:** integrated v2.2 `develop`
+  `f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+- **Benchmark:** identical historical `test/performance/protocol_benchmark.cpp`,
+  SHA-256 `b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`.
+  It remains deliberately unmodified despite D-11 benchmark utilities.
+- **Scope:** 21 public C++ protocol scenarios, measured operator-new allocation
+  counts/bytes, C11/C++ DSO byte footprints. Not a C11 zero-allocation formal
+  proof, MCU WCET, native ARM64 run, or source-freeze qualification.
+
+| Operation | Variant | Median paired time change | Sample SD (pp) | Allocations baseline → candidate |
+| --- | --- | ---: | ---: | ---: |
+| Split decode | no CRC, 64 B | **+12.98%** | 2.98 | 5 → 5 |
+| Split decode | no CRC, 1024 B | **+6.70%** | 2.71 | 5 → 5 |
+| Split decode | CRC16, 64 B | +2.84% | 3.88 | 7 → 5 |
+| Split decode | CRC16, 1024 B | −0.31% | 2.76 | 7 → 5 |
+| Manager segmentation | 4096 → 256 B packets | +5.73% | 2.96 | 148 → 148 |
+| Manager stream load | 4096 B | +2.69% | 2.04 | 396 → 396 |
+| Manager reassembly | 4096 B | −4.45% | **31.90** | 1 → 1 |
+| Validator | PUS-C TC / CRC16 / 256 B | −2.73% | 1.35 | **6 → 2** |
+| PUS-A TC | encode / decode | −11.64% / −13.28% | 3.30 / 7.06 | 1 → 1 / 0 → 0 |
+| PUS-A TM | encode / decode | −9.23% / −18.29% | 9.60 / 10.31 | 1 → 1 / 0 → 0 |
+| PUS-C TC | encode / decode | +0.64% / +0.15% | 1.89 / 3.13 | 1 → 1 / 0 → 0 |
+| PUS-C TM | encode / decode | +0.52% / −1.92% | 2.75 / 23.72 | 1 → 1 / 0 → 0 |
+| CUC | encode / decode | +1.49% / +1.73% | 4.19 / 3.76 | 1 → 1 / 0 → 0 |
+| Isolated CRC16 | 64 / 1024 / 32768 B | −1.91% / −1.09% / +0.20% | 1.58 / 0.82 / 2.04 | 0 → 0 |
+
+All 21 scenarios completed and **none increased the instrumented allocations
+or allocated bytes per operation**. Validator allocated bytes fell 800 → 10.
+CRC16 split decoding fell 452 → 376 B at 64 B and 4292 → 3256 B at 1024 B.
+The CPU-pinned A/A controls still exhibited noise (up to 53.01% for PUS-A
+TM decode), and Manager reassembly displayed high variance. Avoid claiming
+uniform timing wins or definitive reassembly speedup.
+
+Same-build-toolchain shared-file sizes: C11 DSO **56,280 → 60,840 B**
+(+4,560 B), C++ DSO **546,536 → 545,576 B** (−960 B).
+These are host DSO byte counts, **not** link-time Cortex-M7 retained
+text/data/bss or RAM usage; that target evidence is outstanding.
+
+### Performance gate: explicit exception or remediation required
+
+The no-CRC split-buffer slowdown is **consistent with the tradeoff already
+measured and recorded in issue #182 / PR #184**, when the single C11
+contiguous/split authority eliminated an aggregate CRC-input temporary:
+the prior same-runner 64-B no-CRC path grew from 154.39 to 168.15 ns and
+the 1024-B path from 208.73 to 230.09 ns, while CRC16 split allocation
+count fell 7 → 5. The current cross-release campaign is not sufficient
+to attribute all time changes solely to #184, but the slowdown is known
+rather than newly introduced by the D-11 test-only integration.
+
+**Not accepted merely because CI is green:** review/accept this bounded
+performance tradeoff explicitly or implement and independently remeasure
+a safe C11/C++ alternative preserving wire rules, diagnostic order,
+transactionality, C-only/MCU operation and allocation gains. If revised,
+repeat the exact-source combined CI and matched campaign. Pre-freeze
+performance evidence must not be presented as native Pi 5/physical H755
+qualification or an approved v2.2 release.
