@@ -7,18 +7,11 @@
 #include <string.h>
 #include <time.h>
 #include "ccsdspack/c/ccsdspack.h"
+#include "c_benchmark_measurement.h"
 
 static volatile uint64_t sink;
-static uint64_t now_ns(void) {
-    struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) exit(2);
-    return (uint64_t)ts.tv_sec * UINT64_C(1000000000) + (uint64_t)ts.tv_nsec;
-}
 static void check(int ok) {
-    if (!ok) {
-        fputs("reassembly benchmark mismatch\n", stderr);
-        exit(1);
-    }
+    benchmark_check(ok, "reassembly benchmark mismatch\n");
 }
 static void measure(const char *label, int validate, size_t count) {
     const size_t iterations = 1000000U;
@@ -42,9 +35,12 @@ static void measure(const char *label, int validate, size_t count) {
             == CCSDS_STATUS_OK);
         sink += written + (unsigned)complete + output[0];
     }
-    printf("%s,reassembly_%s_%zu,%zu,%.3f\n", label,
-        validate ? "checked" : "unchecked", count, iterations,
-        (double)(now_ns() - start) / (double)iterations);
+    const uint64_t elapsed = now_ns() - start;
+    char operation[64];
+    const int n = snprintf(operation, sizeof(operation), "reassembly_%s_%zu",
+                           validate ? "checked" : "unchecked", count);
+    check(n > 0 && (size_t)n < sizeof(operation));
+    benchmark_report(label, operation, iterations, elapsed);
 }
 int main(int argc, char **argv) {
     if (argc != 2) return 2;

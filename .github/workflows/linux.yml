@@ -440,6 +440,34 @@ jobs:
             build/matched-reassembly/metadata.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Verify shared direct C benchmark source bundles (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d11-direct-c-measurement'
+        run: |
+          bash test/performance/run_matched_pus_tailoring.sh \
+            3f4986c92adeede5e5d7a4f67e9c2138698fc727 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-d11-pus"
+          bash test/performance/run_matched_pus_tailoring.sh \
+            3f4986c92adeede5e5d7a4f67e9c2138698fc727 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-d11-packet" \
+            test/performance/packet_preflight_benchmark.c 4
+          bash test/performance/run_matched_pus_tailoring.sh \
+            3f4986c92adeede5e5d7a4f67e9c2138698fc727 "${{ github.event.pull_request.head.sha }}" "$PWD/build/matched-d11-reassembly" \
+            test/performance/reassembly_preflight_benchmark.c 4
+          grep -q '^benchmark_header_sha256=' build/matched-d11-reassembly/metadata.txt
+          grep -q '^benchmark_header_sha256=' build/matched-d11-pus/metadata.txt
+          grep -q '^benchmark_header_sha256=' build/matched-d11-packet/metadata.txt
+      - name: Upload D-11 direct benchmark evidence (26.04 only)
+        if: matrix.os == 'ubuntu-26.04' && github.event_name == 'pull_request' && github.head_ref == 'refactor/v2.2-d11-direct-c-measurement'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-matched-d11-c-${{ github.event.pull_request.head.sha }}
+          path: |
+            build/matched-d11-pus/*.csv
+            build/matched-d11-pus/metadata.txt
+            build/matched-d11-packet/*.csv
+            build/matched-d11-packet/metadata.txt
+            build/matched-d11-reassembly/*.csv
+            build/matched-d11-reassembly/metadata.txt
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         uses: actions/upload-artifact@v7

@@ -9,22 +9,15 @@
 #include <string.h>
 #include <time.h>
 #include "ccsdspack/c/ccsdspack.h"
+#include "c_benchmark_measurement.h"
 
 static volatile uint64_t sink;
 static const size_t iterations = 1000000U;
 static const size_t warmup = 10000U;
 
-static uint64_t now_ns(void) {
-    struct timespec ts;
-    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) exit(2);
-    return (uint64_t)ts.tv_sec * UINT64_C(1000000000) + (uint64_t)ts.tv_nsec;
-}
 
 static void check(const int valid) {
-    if (!valid) {
-        fputs("PUS C benchmark vector or status mismatch\n", stderr);
-        exit(1);
-    }
+    benchmark_check(valid, "PUS C benchmark vector or status mismatch\n");
 }
 
 #define MEASURE(NAME, CALL, OBSERVE) do { \
@@ -34,7 +27,7 @@ static void check(const int valid) {
     start = now_ns(); \
     for (i = 0; i < iterations; ++i) { check((CALL) == CCSDS_STATUS_OK); sink += (OBSERVE); } \
     elapsed = now_ns() - start; \
-    printf("%s,%s,%zu,%.3f\n", label, NAME, iterations, (double)elapsed / (double)iterations); \
+    benchmark_report(label, NAME, iterations, elapsed); \
 } while (0)
 
 int main(int argc, char **argv) {
