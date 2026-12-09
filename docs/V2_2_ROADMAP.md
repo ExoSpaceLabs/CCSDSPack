@@ -8,6 +8,32 @@ published packages should be rewritten to incorporate the features below.
 `VERSION` is updated as part of a dedicated v2.2 release candidate, not by
 ad-hoc code commits that could trigger premature automatic tagging.
 
+## Latest integrated v2.2 qualification checkpoint (2026-12-09)
+
+The production implementation and all twelve D-01–D-12 duplicate-code
+packages in [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222)
+are integrated on `develop` at
+`f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+The [D-11 PR #238](https://github.com/ExoSpaceLabs/CCSDSPack/pull/238)
+and integrated Linux/Windows/robustness CI passed.
+[Final integrated clone-audit evidence](V2_2_DUPLICATION_FINAL_AUDIT.md)
+classifies residual matches without merging distinct PUS-A/C wire codecs,
+public compatibility overloads or independent test oracles.
+
+The [five-pair pre-freeze performance campaign](PERFORMANCE.md) compared
+the exact integrated source with the released `v2.1.0` baseline across
+21 protocol scenarios, with **no instrumented allocation increases**.
+It also measured **+12.98%/+6.70% median no-CRC split decode slowdowns**
+(64/1024 B) and +5.73% Manager segmentation; these require
+**explicit release-performance disposition** rather than CI-only sign-off.
+
+Architecture issue #187 is already closed for its scoped A-01–A-13
+implementation/evidence findings. D-01–D-12 source integration is complete;
+remaining v2.2 gates are release-performance acceptance, final documentation
+PR integration/CI, exact-source freeze, and later native Pi 5/physical H755
+qualification. Neither the v2.1.0 claim, `VERSION`, `main`, tags, nor
+published release artifacts are changed by this checkpoint.
+
 ## Architectural rule
 
 The C11 core owns protocol wire behavior and bounded, caller-buffer operations.
@@ -23,7 +49,7 @@ Consolidate any remaining duplicated protocol *decisions* instead.
 | P0 | [#38: incremental sync-framed C receiver](https://github.com/ExoSpaceLabs/CCSDSPack/issues/38) | **Merged** via PR #181 (commit `04fabc8c`), C11, no allocation; Linux/Windows/ASan/UBSan/fuzz/Doxygen plus C-only installed consumer PASS. |
 | P1 | [#182: eliminate duplicated split-buffer packet validation](https://github.com/ExoSpaceLabs/CCSDSPack/issues/182) | **Merged into `develop` via PR #184** (`844b2fa`), issue closed. Unified C11 contiguous/split policy, retained C++ diagnostics; split CRC allocations reduced 7→5. No-CRC path ~9–10% slower in matched hosted run. See [PERFORMANCE.md](PERFORMANCE.md); physical real-target acceptance remains a future release gate. |
 | P1 | [#166: optimize CUC C++ wrapper](https://github.com/ExoSpaceLabs/CCSDSPack/issues/166) | **Merged to `develop` via PR #202** (focused PR #201, issue #166 closed): optional C++17 bounded, caller-owned CUC encode/borrowed decode with the same C11 codec, existing owning API retained, and PUS-A/C TM `setTimestamp()` successful validation without temporary vector. Same-process Ubuntu 26.04: bounded encode 13.339 ns/0 alloc vs owning encode 28.980 ns/1 alloc; PUS-A/C setter ~15.25 ns/0 alloc. Legacy owning encode is unchanged; no packet-wide speedup claim. Negative vectors, 64-layout parity and transactionality tests added. CI and measured, scoped performance were accepted on `develop` SHA `aefadba71fd682545fbf5403f75d1cf6ad5fafe9`; the owning-vector API retains its old cost. See [PERFORMANCE.md](PERFORMANCE.md). |
-| P1 | [#187: C11/C++ protocol validation ownership](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187) | **Six source-level P1 defects merged to `develop` via PR #202**: C11 PUS TM failure-transactionality (#193/A-01); DataField null/overflow guards (#194/A-02); per-Packet CRC16 Validator (#195/A-11); read-only Manager validation (#196/A-03); RTTI-free PUS subtype safety (#197/A-04); and Packet mutable-alias/finalization coherence (#199/A-13). The six-fix combination was hosted-qualified separately in draft PR #200; final PR-head and post-merge Linux/Windows/robustness CI PASS, with 166/166 C++ unit tests on Ubuntu 24.04. Subsequent #208/#216/#218/#219 integrated the remaining implementation dispositions; #187 tracks final architecture review and evidence reconciliation before release gates. See [deep architecture audit](V2_2_ARCHITECTURE_AUDIT.md). |
+| P1 | [#187: C11/C++ protocol validation ownership](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187) | **Six source-level P1 defects merged to `develop` via PR #202**: C11 PUS TM failure-transactionality (#193/A-01); DataField null/overflow guards (#194/A-02); per-Packet CRC16 Validator (#195/A-11); read-only Manager validation (#196/A-03); RTTI-free PUS subtype safety (#197/A-04); and Packet mutable-alias/finalization coherence (#199/A-13). The six-fix combination was hosted-qualified separately in draft PR #200; final PR-head and post-merge Linux/Windows/robustness CI PASS, with 166/166 C++ unit tests on Ubuntu 24.04. Subsequent #208/#216/#218/#219 integrated the remaining implementation dispositions; #187 is closed after the final scoped architecture review and evidence reconciliation via #221. See [deep architecture audit](V2_2_ARCHITECTURE_AUDIT.md). |
 | P2 | Optional C11 packet-processing context | **Defer** until EXN OBC consumers show a real need beyond existing C packet view, sequence validation, PUS codecs and reassembly; no second owning Manager. |
 | Maintenance | [#176: retire obsolete v1 test configuration](https://github.com/ExoSpaceLabs/CCSDSPack/issues/176) | **Merged via PR #185** (`b0a55f0`), issue closed. Retired unused PVN=1 config and installed tester fixtures now explicit. All native/CLI/package/hosted gates passed. |
 | Future | CFDP #39–#41, Python #37 | **Outside the v2.2 core migration** unless separately scoped and justified. |
@@ -59,8 +85,8 @@ and merged via PR #208; the exact integration PR head passed Linux/Windows,
 C-only consumers, ASan/UBSan/fuzz, Doxygen, 169/169 C++ tests on Ubuntu
 24.04 and H755 firmware cross-build. Post-merge `develop` CI is recorded
 separately. All
-remaining normative and safety findings must be resolved or deliberately
-classified in [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187).
+tracked architecture findings were resolved or deliberately classified in
+closed [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187).
 Native Raspberry Pi 5 and physical H755 acceptance require the eventual
 frozen release candidate's exact source/build hashes. Do not promote
 `main`, change `VERSION`, or tag from these candidate branches.
@@ -78,7 +104,7 @@ the MCU timer, RTOS thread, DMA or transport queue. See
 
 ## Qualification before v2.2 publication
 
-1. **Completed:** [PR #202](https://github.com/ExoSpaceLabs/CCSDSPack/pull/202) integrated all seven focused P1/CUC changes into `develop` at `aefadba71fd682545fbf5403f75d1cf6ad5fafe9`. PR-head and post-merge Linux/Windows/robustness CI passed. **Completed:** PR #208 integrated A-06/A-08/A-10/A-12; historical A-09 status was reconciled (publication identity remains to verify). **Completed:** PR #216 integrated A-05 after combined CI and five-run performance review. **Completed:** #218 and #219 integrated A-07 after measured acceptance. **Next:** finish post-merge CI and architecture/compliance reconciliation under [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187); separately approve release freeze and complete release-wide performance and compliance evidence on the frozen candidate. CUC issue #166 is closed for the approved dual-API design. Freeze only the **exact qualified source SHA** after these gates.
+1. **Completed:** [PR #202](https://github.com/ExoSpaceLabs/CCSDSPack/pull/202) integrated all seven focused P1/CUC changes into `develop` at `aefadba71fd682545fbf5403f75d1cf6ad5fafe9`. PR-head and post-merge Linux/Windows/robustness CI passed. **Completed:** PR #208 integrated A-06/A-08/A-10/A-12; historical A-09 status was reconciled (publication identity remains to verify). **Completed:** PR #216 integrated A-05 after combined CI and five-run performance review. **Completed:** #218 and #219 integrated A-07 after measured acceptance. **Completed:** post-merge CI and scoped architecture/compliance reconciliation under closed [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187). **Next:** disposition release-wide timing under [#240](https://github.com/ExoSpaceLabs/CCSDSPack/issues/240), finish [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222), and separately approve release freeze and complete release-wide performance and compliance evidence on the frozen candidate. CUC issue #166 is closed for the approved dual-API design. Freeze only the **exact qualified source SHA** after these gates.
 2. Pass Linux, Windows, Doxygen, C-only installed-package/consumer,
    ASan/UBSan, bounded fuzz and cross-package builds on that SHA.
 3. Requalify a **native Raspberry Pi 5 arm64 package** and physically run
@@ -106,7 +132,7 @@ transactional failure handling have regression coverage. PR #202 subsequently in
 bounded CUC/PUS TM timestamp optimization; the exact merged source passed
 hosted CI with 166/166 C++ tests. The [2026-11-13 deep
 audit](V2_2_ARCHITECTURE_AUDIT.md) preserves the original findings and
-now records the integrated dispositions through #219. The final architecture evidence reconciliation and combined develop CI remain under #187. Release gates remain separate.
+now records the integrated dispositions through #219. The final scoped architecture evidence reconciliation and combined develop CI were accepted under closed #187. Release gates remain separate.
 CUC #166 is closed for the approved dual-API performance decision.
 Passing hosted CI and MCU cross-builds does **not** constitute physical
 v2.2 qualification.

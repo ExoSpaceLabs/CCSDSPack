@@ -122,3 +122,20 @@ Historical real-target execution (implementation `3c93e6b`, prior to the MCU API
 - physical NUCLEO-H755ZI-Q / Cortex-M7 execution completed with `CCSDSPACK_HARDWARE_TEST:PASS` using the same board-independent acceptance core.
 
 The earlier v2.1.0 candidate `3c93e6b` remains historical. The corrected, frozen v2.1.0 implementation `8d6fe89` **passed hosted CI and fresh native Raspberry Pi 5 and physical STM32H755 acceptance** on 2026-10-25, including 138/138 Pi native tests and all eight physical MCU acceptance sections. Promotion PR #178 is merged and tag `v2.1.0` exists; release assets and GHCR publication were not independently verified in the v2.2 audit. See `V2_HARDWARE_VALIDATION.md`. The current v2.2 `develop` code has separate [open architecture findings](V2_2_ARCHITECTURE_AUDIT.md) and has not been physically qualified.
+
+
+## v2.2 refactor evidence and claim control (2026-12-09)
+
+The D-01–D-12 cleanup on
+`develop` `f8b00a7481c23bae9e8773ba70795514d2c4266a`
+consolidated shared C11 primitives and C++ adaptation without extending
+the PUS-A, PUS-C, or CCSDS 301.0 basic CUC claims above.
+PUS-A/C TC/TM codecs remain **distinct** because version, direction,
+field presence/order, identifier widths and diagnostic precedence differ.
+The [integrated duplication audit](V2_2_DUPLICATION_FINAL_AUDIT.md)
+dispositions their remaining common preflight/staging scaffolding.
+Hosted combined CI and matched performance evidence are recorded, but
+no new mission-profile PEC selection, required ordinary PUS-C TM
+timestamp policy, full PUS services, native Raspberry Pi 5 or
+physical Cortex-M7 qualification is established for v2.2.
+Do not infer a new ECSS conformance claim from the shared code.

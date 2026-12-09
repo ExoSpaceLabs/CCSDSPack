@@ -131,3 +131,23 @@ PUS-C acknowledgement matrix, parser and tailoring negatives, and the structured
 validation evidence. Round-trip tests alone are not sufficient evidence of
 conformance. Broader performance characterization is tracked separately in issue
 #163 and cannot be used to justify wire-semantic changes.
+
+
+## v2.2 integration checkpoint (development only, 2026-12-09)
+
+The traceability table above describes the implemented **subset** and
+the published v2.1.0 evidence; it does not confer release status on the
+current integration branch. All twelve D-01–D-12 duplication-maintenance
+work packages are integrated at `develop`
+`f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+The same integrated SHA passed combined Linux, Windows and robustness CI.
+The [final clone scan and retained-code disposition](docs/V2_2_DUPLICATION_FINAL_AUDIT.md)
+covers code structure, **not** an independent proof of CCSDS compliance;
+the [matched performance campaign](docs/PERFORMANCE.md) exposes the
+no-CRC split-parse timing cost, notwithstanding the preserved
+allocation/byte-count and wire-contract gates.
+
+No additional CCSDS protocol layers or abstract services are claimed.
+A v2.2 compliance decision requires final source identity, a reviewed
+evidence snapshot, and native/physical target qualification. Historical
+v2.1.0 real-hardware evidence is not transferred to v2.2 by inference.

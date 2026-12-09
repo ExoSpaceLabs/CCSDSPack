@@ -4,6 +4,21 @@
 **Baseline:** `develop` after PR #191, merge commit `8cbdd9e33cf9d8a33027b81872bbe67001bcc925`.  
 **Historical verdict (2026-11-13):** NOT READY. The original findings below are retained for traceability. See the current disposition immediately below; release freeze and physical qualification are not approved.
 
+## Later integrated-scope checkpoint (2026-12-09)
+
+The 2026-12-08 focused A-01–A-13 dispositions below remain historical
+source snapshots; [issue #187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187)
+was closed after its scoped evidence reconciliation. Subsequent
+duplicate-code cleanup D-01–D-12 integrated at
+`develop` `f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+See [final integrated clone audit](V2_2_DUPLICATION_FINAL_AUDIT.md),
+[issue #222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222),
+and [five-pair pre-freeze benchmark evidence](PERFORMANCE.md).
+The maintenance code work is integrated, but release-wide performance
+disposition, final source freeze and real-target qualification remain
+separate open gates. The historical notes below are not evidence of
+new physical v2.2 execution or an expanded compliance claim.
+
 ## Current architecture / compliance disposition (2026-12-08)
 
 Reviewed integrated develop `3fa6776f395b0a6c027966449e9e4789ecd3cda1`
@@ -47,10 +62,10 @@ codec capabilities, not blanket ECSS conformance. See
 [PUS/CUC compliance](PUS_CUC_COMPLIANCE.md) and
 [Space Packet matrix](../CCSDS_COMPLIANCE.md).
 
-**Current conclusion:** A-07 implementation findings are dispositioned.
-No additional blocker was established by this targeted review. Final
-combined post-merge CI, reconciliation PR review/CI, and confirmation
-of the final source identity remain before issue #187 closure.
+**Historical 2026-12-08 review conclusion:** A-07 implementation findings
+were dispositioned, and no additional blocker was established by that targeted
+review. The subsequent #221 reconciliation and post-merge CI completed the
+scoped acceptance of #187; see the later checkpoint above.
 Release-wide matched performance and native/physical qualification must
 use the eventual frozen candidate. Full mission validation, complete
 PUS service semantics, and unsupported protocol layers remain outside
