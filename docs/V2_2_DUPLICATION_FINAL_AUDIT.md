@@ -95,7 +95,7 @@ similar code.
   requires a new focused issue and negative regression test, not a bulk
   refactor to chase clone-count reductions.
 
-## Gate disposition
+## Historical D-series gate disposition (before #241/#243)
 
 **D-01 through D-12 are source-integrated.** The repeat clone inventory,
 reviewed residual categories and combined hosted CI establish a
@@ -108,3 +108,47 @@ hosted measurement variability, requiring explicit release-performance
 acceptance/exception before #222 closure. No final release-source freeze or
 native Raspberry Pi 5/physical STM32H755 qualification has occurred.
 `VERSION` stays `2.1.0`; `main` and tag `v2.1.0` remain untouched.
+
+
+## Combined optimization follow-up (2026-12-09)
+
+[#241](https://github.com/ExoSpaceLabs/CCSDSPack/pull/241) and
+[#243](https://github.com/ExoSpaceLabs/CCSDSPack/pull/243) are merged. The
+identical scanner was rerun on integrated `3ef635213f2bd1f316297da137947b0a8d1c5d47`
+in [run 48263891264](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48263891264)
+(job 148164293820, complete inventory artifact 16264612093).
+
+| Metric | D-11 checkpoint | Combined implementation |
+| --- | ---: | ---: |
+| Tracked files | 232 | 233 |
+| Scanned source/support files | 167 | 167 |
+| C/C++ files | 114 | 114 |
+| C/C++ tokens | 137,631 | 138,392 |
+| Exact-token candidates | 63 | 64 |
+| Normalized noncontained candidates | 396 | 396 |
+| Exact support-line candidates | 11 | 11 |
+
+The diff from the previously audited source modifies only two production
+translation units (`CCSDSPacket.cpp`, `CCSDSManager.cpp`), two test
+translation units and documentation. No C11 implementation or public
+header changes. The repeat scan still finds no identical whole source
+files. The newly printed 71-token same-file Packet match (lines
+736–747 vs 861–870) is the plain contiguous/split facade orchestration:
+secondary-header presence rejection, owning DataField staging and final
+commit. The actual byte validation, adaptation, payload setter and
+commit operations are already shared. The bounded contiguous entrypoint
+returns consumed bytes and supports installed prototypes; the split
+entrypoint demands exact body length and returns ResultBool. Retain the
+small object-boundary orchestration for now; no second wire-rule authority
+or redundant owning payload vector is introduced. Manager now passes a
+C11-planned span directly to its existing owning setter. New fixed vectors
+and negative/ownership tests remain independent.
+
+This follow-up reviews the scan summary, printed production matches and
+the changed production paths, not a new exhaustive line-by-line audit
+of all normalized candidates. The prior full-inventory dispositions
+remain relevant to unchanged regions; the new complete inventory is
+retained as an artifact. D-01–D-12 remain dispositioned. The separate
+[combined performance evidence](PERFORMANCE.md) recovers the targeted
+split regression but leaves residual segmentation and unchecked C
+reassembly timing for disposition. No target execution is claimed.
