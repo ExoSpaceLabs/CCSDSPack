@@ -21,7 +21,7 @@ jobs:
       - name: Checkout exact integrated v2.2 source with history
         uses: actions/checkout@v7
         with:
-          ref: f8b00a7481c23bae9e8773ba70795514d2c4266a
+          ref: 3f9f476bad250ae45a941516e9da4cad3cb94cee
           fetch-depth: 0
           path: subject
           persist-credentials: false
@@ -29,29 +29,34 @@ jobs:
         run: |
           python3 harness/test/audit/release_wide_perf.py subject release-perf \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f8b00a7481c23bae9e8773ba70795514d2c4266a
+            3f9f476bad250ae45a941516e9da4cad3cb94cee
+      - name: Five matched comparisons against pre-fix develop
+        run: |
+          python3 harness/test/audit/release_wide_perf.py subject incremental-perf \
+            f8b00a7481c23bae9e8773ba70795514d2c4266a \
+            3f9f476bad250ae45a941516e9da4cad3cb94cee
       - name: Five paired direct C11 PUS packet and reassembly comparisons
         run: |
           cd subject
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f8b00a7481c23bae9e8773ba70795514d2c4266a \
+            3f9f476bad250ae45a941516e9da4cad3cb94cee \
             "$GITHUB_WORKSPACE/release-c-pus"
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f8b00a7481c23bae9e8773ba70795514d2c4266a \
+            3f9f476bad250ae45a941516e9da4cad3cb94cee \
             "$GITHUB_WORKSPACE/release-c-packet" \
             test/performance/packet_preflight_benchmark.c 4
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f8b00a7481c23bae9e8773ba70795514d2c4266a \
+            3f9f476bad250ae45a941516e9da4cad3cb94cee \
             "$GITHUB_WORKSPACE/release-c-reassembly" \
             test/performance/reassembly_preflight_benchmark.c 4
       - name: Upload direct C11 comparison data
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-direct-c-f8b00a74
+          name: ccsdspack-release-wide-direct-c-3f9f476b
           path: |
             release-c-pus/*.csv
             release-c-pus/metadata.txt
@@ -65,11 +70,15 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-prefreeze-f8b00a74
+          name: ccsdspack-release-wide-prefreeze-3f9f476b
           path: |
             release-perf/metadata.json
             release-perf/summary.csv
             release-perf/summary.json
             release-perf/pair-*.csv
+            incremental-perf/metadata.json
+            incremental-perf/summary.csv
+            incremental-perf/summary.json
+            incremental-perf/pair-*.csv
           if-no-files-found: warn
           retention-days: 30
