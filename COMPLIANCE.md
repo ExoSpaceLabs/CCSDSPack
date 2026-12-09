@@ -128,8 +128,12 @@ Combined Linux, Windows and robustness CI passed on that exact source;
 a duplicate-code scan and five-pair **hosted** 21-scenario comparison with
 v2.1.0 have also been recorded. Those tests are implementation-regression
 evidence, **not** a new standards-conformance claim or real-target
-qualification. The measured no-CRC split-decode slowdown awaits explicit
-release-performance disposition.
+qualification. Subsequent #241/#243 are integrated at `3ef635213f2bd1f316297da137947b0a8d1c5d47`;
+combined Linux/Windows/robustness CI passed (190/190 C++ tests on Ubuntu
+24.04). Both remove temporary owning C++ copies without changing C11 wire
+policy, public headers or supported profiles. The combined benchmark recovers
+the targeted split-decode regression; residual timing is explicitly recorded in
+[performance evidence](docs/PERFORMANCE.md). No release acceptance is inferred.
 
 The library continues to claim only the documented Space Packet PDU,
 PUS-A/C TC/TM secondary-header and basic numeric CUC **subsets**.
