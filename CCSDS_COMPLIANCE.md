@@ -144,8 +144,12 @@ The same integrated SHA passed combined Linux, Windows and robustness CI.
 The [final clone scan and retained-code disposition](docs/V2_2_DUPLICATION_FINAL_AUDIT.md)
 covers code structure, **not** an independent proof of CCSDS compliance;
 the [matched performance campaign](docs/PERFORMANCE.md) exposes the
-no-CRC split-parse timing cost, notwithstanding the preserved
-allocation/byte-count and wire-contract gates.
+historical no-CRC split-parse timing cost. Follow-up #241/#243 integrated at
+`3ef635213f2bd1f316297da137947b0a8d1c5d47`; combined Linux/Windows/robustness CI passed. The new
+independent plain/CRC-only split vectors and segmented rollover vectors
+exercise C++ ownership and failure preservation. No C11 wire rule or public
+header changed. The combined performance record supersedes the earlier
+timing checkpoint while preserving its historical evidence.
 
 No additional CCSDS protocol layers or abstract services are claimed.
 A v2.2 compliance decision requires final source identity, a reviewed
