@@ -180,6 +180,57 @@ void testGroupParsing(TestManager *tester, const std::string &description) {
     return true;
   });
 
+  tester->unitTest("Split-buffer decode owns its payload after caller input changes.", [] {
+    // Independent wire vector: APID 42, unsegmented, seq 16383, one data octet.
+    const std::vector<std::uint8_t> expected{0U, 0x2AU, 0xFFU, 0xFFU, 0U, 0U, 0xA5U};
+    ccsds::Packet target;
+    target.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+    target.setDataFieldSize(1U);
+    target.setUpdatePacketEnable(false);
+    {
+      std::vector<std::uint8_t> header(expected.begin(), expected.begin() + 6);
+      std::vector<std::uint8_t> body{0xA5U};
+      TEST_VOID(target.deserialize(header, body));
+      header[1] = 0U;
+      body[0] = 0U;
+    }
+    const auto &readOnly = static_cast<const ccsds::Packet &>(target);
+    const auto encoded = target.serialize();
+    if (!encoded || encoded.value() != expected
+        || readOnly.getPrimaryHeader().getAPID() != 42U
+        || readOnly.getApplicationDataBytes() != std::vector<std::uint8_t>{0xA5U})
+      return false;
+
+    // Structurally valid split input but too large for the owning DataField.
+    const std::vector<std::uint8_t> largerHeader{0U, 0x2BU, 0xFFU, 0xFFU, 0U, 1U};
+    const auto rejected = target.deserialize(largerHeader, std::vector<std::uint8_t>{0x11U, 0x22U});
+    const auto after = target.serialize();
+    return hasErrorCode(rejected, ccsds::INVALID_APPLICATION_DATA)
+      && rejected.error().message() == "Application data field exceeds available size"
+      && after && after.value() == expected;
+  });
+
+  tester->unitTest("Split-buffer CRC-only packet replaces a previous payload with empty data.", [] {
+    // Independent CRC16-CCITT-FALSE of the six literal header octets is 0xD4EB.
+    const std::vector<std::uint8_t> header{0U, 0x2AU, 0xFFU, 0xFFU, 0U, 1U};
+    const std::vector<std::uint8_t> body{0xD4U, 0xEBU};
+    const std::vector<std::uint8_t> wire{0U, 0x2AU, 0xFFU, 0xFFU, 0U, 1U, 0xD4U, 0xEBU};
+    ccsds::Packet target, contiguous;
+    target.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    contiguous.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+    TEST_VOID(target.setApplicationData({0x11U, 0x22U}));
+    target.setUpdatePacketEnable(false);
+    contiguous.setUpdatePacketEnable(false);
+    TEST_VOID(target.deserialize(header, body));
+    TEST_VOID(contiguous.deserialize(wire));
+    const auto encoded = target.serialize();
+    return target.getApplicationDataBytes().empty()
+      && contiguous.getApplicationDataBytes().empty()
+      && target.getCRC() == 0xD4EBU
+      && target.getCRC() == contiguous.getCRC()
+      && encoded && encoded.value() == wire;
+  });
+
   tester->unitTest("Split-buffer parser preserves CRC diagnostics and destination on failure.", [] {
     ccsds::Packet source;
     TEST_VOID(source.setApplicationData({0x01U, 0x02U, 0x03U}));

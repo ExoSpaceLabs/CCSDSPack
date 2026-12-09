@@ -17,12 +17,6 @@
 #endif
 
 namespace {
-  struct ParsedPacket {
-    ccsds::Header header{};
-    std::vector<std::uint8_t> dataField{};
-    std::uint16_t receivedCRC{};
-  };
-
   struct ParsedPacketView {
     ccsds::Header header{};
     ccsds_buffer_view_t dataField{};
@@ -134,6 +128,22 @@ namespace {
     return packetViewError(status);
   }
 
+  // Both C11 views expose the same validated header, payload span and CRC.
+  // The span is borrowed only until the staged owning DataField is populated.
+  template <typename CoreView>
+  ccsds::Result<ParsedPacketView> adaptParsedView(const CoreView &view) {
+    ParsedPacketView parsed;
+    const ccsds::PrimaryHeader header{
+      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
+    };
+    const auto headerResult = parsed.header.setData(header);
+    if (!headerResult) return headerResult.error();
+    parsed.dataField = view.data_field;
+    parsed.receivedCRC = view.received_crc16;
+    parsed.packetSize = view.consumed;
+    return parsed;
+  }
+
   ccsds::Result<ParsedPacketView> validatePacketView(
       const std::uint8_t *data,
       const std::size_t size,
@@ -146,16 +156,7 @@ namespace {
       data, size, toCoreErrorControl(mode), &coreCrc, &view, &reason);
     if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, false);
 
-    ParsedPacketView parsed;
-    const ccsds::PrimaryHeader header{
-      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
-    };
-    const auto headerResult = parsed.header.setData(header);
-    if (!headerResult) return headerResult.error();
-    parsed.dataField = view.data_field;
-    parsed.receivedCRC = view.received_crc16;
-    parsed.packetSize = view.consumed;
-    return parsed;
+    return adaptParsedView(view);
   }
 
   // Callers have already checked the secondary-header offset against
@@ -210,7 +211,7 @@ namespace {
     return true;
   }
 
-  ccsds::Result<ParsedPacket> validatePacketBytes(
+  ccsds::Result<ParsedPacketView> validatePacketBytes(
       const std::vector<std::uint8_t> &headerData,
       const std::vector<std::uint8_t> &packetData,
       const ccsds::PacketErrorControlMode mode,
@@ -224,18 +225,7 @@ namespace {
       toCoreErrorControl(mode), &coreCrc, &view, &reason);
     if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, true);
 
-    ParsedPacket parsed;
-    const ccsds::PrimaryHeader header{
-      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
-    };
-    const auto headerResult = parsed.header.setData(header);
-    if (!headerResult) return headerResult.error();
-    if (view.data_field.size != 0U) {
-      parsed.dataField.assign(view.data_field.data,
-                              view.data_field.data + view.data_field.size);
-    }
-    parsed.receivedCRC = view.received_crc16;
-    return parsed;
+    return adaptParsedView(view);
   }
 
 #ifndef CCSDS_MCU
@@ -868,14 +858,14 @@ ccsds::ResultBool ccsds::Packet::deserialize(const std::vector<std::uint8_t> &he
   const auto validated = validatePacketBytes(headerData, data,
                                              getPacketErrorControlMode(), m_CRC16Config);
   if (!validated) return validated.error();
-  auto parsed = validated.value();
+  const auto &parsed = validated.value();
   RET_IF_ERR_MSG(parsed.header.getSecondaryHeaderFlag() != 0U,
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Packet declares a secondary header; install a parser or use a typed/explicit-size overload.");
 
   DataField parsedField = m_dataField;
   parsedField.clearContent();
-  FORWARD_RESULT(parsedField.setApplicationData(parsed.dataField));
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, 0U));
   commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return true;
 }
