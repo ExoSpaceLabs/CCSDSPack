@@ -8,6 +8,32 @@ published packages should be rewritten to incorporate the features below.
 `VERSION` is updated as part of a dedicated v2.2 release candidate, not by
 ad-hoc code commits that could trigger premature automatic tagging.
 
+## Latest integrated v2.2 qualification checkpoint (2026-12-09)
+
+The production implementation and all twelve D-01–D-12 duplicate-code
+packages in [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222)
+are integrated on `develop` at
+`f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+The [D-11 PR #238](https://github.com/ExoSpaceLabs/CCSDSPack/pull/238)
+and integrated Linux/Windows/robustness CI passed.
+[Final integrated clone-audit evidence](V2_2_DUPLICATION_FINAL_AUDIT.md)
+classifies residual matches without merging distinct PUS-A/C wire codecs,
+public compatibility overloads or independent test oracles.
+
+The [five-pair pre-freeze performance campaign](PERFORMANCE.md) compared
+the exact integrated source with the released `v2.1.0` baseline across
+21 protocol scenarios, with **no instrumented allocation increases**.
+It also measured **+12.98%/+6.70% median no-CRC split decode slowdowns**
+(64/1024 B) and +5.73% Manager segmentation; these require
+**explicit release-performance disposition** rather than CI-only sign-off.
+
+Architecture issue #187 is already closed for its scoped A-01–A-13
+implementation/evidence findings. D-01–D-12 source integration is complete;
+remaining v2.2 gates are release-performance acceptance, final documentation
+PR integration/CI, exact-source freeze, and later native Pi 5/physical H755
+qualification. Neither the v2.1.0 claim, `VERSION`, `main`, tags, nor
+published release artifacts are changed by this checkpoint.
+
 ## Architectural rule
 
 The C11 core owns protocol wire behavior and bounded, caller-buffer operations.
