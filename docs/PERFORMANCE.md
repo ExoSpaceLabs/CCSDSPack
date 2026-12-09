@@ -763,7 +763,7 @@ this test-only header.
 
 ## v2.2 pre-freeze release-wide matched protocol campaign (2026-12-09)
 
-**Status: measured, with release-performance acceptance pending.**
+**Historical checkpoint: measured, prior to #241/#243 remediation.**
 [Workflow 48214025866](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48214025866),
 job 147997145113; artifact `ccsdspack-release-wide-prefreeze-f8b00a74`
 (ID 16242254085). Both libraries were independently built with Release flags
@@ -855,7 +855,7 @@ decode cost remains a separately measured release-performance exception
 requiring disposition under [issue #240](https://github.com/ExoSpaceLabs/CCSDSPack/issues/240).
 Neither hosted suite measures actual Cortex-M7 runtime or WCET.
 
-### Performance gate: explicit exception or remediation required
+### Historical performance gate before #241/#243 remediation
 
 The no-CRC split-buffer slowdown is **consistent with the tradeoff already
 measured and recorded in issue #182 / PR #184**, when the single C11
@@ -873,3 +873,110 @@ transactionality, C-only/MCU operation and allocation gains. If revised,
 repeat the exact-source combined CI and matched campaign. Pre-freeze
 performance evidence must not be presented as native Pi 5/physical H755
 qualification or an approved v2.2 release.
+
+
+## v2.2 integrated split and segmentation remediation (2026-12-09)
+
+**Implementation:** [#241](https://github.com/ExoSpaceLabs/CCSDSPack/pull/241)
+merged at `0e5041f43078eb49ff0392735ceb5f2dd7bb4e61`;
+[#243](https://github.com/ExoSpaceLabs/CCSDSPack/pull/243) merged at
+`3ef635213f2bd1f316297da137947b0a8d1c5d47`.
+Both preserve C11 validation/segmentation authority and public APIs. Split
+parsing stages its owning DataField directly from the checked borrowed
+span; Manager copies each C11-planned nonempty segment directly into the
+owning Packet. No input span survives the operation. Independent literal
+wire, input-lifetime, CRC-only, modulo-rollover and failure-preservation
+tests cover these changes. C11 sources are unchanged by these two PRs.
+
+**Matched evidence:** [run 48263882665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48263882665),
+job 148164264787, successful. Artifacts:
+`ccsdspack-release-wide-prefreeze-3ef63521` (16264141748) and
+`ccsdspack-release-wide-direct-c-3ef63521` (16264286570).
+Released baseline `92a345e71a6f85c07683126d9789973a4cf76937`,
+combined implementation `3ef635213f2bd1f316297da137947b0a8d1c5d47`,
+pre-fix integrated baseline `f8b00a7481c23bae9e8773ba70795514d2c4266a`.
+Same immutable historical protocol benchmark SHA-256
+`b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`;
+Ubuntu 26.04, GCC 15.2.0, CMake 4.5.1, x86_64, CPU0, five
+baseline/candidate/baseline repetitions per comparison. The harness asserts
+allocation counts and bytes are invariant across all five pairs for each
+scenario. Negative time deltas mean lower latency.
+
+| Operation | Variant | Median vs v2.1.0 | SD (pp) | Max abs A/A drift (%) | Median vs pre-fix develop | Allocations/op vs v2.1.0 | Allocated bytes/op vs v2.1.0 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| crc16 | 1024_bytes | −0.05% | 0.42 | 0.49 | −0.11% | 0 → 0 | 0 → 0 |
+| crc16 | 32768_bytes | −0.06% | 0.21 | 0.13 | +0.05% | 0 → 0 | 0 → 0 |
+| crc16 | 64_bytes | −0.08% | 0.20 | 0.91 | +0.00% | 0 → 0 | 0 → 0 |
+| cuc_decode | explicit_4_2 | +1.78% | 0.32 | 0.61 | −0.66% | 0 → 0 | 0 → 0 |
+| cuc_encode | explicit_4_2 | −3.19% | 1.16 | 1.98 | −0.07% | 1 → 1 | 7 → 7 |
+| manager_reassembly | 4096_from_256 | +0.95% | 1.79 | 2.35 | +2.15% | 1 → 1 | 4096 → 4096 |
+| manager_segment | 4096_to_256 | +4.23% | 1.25 | 2.73 | −8.78% | 148 → 130 | 22792 → 18696 |
+| manager_stream_load | 4096_from_256 | +3.43% | 0.46 | 1.37 | +0.19% | 396 → 396 | 56279 → 56279 |
+| packet_split_decode | crc16_1024 | −1.18% | 2.57 | 4.30 | −0.63% | 7 → 3 | 4292 → 1208 |
+| packet_split_decode | crc16_64 | −4.39% | 1.32 | 1.94 | −3.12% | 7 → 3 | 452 → 248 |
+| packet_split_decode | none_1024 | −17.11% | 4.68 | 13.86 | −24.39% | 5 → 3 | 3256 → 1208 |
+| packet_split_decode | none_64 | −7.19% | 4.46 | 12.09 | −15.05% | 5 → 3 | 376 → 248 |
+| pus_decode | pus_a_tc | −15.44% | 3.03 | 4.79 | +3.04% | 0 → 0 | 0 → 0 |
+| pus_decode | pus_a_tm_timestamp | −17.80% | 0.69 | 1.85 | +0.08% | 0 → 0 | 0 → 0 |
+| pus_decode | pus_c_tc | −0.14% | 2.25 | 3.63 | +0.79% | 0 → 0 | 0 → 0 |
+| pus_decode | pus_c_tm_timestamp | −18.04% | 1.37 | 4.46 | −0.02% | 0 → 0 | 0 → 0 |
+| pus_encode | pus_a_tc | −14.00% | 0.68 | 1.35 | +0.18% | 1 → 1 | 5 → 5 |
+| pus_encode | pus_a_tm_timestamp | −7.75% | 0.75 | 1.52 | −0.08% | 1 → 1 | 13 → 13 |
+| pus_encode | pus_c_tc | +0.00% | 1.14 | 1.29 | +0.55% | 1 → 1 | 5 → 5 |
+| pus_encode | pus_c_tm_timestamp | −6.82% | 1.12 | 1.88 | −0.41% | 1 → 1 | 14 → 14 |
+| validator | pus_c_tc_crc16_256 | −3.23% | 0.46 | 0.70 | +0.52% | 6 → 2 | 800 → 10 |
+
+All 21 scenarios ran in both comparisons with no measured allocation
+regressions. Split no-CRC regression is recovered in the integrated run:
+64/1024 B −7.19%/−17.11% vs release and −15.05%/−24.39% vs pre-fix
+develop. The candidate-only run 48259067530 showed larger improvements;
+the integrated numbers above govern this checkpoint. The 64-B release
+comparison has appreciable A/A drift, but both comparisons reduce
+allocations and the pre-fix comparison confirms the direction.
+
+Manager segmentation reduced 148→130 allocations and 22,792→18,696
+allocated bytes/op (−4,096 B). The isolated #243 campaign 48259759532
+measured −0.97% vs release and −8.85% vs its baseline; the combined
+campaign instead reports **+4.23% vs release**, −8.78% vs pre-fix develop
+(with 31.02% max A/A drift in the latter). Do not claim release-wide
+timing parity. The allocation improvement is repeatable; the residual
+release latency requires explicit acceptance or further targeted review
+under #242. Stream load +3.43% and CUC decode +1.78% are also retained
+as measured, not rounded into a blanket timing pass.
+
+C++ hosted DSO size: 546,536 B (release), 545,576 B (pre-fix),
+545,368 B (combined). C11 DSO 56,280→60,840 B versus release, identical
+size and SHA-256 to pre-fix (`11a9beaee5b064da2aa5231fb24a1c2f239c1734923c1e036e93c3d994b418e5`).
+These are host shared-file sizes, not target flash/RAM usage.
+
+### Direct C11 companion on combined implementation
+
+All 14 direct-C scenarios passed the benchmark checks in the same workflow.
+The direct harness alternates baseline/candidate order but is not CPU-pinned
+and does not instrument allocation. The release comparison gives:
+
+| Operation | Median paired change | SD (pp) |
+| --- | ---: | ---: |
+| PUS-A TC encode / decode | −32.20% / −41.66% | 1.24 / 2.05 |
+| PUS-A TM encode / decode | +3.22% / −5.74% | 11.10 / 1.34 |
+| PUS-C TM encode / decode | −6.95% / −8.18% | 0.79 / 1.83 |
+| Packet finalize none / CRC16 | −9.57% / −0.15% | 0.44 / 0.89 |
+| Packet encode none / CRC16 | −3.50% / −1.07% | 7.11 / 1.22 |
+| Reassembly checked 1 / 256 | −9.60% / −9.61% | 0.48 / 1.20 |
+| Reassembly unchecked 1 / 256 | **+8.49% / +8.14%** | 0.25 / 1.17 |
+
+Unchecked C reassembly absolute median time increased from 15.534 to
+16.844 ns (1-byte case) and 14.960 to 16.179 ns (256-byte case).
+The prior direct campaign was noisy, so this stable result merits a
+specific timing disposition, not a correctness claim. The two C++
+optimizations cannot account for changes in the identical pre-fix C11
+binary. Checked reassembly retains the improvement.
+
+**Gate status:** pre-freeze hosted evidence, not release acceptance.
+#240's targeted split regression is recovered; #242's residual
+segmentation latency and direct unchecked reassembly timing require
+explicit disposition under #222. Maintain all validation, ownership,
+transactionality and compatibility contracts. Hosted CI and documentation
+are the current priority; native Pi 5 and physical H755 runs are deferred
+until a separately authorized exact implementation freeze. No version
+increment, main promotion, tag, publication or hardware execution.
