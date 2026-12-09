@@ -16,6 +16,7 @@ baseline, candidate = sys.argv[3:]
 out.mkdir(parents=True, exist_ok=True)
 source = repo / "test/performance/protocol_benchmark.cpp"
 assert source.is_file()
+assert hashlib.sha256(source.read_bytes()).hexdigest() == "b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5", "historical benchmark source changed"
 def run(cmd, **kwargs):
     return subprocess.check_output(cmd, text=True, **kwargs)
 def call(cmd):
@@ -26,7 +27,7 @@ assert head("HEAD") == candidate, "candidate source must be pinned checkout"
 assert head(baseline) == baseline and head(candidate) == candidate
 cpu = min(os.sched_getaffinity(0))
 metadata = {
-    "purpose": "pre-freeze v2.1.0 versus v2.2 develop release-wide trend",
+    "purpose": "source-pinned pre-freeze matched protocol performance comparison",
     "baseline_sha": baseline, "candidate_sha": candidate,
     "benchmark_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
     "host": run(["uname", "-a"]).strip(), "cpu_affinity": cpu,
@@ -111,7 +112,8 @@ try:
         for key, pairs in sorted(samples.items()):
             v, drift = changes[key], drifts[key]
             base_alloc, cand_alloc = pairs[0][3], pairs[0][4]
-            regression = cand_alloc[0] > base_alloc[0] or cand_alloc[1] > base_alloc[1]
+            assert all(p[3] == base_alloc and p[4] == cand_alloc for p in pairs), (key, pairs)
+            regression = any(a[0] > b[0] or a[1] > b[1] for _, _, _, b, a in pairs)
             record = {
                 "operation": key[0], "variant": key[1],
                 "baseline_median_ns": statistics.median((a + c) / 2.0 for a, b, c, _, _ in pairs),
