@@ -203,7 +203,7 @@ void testGroupParsing(TestManager *tester, const std::string &description) {
 
     // Structurally valid split input but too large for the owning DataField.
     const std::vector<std::uint8_t> largerHeader{0U, 0x2BU, 0xFFU, 0xFFU, 0U, 1U};
-    const auto rejected = target.deserialize(largerHeader, {0x11U, 0x22U});
+    const auto rejected = target.deserialize(largerHeader, std::vector<std::uint8_t>{0x11U, 0x22U});
     const auto after = target.serialize();
     return hasErrorCode(rejected, ccsds::INVALID_APPLICATION_DATA)
       && rejected.error().message() == "Application data field exceeds available size"
