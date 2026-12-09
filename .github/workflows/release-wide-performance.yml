@@ -21,7 +21,7 @@ jobs:
       - name: Checkout exact integrated v2.2 source with history
         uses: actions/checkout@v7
         with:
-          ref: f86788e9b754d1ecad40d941d2b1fcd003ac5236
+          ref: 3ef635213f2bd1f316297da137947b0a8d1c5d47
           fetch-depth: 0
           path: subject
           persist-credentials: false
@@ -29,34 +29,34 @@ jobs:
         run: |
           python3 harness/test/audit/release_wide_perf.py subject release-perf \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f86788e9b754d1ecad40d941d2b1fcd003ac5236
+            3ef635213f2bd1f316297da137947b0a8d1c5d47
       - name: Five matched comparisons against pre-fix develop
         run: |
           python3 harness/test/audit/release_wide_perf.py subject incremental-perf \
-            7a09d9de60f0ede824f89082acfde81365431f6e \
-            f86788e9b754d1ecad40d941d2b1fcd003ac5236
+            f8b00a7481c23bae9e8773ba70795514d2c4266a \
+            3ef635213f2bd1f316297da137947b0a8d1c5d47
       - name: Five paired direct C11 PUS packet and reassembly comparisons
         run: |
           cd subject
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f86788e9b754d1ecad40d941d2b1fcd003ac5236 \
+            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
             "$GITHUB_WORKSPACE/release-c-pus"
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f86788e9b754d1ecad40d941d2b1fcd003ac5236 \
+            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
             "$GITHUB_WORKSPACE/release-c-packet" \
             test/performance/packet_preflight_benchmark.c 4
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            f86788e9b754d1ecad40d941d2b1fcd003ac5236 \
+            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
             "$GITHUB_WORKSPACE/release-c-reassembly" \
             test/performance/reassembly_preflight_benchmark.c 4
       - name: Upload direct C11 comparison data
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-direct-c-f86788e9
+          name: ccsdspack-release-wide-direct-c-3ef63521
           path: |
             release-c-pus/*.csv
             release-c-pus/metadata.txt
@@ -70,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-prefreeze-f86788e9
+          name: ccsdspack-release-wide-prefreeze-3ef63521
           path: |
             release-perf/metadata.json
             release-perf/summary.csv
