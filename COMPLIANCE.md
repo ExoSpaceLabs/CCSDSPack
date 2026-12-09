@@ -116,3 +116,27 @@ Detailed scope and traceability are maintained in:
 - [Performance evidence](docs/PERFORMANCE.md);
 - [v2 hardware validation](docs/V2_HARDWARE_VALIDATION.md);
 - [v2.1 release acceptance list](V2_TRANSITION_ACCEPTANCE_LIST.md).
+
+
+## v2.2 development evidence (not a release claim; 2026-12-09)
+
+The released v2.1.0 compliance boundary above is **unchanged**.
+The v2.2 `develop` source at
+`f8b00a7481c23bae9e8773ba70795514d2c4266a`
+completed production duplicate-code work D-01–D-12 in issue #222.
+Combined Linux, Windows and robustness CI passed on that exact source;
+a duplicate-code scan and five-pair **hosted** 21-scenario comparison with
+v2.1.0 have also been recorded. Those tests are implementation-regression
+evidence, **not** a new standards-conformance claim or real-target
+qualification. The measured no-CRC split-decode slowdown awaits explicit
+release-performance disposition.
+
+The library continues to claim only the documented Space Packet PDU,
+PUS-A/C TC/TM secondary-header and basic numeric CUC **subsets**.
+Generic packet-level CRC selection does not imply that every supported
+codec configuration is an unmodified conforming ECSS telecommand,
+and timestamp-disabled ordinary PUS-C TM requires mission-profile
+justification. See [PUS/CUC claim boundary](docs/PUS_CUC_COMPLIANCE.md)
+and [scoped final duplication audit](docs/V2_2_DUPLICATION_FINAL_AUDIT.md).
+The final v2.2 release source has not been frozen; no new native
+Raspberry Pi 5 or physical STM32H755 result is claimed.
