@@ -131,5 +131,5 @@ should reject independent reimplementations of C11 validation constants.
 
 The [deep v2.2 audit](V2_2_ARCHITECTURE_AUDIT.md) records the historical
 findings and later integration dispositions. A-01..A-04 and A-11 were
-resolved via PR #202; A-05 and A-07 implementation acceptance is recorded. Combined hosted CI passed on `3ef635213f2bd1f316297da137947b0a8d1c5d47`; see [matched performance](PERFORMANCE.md) for the residual timing dispositions. Final source freeze and physical hardware qualification
+resolved via PR #202; A-05 and A-07 implementation acceptance is recorded. Combined hosted CI passed on `3ef635213f2bd1f316297da137947b0a8d1c5d47`; see [matched performance](PERFORMANCE.md) for the three-campaign hosted timing disposition. The checked C11 header and capacity guards remain mandatory even when sequence-continuity checking is disabled. Final source freeze and physical hardware qualification
 are separate release gates.
