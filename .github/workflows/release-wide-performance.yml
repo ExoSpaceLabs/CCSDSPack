@@ -1,0 +1,44 @@
+name: Pre-freeze release-wide matched performance
+on:
+  push:
+    branches:
+      - test/v2.2-duplicate-code-audit
+    paths:
+      - '.github/workflows/release-wide-performance.yml'
+      - 'test/audit/release_wide_perf.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout qualification harness
+        uses: actions/checkout@v7
+        with:
+          path: harness
+          persist-credentials: false
+      - name: Checkout exact integrated v2.2 source with history
+        uses: actions/checkout@v7
+        with:
+          ref: f8b00a7481c23bae9e8773ba70795514d2c4266a
+          fetch-depth: 0
+          path: subject
+          persist-credentials: false
+      - name: Five CPU-pinned baseline-bracketed comparisons
+        run: |
+          python3 harness/test/audit/release_wide_perf.py subject release-perf \
+            92a345e71a6f85c07683126d9789973a4cf76937 \
+            f8b00a7481c23bae9e8773ba70795514d2c4266a
+      - name: Upload source-pinned campaign data
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ccsdspack-release-wide-prefreeze-f8b00a74
+          path: |
+            release-perf/metadata.json
+            release-perf/summary.csv
+            release-perf/summary.json
+            release-perf/pair-*.csv
+          if-no-files-found: warn
+          retention-days: 30
