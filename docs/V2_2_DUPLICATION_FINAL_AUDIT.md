@@ -46,6 +46,15 @@ defect counts or a directly normalized measure of production duplication.
 No identical whole source files were found; whole-file identity was confined
 to small `.gitignore` groups.
 
+The **complete JSON artifact**, not only the first 25 printed log entries,
+was inspected. It contains **23 production-to-production exact-token records
+across 11 distinct file pairs**, and **128 production-to-production normalized
+records across 21 distinct file pairs** (counting a file matched with itself
+as one pair). The largest normalized overcount comes from the independently
+named error/validation enums and C/C++ error-name mapping. The complete
+inventory remains attached to audit run 48213801832; no production pair is
+excluded from the group-level dispositions below.
+
 ## Residual production findings
 
 The following classifications refer to the **actual source on the scanned
@@ -59,6 +68,10 @@ similar code.
 | `inc/PusSecondaryHeaders.h`, `inc/CCSDSPacket.h`, `inc/CCSDSBuffer.h` | Similar declarations express four concrete TC/TM identities and distinct overload signatures/ownership contracts. Folding these into an opaque shared API would break source compatibility or weaken typed interfaces. | **Retain public API repetitions**. |
 | `src/c/error.c` versus `src/c/validation.c` | The scanner normalizes unlike symbolic names. These switches map different public enums to different distinct strings (`ccsds_status_t` error names versus `ccsds_validation_code_t` check descriptions). They are not duplicate wire or policy decisions. | **Normalized-token false positive**; retain independent mappings. |
 | `src/CCSDSValidator.cpp`, `src/CCSDSPacket.cpp`, `src/PusSecondaryHeaders.cpp`, `src/CCSDSTime.cpp` | Remaining short matches are report/check-specific paths, overload-specific parsing or conversion/commit sites. D-01/D-02/D-03/D-04/D-06/D-07/D-10/D-12 removed confirmed common implementation, preserving independent failure precedence, staging and C11 rule authority. Do not equate repeated ownership checks with duplicated protocol law. | **Retain guarded object-layer boundaries**; no new independently verified defect from this threshold-based scan. |
+| `inc/CCSDSResult.h`, `inc/ccsdspack/c/error.h`, `inc/ccsdspack/c/validation.h` | `ErrorCode` and C11 `ccsds_status_t` intentionally preserve corresponding legacy numeric codes; the C++ `errorCodeName` distinguishes `NONE` from C11 `OK` and is a public inline compatibility helper. The separate validation-code list has **26 different semantic entries**, not redundant error values. Replacing the independently named enums with a shared macro or forwarding C++ diagnostics to C statuses risks ABI/source and text compatibility. | **Retain distinct public contracts**; normalized C/C++ name/code overlaps are not duplicated wire policy. |
+| `src/CCSDSHeader.cpp`, `src/CCSDSDataField.cpp`, `inc/CCSDSManager.h` | Header setters repeat object construction but delegate checked decisions to `Header::setData` and C11 primary-header validation. DataField's byte-backed/custom/factory secondary-header paths share bounds helpers while preserving distinct object registration and error precedence. Manager raw overloads are intentional owning vector adapters, not a second wire codec. | **Retain public setter/adapter structure**; no new protocol-authority duplication. |
+| `src/exec_validator.cpp` relative to encoder/decoder | The validator has a different accepted option set, required-field set, help/diagnostic flow and packet semantics. All three tools already call the common hosted argument/template/framing utilities. | **Retain tool-specific dispatch**, share low-level helpers. |
+| `inc/ccsdspack/c/pus_tc.h` versus `inc/ccsdspack/c/pus_tm.h` | Similar declarations intentionally expose different TC and TM structure layouts, revision-specific tailoring types and independent documented failure-transactionality contracts. | **Retain protocol-specific C11 public declarations**. |
 | Production-to-test matching | Fixed-vector oracles, negative tests, package/hardware consumers and implementation exercise the same API deliberately. Deleting independent oracle code would decrease evidentiary independence. | **Retain independent conformance consumers**. |
 
 ## Other residuals and limitations
