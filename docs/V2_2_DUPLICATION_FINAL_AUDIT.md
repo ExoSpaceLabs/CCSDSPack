@@ -152,3 +152,16 @@ retained as an artifact. D-01–D-12 remain dispositioned. The separate
 [combined performance evidence](PERFORMANCE.md) recovers the targeted
 split regression but leaves residual segmentation and unchecked C
 reassembly timing for disposition. No target execution is claimed.
+
+## Repeat performance disposition (2026-12-09)
+
+Documentation #244 is merged at `fc2f535559bb54aa61b3328f426f71bcaa1b3680`;
+post-merge Linux, Windows and robustness CI passed. The diff from the
+combined implementation contains only Markdown. Three repeat matched
+campaigns (run 48294046742) establish the hosted disposition in
+[PERFORMANCE.md](PERFORMANCE.md): split and segmentation recovered,
+no measured allocation regressions, bounded unchecked C11 reassembly
+cost and smaller residuals accepted for the hosted gate, Manager
+reassembly timing heterogeneous. D-series dispositions remain valid;
+no additional production changes or clone scan needed for Markdown-only
+reconciliation. Exact-source release and target qualification remain separate.
