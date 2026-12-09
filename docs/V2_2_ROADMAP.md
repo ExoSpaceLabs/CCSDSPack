@@ -10,29 +10,35 @@ ad-hoc code commits that could trigger premature automatic tagging.
 
 ## Latest integrated v2.2 qualification checkpoint (2026-12-09)
 
-The production implementation and all twelve D-01–D-12 duplicate-code
-packages in [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222)
-are integrated on `develop` at
-`f8b00a7481c23bae9e8773ba70795514d2c4266a`.
-The [D-11 PR #238](https://github.com/ExoSpaceLabs/CCSDSPack/pull/238)
-and integrated Linux/Windows/robustness CI passed.
-[Final integrated clone-audit evidence](V2_2_DUPLICATION_FINAL_AUDIT.md)
-classifies residual matches without merging distinct PUS-A/C wire codecs,
-public compatibility overloads or independent test oracles.
+All A-01–A-13 architecture findings were dispositioned under closed #187.
+All D-01–D-12 maintenance packages in [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222)
+are integrated. Documentation #239, split decode #241 and Manager
+segmentation #243 are merged to `develop`. Combined implementation:
+`3ef635213f2bd1f316297da137947b0a8d1c5d47`.
 
-The [five-pair pre-freeze performance campaign](PERFORMANCE.md) compared
-the exact integrated source with the released `v2.1.0` baseline across
-21 protocol scenarios, with **no instrumented allocation increases**.
-It also measured **+12.98%/+6.70% median no-CRC split decode slowdowns**
-(64/1024 B) and +5.73% Manager segmentation; these require
-**explicit release-performance disposition** rather than CI-only sign-off.
+Combined [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48263833188),
+[Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48263833118) and
+[robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48263832957)
+CI passed; Ubuntu 24.04 C++ tests: 190/190. All four focused PR CI groups
+(including Doxygen) passed. The [follow-up clone audit](V2_2_DUPLICATION_FINAL_AUDIT.md)
+retains the established single C11 wire-policy authority.
 
-Architecture issue #187 is already closed for its scoped A-01–A-13
-implementation/evidence findings. D-01–D-12 source integration is complete;
-remaining v2.2 gates are release-performance acceptance, final documentation
-PR integration/CI, exact-source freeze, and later native Pi 5/physical H755
-qualification. Neither the v2.1.0 claim, `VERSION`, `main`, tags, nor
-published release artifacts are changed by this checkpoint.
+The [combined matched campaign](PERFORMANCE.md) passed 21 C++ and 14
+direct-C benchmark checks. No measured C++ allocation regression;
+CRC-disabled split decoding improved versus v2.1.0 at 64/1024 B
+(−7.19%/−17.11%). Manager segmentation allocations fell 148→130 and
+bytes 22,792→18,696, but integrated latency is +4.23% versus release.
+Unchecked direct C reassembly measured +8.49%/+8.14% (about 1.3 ns);
+checked reassembly improved approximately 9.6%. These timings require
+explicit disposition under #242 and #222 rather than a blanket timing pass.
+
+**Priority decision (2026-12-09):** finish integration, hosted CI and
+documentation/evidence reconciliation first; resolve residual timing
+acceptance, then separately authorize exact implementation freeze.
+Native Raspberry Pi 5 and physical STM32H755 validation are last in the
+qualification sequence, before release promotion. Hosted CI and firmware
+cross-builds are not physical execution. No version, main, tag, publication
+or release freeze is authorized by this checkpoint.
 
 ## Architectural rule
 
@@ -104,7 +110,7 @@ the MCU timer, RTOS thread, DMA or transport queue. See
 
 ## Qualification before v2.2 publication
 
-1. **Completed:** [PR #202](https://github.com/ExoSpaceLabs/CCSDSPack/pull/202) integrated all seven focused P1/CUC changes into `develop` at `aefadba71fd682545fbf5403f75d1cf6ad5fafe9`. PR-head and post-merge Linux/Windows/robustness CI passed. **Completed:** PR #208 integrated A-06/A-08/A-10/A-12; historical A-09 status was reconciled (publication identity remains to verify). **Completed:** PR #216 integrated A-05 after combined CI and five-run performance review. **Completed:** #218 and #219 integrated A-07 after measured acceptance. **Completed:** post-merge CI and scoped architecture/compliance reconciliation under closed [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187). **Next:** disposition release-wide timing under [#240](https://github.com/ExoSpaceLabs/CCSDSPack/issues/240), finish [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222), and separately approve release freeze and complete release-wide performance and compliance evidence on the frozen candidate. CUC issue #166 is closed for the approved dual-API design. Freeze only the **exact qualified source SHA** after these gates.
+1. **Completed:** [PR #202](https://github.com/ExoSpaceLabs/CCSDSPack/pull/202) integrated all seven focused P1/CUC changes into `develop` at `aefadba71fd682545fbf5403f75d1cf6ad5fafe9`. PR-head and post-merge Linux/Windows/robustness CI passed. **Completed:** PR #208 integrated A-06/A-08/A-10/A-12; historical A-09 status was reconciled (publication identity remains to verify). **Completed:** PR #216 integrated A-05 after combined CI and five-run performance review. **Completed:** #218 and #219 integrated A-07 after measured acceptance. **Completed:** post-merge CI and scoped architecture/compliance reconciliation under closed [#187](https://github.com/ExoSpaceLabs/CCSDSPack/issues/187). **Completed:** #241 and #243 combined source integration, hosted CI and pre-freeze performance measurements. **Next:** finalize [#240](https://github.com/ExoSpaceLabs/CCSDSPack/issues/240), residual segmentation timing [#242](https://github.com/ExoSpaceLabs/CCSDSPack/issues/242), and [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222) evidence/disposition; then separately approve release freeze and complete exact-source release evidence before native/physical qualification. CUC issue #166 is closed for the approved dual-API design. Freeze only the **exact qualified source SHA** after these gates.
 2. Pass Linux, Windows, Doxygen, C-only installed-package/consumer,
    ASan/UBSan, bounded fuzz and cross-package builds on that SHA.
 3. Requalify a **native Raspberry Pi 5 arm64 package** and physically run
