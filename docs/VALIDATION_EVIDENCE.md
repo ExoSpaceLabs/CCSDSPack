@@ -42,3 +42,14 @@ This matrix records how the public `ccsds::ValidationCode` surface is exercised 
 Some malformed wire encodings are rejected before a `Packet` object can validly contain them. Those cases are covered by parser tests rather than reconstructed as impossible in-memory states solely to make Validator fail. Conversely, Validator-only template and sequence checks operate on already parsed/constructed packets and therefore do not require a malformed byte vector.
 
 Where both layers apply, release evidence includes both direct parser rejection and the corresponding structured Validator check. The bounded fuzz/sanitizer gates add memory-safety and undefined-behavior evidence across the same parsing surfaces but do not replace the semantic fixtures in this matrix.
+
+## v2.2 generic packet and Manager follow-up (2026-12-09)
+
+PR #241 adds literal no-CRC and CRC-only split-input vectors, caller input
+mutation/destruction and late capacity rollback in `testGroupParsing.cpp`.
+PR #243 adds literal first/continuing/last segmented packets including
+modulo-16384 rollover, caller input lifetime and rejection preservation in
+`testGroupManagement.cpp`. Combined source `3ef635213f2bd1f316297da137947b0a8d1c5d47`
+passed Linux/Windows/robustness CI, including 190/190 C++ tests on Ubuntu
+24.04. Existing 26 public validation codes and their traceability remain
+unchanged. This is hosted regression evidence, not physical qualification.

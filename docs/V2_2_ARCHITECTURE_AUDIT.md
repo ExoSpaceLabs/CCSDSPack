@@ -14,8 +14,12 @@ duplicate-code cleanup D-01–D-12 integrated at
 See [final integrated clone audit](V2_2_DUPLICATION_FINAL_AUDIT.md),
 [issue #222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222),
 and [five-pair pre-freeze benchmark evidence](PERFORMANCE.md).
-The maintenance code work is integrated, but release-wide performance
-disposition, final source freeze and real-target qualification remain
+The maintenance code work is integrated. Follow-up #241/#243 integrated at
+`3ef635213f2bd1f316297da137947b0a8d1c5d47` with combined Linux/Windows/robustness PASS (190/190 C++ tests
+on Ubuntu 24.04). Both retain C11 wire-policy authority. The
+[combined performance campaign](PERFORMANCE.md) recovers the targeted split
+regression but documents residual Manager and direct-C reassembly timing.
+Final timing disposition, source freeze and real-target qualification remain
 separate open gates. The historical notes below are not evidence of
 new physical v2.2 execution or an expanded compliance claim.
 

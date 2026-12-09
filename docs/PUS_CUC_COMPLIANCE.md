@@ -121,7 +121,7 @@ Historical real-target execution (implementation `3c93e6b`, prior to the MCU API
 - Raspberry Pi 5 / native arm64 installed-package validation completed with `CCSDSPACK_HARDWARE_TEST:PASS` and `CCSDSPACK_AARCH64_TEST:PASS`;
 - physical NUCLEO-H755ZI-Q / Cortex-M7 execution completed with `CCSDSPACK_HARDWARE_TEST:PASS` using the same board-independent acceptance core.
 
-The earlier v2.1.0 candidate `3c93e6b` remains historical. The corrected, frozen v2.1.0 implementation `8d6fe89` **passed hosted CI and fresh native Raspberry Pi 5 and physical STM32H755 acceptance** on 2026-10-25, including 138/138 Pi native tests and all eight physical MCU acceptance sections. Promotion PR #178 is merged and tag `v2.1.0` exists; release assets and GHCR publication were not independently verified in the v2.2 audit. See `V2_HARDWARE_VALIDATION.md`. The current v2.2 `develop` code has separate [open architecture findings](V2_2_ARCHITECTURE_AUDIT.md) and has not been physically qualified.
+The earlier v2.1.0 candidate `3c93e6b` remains historical. The corrected, frozen v2.1.0 implementation `8d6fe89` **passed hosted CI and fresh native Raspberry Pi 5 and physical STM32H755 acceptance** on 2026-10-25, including 138/138 Pi native tests and all eight physical MCU acceptance sections. Promotion PR #178 is merged and tag `v2.1.0` exists; release assets and GHCR publication were not independently verified in the v2.2 audit. See `V2_HARDWARE_VALIDATION.md`. The current v2.2 `develop` code has separate [dispositioned architecture findings](V2_2_ARCHITECTURE_AUDIT.md) and has not been physically qualified.
 
 
 ## v2.2 refactor evidence and claim control (2026-12-09)
@@ -139,3 +139,8 @@ no new mission-profile PEC selection, required ordinary PUS-C TM
 timestamp policy, full PUS services, native Raspberry Pi 5 or
 physical Cortex-M7 qualification is established for v2.2.
 Do not infer a new ECSS conformance claim from the shared code.
+Follow-up #241/#243 on `3ef635213f2bd1f316297da137947b0a8d1c5d47`
+change only generic C++ payload ownership/copying. The C11 codec files,
+public headers, PUS tailoring and CUC rules are unchanged. Combined
+Linux/Windows/robustness CI passed; see [combined evidence](PERFORMANCE.md).
+The v2.1 release claim and the v2.2 physical qualification gate remain unchanged.
