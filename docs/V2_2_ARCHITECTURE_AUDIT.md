@@ -62,10 +62,10 @@ codec capabilities, not blanket ECSS conformance. See
 [PUS/CUC compliance](PUS_CUC_COMPLIANCE.md) and
 [Space Packet matrix](../CCSDS_COMPLIANCE.md).
 
-**Current conclusion:** A-07 implementation findings are dispositioned.
-No additional blocker was established by this targeted review. Final
-combined post-merge CI, reconciliation PR review/CI, and confirmation
-of the final source identity remain before issue #187 closure.
+**Historical 2026-12-08 review conclusion:** A-07 implementation findings
+were dispositioned, and no additional blocker was established by that targeted
+review. The subsequent #221 reconciliation and post-merge CI completed the
+scoped acceptance of #187; see the later checkpoint above.
 Release-wide matched performance and native/physical qualification must
 use the eventual frozen candidate. Full mission validation, complete
 PUS service semantics, and unsupported protocol layers remain outside
