@@ -1,6 +1,6 @@
 # C11 / C++17 boundary and validation ownership
 
-Status: v2.2 development, deep source audit recorded 2026-11-13. See [v2.2 architecture audit](V2_2_ARCHITECTURE_AUDIT.md) for open blockers and evidence limits.
+Status: v2.2 development, deep source audit recorded 2026-11-13. See [v2.2 architecture audit](V2_2_ARCHITECTURE_AUDIT.md) for tracked dispositions and evidence limits.
 
 ## Non-negotiable ownership rule
 
@@ -86,9 +86,9 @@ explicit failure must validate before invoking void/scalar helpers.
 | PUS-A and PUS-C TM `deserialize` | C11 PUS decode, including tailoring | PR #190 removed C++ preflight. Integration PR #202 includes #193, fixing C11 TM output transactionality on late CUC failures and validating sentinel-unchanged output for both PUS-A/C. |
 | Explicit PUS tailoring/config load | C11 checks protocol fields; C++ checks config schema | Public `validateTailoring` calls C11. Distinguish independent validation requests from duplicate preflight inside a codec operation. |
 | `Header::setData` and primary-header setters | C11 `ccsds_primary_header_validate_ex` identifies first invalid field; C++ retains state transition and error mapping | **Implemented in PR #189**: removes C++ range constants; C++ maps the C11 field reason into the existing messages and keeps atomic assignment, INVALID recovery and IDLE transitions. |
-| `Packet` contiguous/split parse | C11 packet_view / packet_parts | **Already consolidated** by PR #184. The C++ object factory and secondary-header selection stay C++. |
+| `Packet` contiguous/split parse | C11 packet_view / packet_parts | **Consolidated** by PR #184; #241 shares the validated borrowed C11-to-C++ view adapter and copies directly to staged owning DataField. Distinct contiguous/split length and API contracts remain. The C++ object factory and secondary-header selection stay C++. |
 | `Validator` packet and PUS coherence | C11 validation core | Integration PR #202 includes #195 per-Packet CRC16 policy and #197 RTTI-free typed PUS dispatch. Manager inspection now uses stateless validation (#196), while sequence-aware ingest still advances validator state. A-07.1 removes temporary CRC aggregation via #218; the two secondary-header serializations retain custom virtual-call semantics. |
-| Manager segmentation, reassembly, stream | C11 segmentation/reassembly/stream core | C++ packet collection, policy, indexing and ownership remain legitimate. Integration PR #202 addresses A-03 read-state mutation and A-04 subtype casting; A-05 identifier packing is consolidated by merged PR #216; A-08 count narrowing was resolved by PR #208. |
+| Manager segmentation, reassembly, stream | C11 segmentation/reassembly/stream core | C++ packet collection, policy, indexing and ownership remain legitimate. Integration PR #202 addresses A-03 read-state mutation and A-04 subtype casting; A-05 identifier packing is consolidated by merged PR #216; A-08 count narrowing was resolved by PR #208. #243 copies the C11-planned nonempty span directly into the owning Packet, without a temporary chunk vector. Collection and sequence commit remain transactional. |
 | Packet `update` / `serialize` / Manager readback | C11 finalization owns length/CRC, C++ owns optional custom callback and manual packet policy | Integration PR #202 includes #199 guarded CRC finalization/cache coherency for mutable aliases, manual stale-length/CRC rejection, and callback-free `Packet::serializeSnapshot() const` for Manager readback. Explicitly invoked third-party custom-header update callbacks remain side-effectful and not failure-transactional. |
 | PUS runtime classification / clone | RTTI-free typed PUS virtual views, concrete clone dispatch | Integration PR #202 includes #197: typed `asPusHeader()`, `asTc()`, `asTm()` views and concrete final PUS cloning. Unsupported custom PUS-like classes fail explicitly instead of unsafe downcasting. |
 | `DataField` capacity and registered headers | C++ object/container state | Integration PR #202 includes #194 checked null and overflow-safe raw-buffer handling while preserving C++ capacity and custom-header policy. The C++ configured maximum remains distinct from the full C11 data-field wire representability (A-12). |
@@ -131,5 +131,5 @@ should reject independent reimplementations of C11 validation constants.
 
 The [deep v2.2 audit](V2_2_ARCHITECTURE_AUDIT.md) records the historical
 findings and later integration dispositions. A-01..A-04 and A-11 were
-resolved via PR #202; A-05 and A-07 implementation acceptance is recorded. Final combined develop CI and release-wide review remain separate. Final source freeze and physical hardware qualification
+resolved via PR #202; A-05 and A-07 implementation acceptance is recorded. Combined hosted CI passed on `3ef635213f2bd1f316297da137947b0a8d1c5d47`; see [matched performance](PERFORMANCE.md) for the residual timing dispositions. Final source freeze and physical hardware qualification
 are separate release gates.
