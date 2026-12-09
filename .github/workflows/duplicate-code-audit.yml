@@ -20,17 +20,17 @@ jobs:
       - name: Checkout pinned integrated source
         uses: actions/checkout@v7
         with:
-          ref: f8b00a7481c23bae9e8773ba70795514d2c4266a
+          ref: 3ef635213f2bd1f316297da137947b0a8d1c5d47
           path: subject
           persist-credentials: false
       - name: Scan tracked source, headers, tests, examples and build scripts
         run: |
-          test "$(git -C subject rev-parse HEAD)" = "f8b00a7481c23bae9e8773ba70795514d2c4266a"
+          test "$(git -C subject rev-parse HEAD)" = "3ef635213f2bd1f316297da137947b0a8d1c5d47"
           python3 harness/test/audit/duplicate_code_audit.py subject audit-results
       - name: Upload complete clone inventory
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-duplicate-audit-f8b00a7481c23bae9e8773ba70795514d2c4266a
+          name: ccsdspack-duplicate-audit-3ef635213f2bd1f316297da137947b0a8d1c5d47
           path: audit-results/clone-inventory.json
           if-no-files-found: error
           retention-days: 30
