@@ -132,8 +132,10 @@ qualification. Subsequent #241/#243 are integrated at `3ef635213f2bd1f316297da13
 combined Linux/Windows/robustness CI passed (190/190 C++ tests on Ubuntu
 24.04). Both remove temporary owning C++ copies without changing C11 wire
 policy, public headers or supported profiles. The combined benchmark recovers
-the targeted split-decode regression; residual timing is explicitly recorded in
-[performance evidence](docs/PERFORMANCE.md). No release acceptance is inferred.
+the targeted split-decode regression; three repeat campaigns recover
+segmentation at campaign-median level and explicitly disposition residual
+hosted timing in [performance evidence](docs/PERFORMANCE.md).
+No release acceptance or target timing guarantee is inferred.
 
 The library continues to claim only the documented Space Packet PDU,
 PUS-A/C TC/TM secondary-header and basic numeric CUC **subsets**.
