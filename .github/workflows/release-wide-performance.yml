@@ -10,6 +10,10 @@ permissions:
   contents: read
 jobs:
   compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        campaign: [1, 2, 3]
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
@@ -21,42 +25,48 @@ jobs:
       - name: Checkout exact integrated v2.2 source with history
         uses: actions/checkout@v7
         with:
-          ref: 3ef635213f2bd1f316297da137947b0a8d1c5d47
+          ref: fc2f535559bb54aa61b3328f426f71bcaa1b3680
           fetch-depth: 0
           path: subject
           persist-credentials: false
+      - name: Verify pinned implementation and record runner identity
+        run: |
+          test "$(git -C subject rev-parse HEAD)" = "fc2f535559bb54aa61b3328f426f71bcaa1b3680"
+          git -C subject diff --exit-code 3ef635213f2bd1f316297da137947b0a8d1c5d47 HEAD -- src inc test CMakeLists.txt .github
+          uname -a
+          lscpu
       - name: Five CPU-pinned baseline-bracketed comparisons
         run: |
           python3 harness/test/audit/release_wide_perf.py subject release-perf \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            3ef635213f2bd1f316297da137947b0a8d1c5d47
+            fc2f535559bb54aa61b3328f426f71bcaa1b3680
       - name: Five matched comparisons against pre-fix develop
         run: |
           python3 harness/test/audit/release_wide_perf.py subject incremental-perf \
             f8b00a7481c23bae9e8773ba70795514d2c4266a \
-            3ef635213f2bd1f316297da137947b0a8d1c5d47
+            fc2f535559bb54aa61b3328f426f71bcaa1b3680
       - name: Five paired direct C11 PUS packet and reassembly comparisons
         run: |
           cd subject
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
+            fc2f535559bb54aa61b3328f426f71bcaa1b3680 \
             "$GITHUB_WORKSPACE/release-c-pus"
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
+            fc2f535559bb54aa61b3328f426f71bcaa1b3680 \
             "$GITHUB_WORKSPACE/release-c-packet" \
             test/performance/packet_preflight_benchmark.c 4
           bash test/performance/run_matched_pus_tailoring.sh \
             92a345e71a6f85c07683126d9789973a4cf76937 \
-            3ef635213f2bd1f316297da137947b0a8d1c5d47 \
+            fc2f535559bb54aa61b3328f426f71bcaa1b3680 \
             "$GITHUB_WORKSPACE/release-c-reassembly" \
             test/performance/reassembly_preflight_benchmark.c 4
       - name: Upload direct C11 comparison data
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-direct-c-3ef63521
+          name: ccsdspack-release-wide-direct-c-fc2f5355-${{ matrix.campaign }}
           path: |
             release-c-pus/*.csv
             release-c-pus/metadata.txt
@@ -70,7 +80,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ccsdspack-release-wide-prefreeze-3ef63521
+          name: ccsdspack-release-wide-prefreeze-fc2f5355-${{ matrix.campaign }}
           path: |
             release-perf/metadata.json
             release-perf/summary.csv
