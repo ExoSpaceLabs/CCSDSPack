@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Architecture](ARCHITECTURE.md) | [Architecture audit](V2_2_ARCHITECTURE_AUDIT.md) | [Performance](PERFORMANCE.md)
 
-The released baseline is v2.1.0. v2.2 development and qualification take place on `develop` under the [release workflow](../CONTRIBUTING.md). The release candidate receives its version through `VERSION` when the freeze is authorized.
+The released baseline is v2.1.0. v2.2 development and qualification take place on `develop` under the [release workflow](../CONTRIBUTING.md). The proposed candidate metadata uses `VERSION=2.2.0`. The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records the approval, exact source and execution evidence for the next gates.
 
 ## Integrated development status
 
@@ -15,7 +15,7 @@ The released baseline is v2.1.0. v2.2 development and qualification take place o
 | [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222) D-01–D-12 and hosted acceptance | Closed; [duplication dispositions](V2_2_DUPLICATION_FINAL_AUDIT.md) |
 | [#242](https://github.com/ExoSpaceLabs/CCSDSPack/issues/242) Manager segmentation | Closed; #243 direct planned-span ownership path |
 | [#176](https://github.com/ExoSpaceLabs/CCSDSPack/issues/176) Tester fixtures | Closed; #185 explicit package fixture list |
-| [#246](https://github.com/ExoSpaceLabs/CCSDSPack/issues/246) Documentation audit | Consolidation and example verification under #246 |
+| [#246](https://github.com/ExoSpaceLabs/CCSDSPack/issues/246) Documentation audit | Integrated via #250; final acceptance tracked in #246 |
 
 ## Hosted qualification checkpoint
 
@@ -25,8 +25,9 @@ Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/run
 
 ## Release qualification sequence
 
-- [ ] Complete documentation reconciliation under #246.
-- [ ] Authorize the exact v2.2 candidate, version and release records; freeze its source identity.
+- [x] Integrate documentation reconciliation and example verification under #246/#250.
+- [ ] Verify final integrated CI and close #246.
+- [ ] Approve the prepared v2.2.0 metadata and exact candidate; freeze its source identity on `develop`.
 - [ ] Complete hosted CI and matched performance/compliance review for that candidate.
 - [ ] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the frozen implementation; capture package, library, firmware and execution evidence. Reassess accepted hosted timing costs against target requirements.
 - [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
