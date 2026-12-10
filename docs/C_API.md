@@ -57,6 +57,7 @@ application-data octets. The example explicitly selects **no packet-level CRC**;
 for CRC16 streams, use `CCSDS_PACKET_ERROR_CONTROL_CRC16` and the matching
 CRC configuration (`NULL` selects the default CRC-16/CCITT-FALSE parameters).
 
+<!-- docs-check: c_packet -->
 ```c
 #include <stddef.h>
 #include <stdint.h>

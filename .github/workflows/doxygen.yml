@@ -17,10 +17,39 @@ jobs:
       - name: Set up Doxygen and graphviz
         run: sudo apt-get update && sudo apt-get install -y doxygen graphviz
 
-      - name: Generate Doxygen documentation
+      - name: Check documentation links and extract runnable programs
+        run: python3 test/check_docs.py --extract-dir build-docs/examples
+
+      - name: Build and install package for documentation examples
         run: |
+          cmake -S . -B build-docs/library -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-docs/library --parallel 2
+          cmake --install build-docs/library --prefix "$PWD/build-docs/install"
+
+      - name: Compile and run complete documentation examples
+        run: |
+          cmake -S build-docs/examples -B build-docs/example-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$PWD/build-docs/install"
+          cmake --build build-docs/example-build --parallel 2
+          LD_LIBRARY_PATH="$PWD/build-docs/install/lib:$PWD/build-docs/install/lib64:${LD_LIBRARY_PATH:-}" \
+            ctest --test-dir build-docs/example-build --output-on-failure --timeout 15
+
+      - name: Generate versioned public API reference
+        run: |
+          export CCSDSPACK_DOC_VERSION="$(bash test/package_tester/read_source_version.sh)"
           doxygen Doxyfile
           test -f html/html/index.html
+          grep -Fq "$CCSDSPACK_DOC_VERSION" html/html/index.html
+
+      - name: Retain generated reference for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccsdspack-api-reference
+          path: html/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Deploy to GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
