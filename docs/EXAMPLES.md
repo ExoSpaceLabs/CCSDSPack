@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Raw buffers](RAW_BUFFERS.md) | [Configuration](CONFIG.md) | [Validation](VALIDATION.md)
 
-The examples use the C++17 v2 API and the same ownership model as the library: Packet owns generic packet policy, concrete secondary headers own their layout, and Manager uses a complete Packet template.
+The installed examples are complete, runnable C++17 programs. The snippets below illustrate individual operations inside an application function; provide the relevant headers, input buffers and configured objects, and handle each Result before continuing.
 
 ## Installed-package integration
 
@@ -15,41 +15,14 @@ target_compile_features(example PRIVATE cxx_std_17)
 
 The `example/` directory contains installed-package consumers for generic packets, custom secondary headers, PUS-C TC/TM, raw Packet parsing, and raw Manager ingestion. Linux and Windows CI build and execute the complete set.
 
-## Generic Packet
+## Packet and PUS construction
 
-```cpp
-ccsds::Packet packet;
-packet.setDataFieldSize(1024);
-packet.setPrimaryHeader(ccsds::PrimaryHeader{
-  0, 0, 0, 0x123, ccsds::UNSEGMENTED, 0, 0});
-packet.setApplicationData({0x10, 0x20, 0x30});
+The [README quickstart](../README.md#c-quickstart) shows a checked generic Packet workflow. The [mission-tailoring guide](MISSION_TAILORING.md) explains PUS construction and parsing, including explicit PEC and time-tag selection. Runnable sources: [generic Packet](../example/basic_packet/main.cpp), [custom header](../example/custom_secondary_header/main.cpp), [PUS-C TC](../example/pus_c_telecommand/main.cpp), [PUS-C TM](../example/pus_c_telemetry/main.cpp).
 
-const auto wire = packet.serialize();
-if (!wire) return wire.error().code();
-```
-
-`serialize()` and `update()` return checked Result types. Inspection getters do not perform hidden finalization.
-
-## PUS-C telecommand
-
-```cpp
-ccsds::Packet packet;
-packet.setPrimaryHeader(ccsds::PrimaryHeader{
-  0, 0, 0, 0x123, ccsds::UNSEGMENTED, 0, 0});
-
-packet.setSecondaryHeader(
-  std::make_shared<ccsds::pus::rev_c::TcHeader>(
-    17, 1, 0x1234, 0x09));
-```
-
-The concrete header identifies PUS-C Telecommand and synchronizes Packet Type. Its source ID is two octets.
-
-## Numeric CUC without heap allocation
+## Caller-buffer numeric CUC (v2.2)
 
 For high-rate or MCU-facing paths, C++17 can write basic numeric CUC
-directly into caller-owned storage. The caller owns the buffer; the codec
-allocates nothing and uses the same authoritative C11 implementation as
-the owning-vector API.
+directly into caller-owned storage. Successful bounded encoding uses no heap allocation and delegates to the C11 codec. C++ error construction may allocate diagnostic strings; the direct C11 API uses explicit status codes.
 
 ```cpp
 #include <CCSDSTime.h>
@@ -88,10 +61,12 @@ tailoring.cuc = {
 };
 
 ccsds::Packet packet;
-packet.setSecondaryHeader(
-  std::make_shared<ccsds::pus::rev_c::TmHeader>(
-    tailoring, 3, 25, 7, 0x1234, 2,
-    ccsds::time::CucTime{0x01020304, 0}));
+packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+if (const auto r = packet.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TmHeader>(
+        tailoring, 3, 25, 7, 0x1234, 2,
+        ccsds::time::CucTime{0x01020304, 0})); !r)
+  return r.error().code();
 ```
 
 The PUS-A/C `TmSecondaryHeader::setTimestamp()` convenience API validates
@@ -101,39 +76,25 @@ numeric timestamp fits the configured epoch and field widths. On validation
 failure the previously installed timestamp is left intact. Built-in PUS-A/C
 TM wire serialization already delegates directly to C11 PUS TM codecs.
 
-## Typed PUS parsing
+## Transport parsing
 
-```cpp
-ccsds::Packet decoded;
-const auto parsed =
-  decoded.deserialize<ccsds::pus::rev_c::TmHeader>(wire);
-```
-
-A preinstalled concrete header or tailoring constructor argument can be used when the wire layout requires it.
-
-## Raw transport parsing
-
-```cpp
-const auto declared =
-  ccsds::buffer::declaredPacketSize(primaryHeader, 6U);
-
-const auto consumed = ccsds::buffer::deserializeBounded(
-  packet, rxBuffer, receivedBytes);
-```
-
-Typed PUS raw parsing mirrors `Packet::deserialize<HeaderT>()`.
+Use the [raw-buffer guide](RAW_BUFFERS.md) for checked declared-size inspection and typed or generic bounded parsing. The installed [raw Packet](../example/raw_buffer_packet/main.cpp) and [raw Manager](../example/raw_buffer_manager/main.cpp) programs demonstrate the full transport workflow.
 
 ## Manager
 
 ```cpp
 ccsds::Packet packetTemplate;
-packetTemplate.setPrimaryHeader(ccsds::PrimaryHeader{
-  0, 0, 0, 0x155, ccsds::UNSEGMENTED, 0, 0});
+packetTemplate.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
+if (const auto r = packetTemplate.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 0U, 0U, 0x155U, ccsds::UNSEGMENTED, 0U, 0U}); !r)
+  return r.error().code();
 packetTemplate.setDataFieldSize(256);
 
 ccsds::Manager sender;
-sender.setPacketTemplate(packetTemplate);
-sender.setApplicationData(payload, payloadSize);
+if (const auto r = sender.setPacketTemplate(packetTemplate); !r)
+  return r.error().code();
+if (const auto r = sender.setApplicationData(payload, payloadSize); !r)
+  return r.error().code();
 
 const auto wire = sender.getPacketsBuffer();
 if (!wire) return wire.error().code();
@@ -151,15 +112,6 @@ if (report.failed(ccsds::ValidationCode::PusTailoring)) {
   handlePusTailoringFailure();
 }
 ```
-
-## CRC-free packets
-
-```cpp
-packet.setPacketErrorControlMode(
-  ccsds::PacketErrorControlMode::None);
-```
-
-Sender and receiver select the same Packet-level mode; it is independent of the secondary-header type.
 
 ## Configuration
 
