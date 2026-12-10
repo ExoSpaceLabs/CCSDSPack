@@ -31,8 +31,8 @@ For this validation, retain the committed STM32H745 project metadata and sources
 From the repository root:
 
 ```bash
+git fetch origin --tags
 git switch --detach v1.2.0
-git pull --ff-only
 
 git status --short
 git rev-parse HEAD
