@@ -1,0 +1,138 @@
+name: Frozen v2.2.0 qualification
+
+on:
+  push:
+    branches: [test/v2.2-frozen-qualification]
+    paths: ['.github/workflows/frozen-qualification.yml']
+
+permissions:
+  contents: read
+
+env:
+  CANDIDATE_SHA: de569e066622ef65d3caf38199c5ebb38f124b9e
+  RELEASE_BASELINE: 92a345e71a6f85c07683126d9789973a4cf76937
+  INCREMENTAL_BASELINE: f8b00a7481c23bae9e8773ba70795514d2c4266a
+  QUALIFIED_IMPLEMENTATION: 3ef635213f2bd1f316297da137947b0a8d1c5d47
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout frozen source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+
+      - name: Verify source and install documentation dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(cat VERSION)" = 2.2.0
+          sudo apt-get update
+          sudo apt-get install -y doxygen graphviz
+
+      - name: Extract, build and run frozen documentation examples
+        run: |
+          python3 test/check_docs.py --extract-dir build-docs/examples
+          cmake -S . -B build-docs/library -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-docs/library --parallel 2
+          cmake --install build-docs/library --prefix "$PWD/build-docs/install"
+          cmake -S build-docs/examples -B build-docs/example-build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/build-docs/install"
+          cmake --build build-docs/example-build --parallel 2
+          LD_LIBRARY_PATH="$PWD/build-docs/install/lib:$PWD/build-docs/install/lib64:${LD_LIBRARY_PATH:-}" \
+            ctest --test-dir build-docs/example-build --output-on-failure --timeout 15
+
+      - name: Generate frozen public API reference
+        run: |
+          export CCSDSPACK_DOC_VERSION="$(bash test/package_tester/read_source_version.sh)"
+          doxygen Doxyfile
+          test -f html/html/index.html
+          grep -Fq "$CCSDSPACK_DOC_VERSION" html/html/index.html
+
+      - name: Retain reference
+        uses: actions/upload-artifact@v7
+        with:
+          name: frozen-v2.2.0-api-reference
+          path: html/
+          if-no-files-found: error
+          retention-days: 30
+
+  performance:
+    strategy:
+      fail-fast: false
+      matrix:
+        campaign: [1, 2, 3]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frozen source with history
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          fetch-depth: 0
+          path: subject
+          persist-credentials: false
+
+      - name: Verify exact source and unchanged production implementation
+        run: |
+          test "$(git -C subject rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(cat subject/VERSION)" = 2.2.0
+          git -C subject diff --exit-code "$QUALIFIED_IMPLEMENTATION" HEAD -- src inc CMakeLists.txt cmake package.sh
+          uname -a
+          lscpu
+
+      - name: Five CPU-pinned baseline-bracketed comparisons to v2.1
+        run: |
+          python3 subject/test/performance/release_wide_perf.py subject release-perf \
+            "$RELEASE_BASELINE" "$CANDIDATE_SHA"
+
+      - name: Five matched comparisons to pre-optimization implementation
+        run: |
+          python3 subject/test/performance/release_wide_perf.py subject incremental-perf \
+            "$INCREMENTAL_BASELINE" "$CANDIDATE_SHA"
+
+      - name: Five direct C11 pairs for PUS, packet and reassembly
+        run: |
+          cd subject
+          bash test/performance/run_matched_pus_tailoring.sh \
+            "$RELEASE_BASELINE" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE/release-c-pus"
+          bash test/performance/run_matched_pus_tailoring.sh \
+            "$RELEASE_BASELINE" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE/release-c-packet" \
+            test/performance/packet_preflight_benchmark.c 4
+          bash test/performance/run_matched_pus_tailoring.sh \
+            "$RELEASE_BASELINE" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE/release-c-reassembly" \
+            test/performance/reassembly_preflight_benchmark.c 4
+
+      - name: Retain direct C evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frozen-v2.2.0-direct-c-${{ matrix.campaign }}
+          path: |
+            release-c-pus/*.csv
+            release-c-pus/metadata.txt
+            release-c-packet/*.csv
+            release-c-packet/metadata.txt
+            release-c-reassembly/*.csv
+            release-c-reassembly/metadata.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Retain matched C++ evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frozen-v2.2.0-matched-cpp-${{ matrix.campaign }}
+          path: |
+            release-perf/metadata.json
+            release-perf/summary.csv
+            release-perf/summary.json
+            release-perf/pair-*.csv
+            incremental-perf/metadata.json
+            incremental-perf/summary.csv
+            incremental-perf/summary.json
+            incremental-perf/pair-*.csv
+          if-no-files-found: warn
+          retention-days: 30
