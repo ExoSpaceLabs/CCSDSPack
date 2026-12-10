@@ -25,3 +25,11 @@ The following immutable repository snapshots preserve the original source identi
 - [Current hosted performance disposition](../PERFORMANCE.md)
 
 All snapshot links use commit `e48bd05c372f25c14585021ba6812e344d5affb0` except the explicitly tagged v1.2 notice. The archived records retain their original wording and source-specific limitations.
+
+## Retired CI campaigns
+
+- [Historical Linux workflow with completed branch-specific campaigns](https://github.com/ExoSpaceLabs/CCSDSPack/blob/1624bf6b099aabf8bed267612e1af9edc98fec0f/.github/workflows/linux.yml)
+- [Historical manual UML generator](https://github.com/ExoSpaceLabs/CCSDSPack/blob/1624bf6b099aabf8bed267612e1af9edc98fec0f/.github/workflows/uml.yml) and [configuration](https://github.com/ExoSpaceLabs/CCSDSPack/blob/1624bf6b099aabf8bed267612e1af9edc98fec0f/clang-uml.yaml)
+- [Repeated matched qualification workflow](https://github.com/ExoSpaceLabs/CCSDSPack/blob/97efe21bcf3413978600d7d19f67ee6e1ebb5214/.github/workflows/release-wide-performance.yml)
+
+The maintained architecture diagrams use Mermaid. The matched runner is retained in the current repository; see [performance qualification](../PERFORMANCE.md#reproducing-matched-qualification). Historical workflow runs and evidence remain associated with their original commits.
