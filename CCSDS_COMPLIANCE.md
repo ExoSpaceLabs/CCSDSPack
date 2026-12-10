@@ -1,3 +1,8 @@
+<!--
+Copyright 2025-2026 ExoSpaceLabs
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # CCSDS Space Packet compliance matrix
 
 CCSDS 133.0-B-2 Issue 2 (June 2020), including Editorial Change 2 (September 2024), defines the normative Space Packet PDU baseline. The [compliance statement](COMPLIANCE.md) defines the release claim; the [PDU profile](docs/CCSDS_133_0_B_2_PROFILE.md) specifies the implemented field and capacity contracts.
