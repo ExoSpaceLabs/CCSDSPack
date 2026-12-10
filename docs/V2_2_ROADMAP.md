@@ -15,13 +15,13 @@ The released baseline is v2.1.0. v2.2 development and qualification take place o
 | [#222](https://github.com/ExoSpaceLabs/CCSDSPack/issues/222) D-01–D-12 and hosted acceptance | Closed; [duplication dispositions](V2_2_DUPLICATION_FINAL_AUDIT.md) |
 | [#242](https://github.com/ExoSpaceLabs/CCSDSPack/issues/242) Manager segmentation | Closed; #243 direct planned-span ownership path |
 | [#176](https://github.com/ExoSpaceLabs/CCSDSPack/issues/176) Tester fixtures | Closed; #185 explicit package fixture list |
-| [#246](https://github.com/ExoSpaceLabs/CCSDSPack/issues/246) Documentation audit | In progress |
+| [#246](https://github.com/ExoSpaceLabs/CCSDSPack/issues/246) Documentation audit | Consolidation and example verification under #246 |
 
 ## Hosted qualification checkpoint
 
 The integrated implementation `3ef635213f2bd1f316297da137947b0a8d1c5d47` completed hosted CI and 190/190 C++ tests on Ubuntu 24.04. Evidence-only PRs #244 and #245 concluded the scoped hosted acceptance at `d4dfa3eafd7e3105370c6a92247f17da61b6a1e7`.
 
-Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582418), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582451) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582503) passed; [#245 Doxygen](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48294962342) passed. The [repeated performance disposition](PERFORMANCE.md#v22-repeated-hosted-performance-disposition-2026-12-09) records 15 paired measurements per scenario and baseline, allocation results and accepted hosted timing tradeoffs. The [C11/C++ responsibility matrix](C_CPP_BOUNDARY.md) defines the maintained protocol and ownership boundaries.
+Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582418), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582451) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582503) passed; [#245 Doxygen](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48294962342) passed. The [repeated performance disposition](PERFORMANCE.md#v22-repeated-hosted-performance-disposition-2026-12-09) records 15 paired measurements per scenario and baseline, allocation results and accepted hosted timing tradeoffs. The [architecture and protocol authority](ARCHITECTURE.md#protocol-authority-and-extension-contracts) defines the maintained protocol and ownership boundaries.
 
 ## Release qualification sequence
 
