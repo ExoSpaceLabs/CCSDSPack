@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # CCSDSPack documentation
 
-Start with the [project README](../README.md) for installation and a C++ quickstart. This index covers the v2 API and v2.2 development extensions. The [v2.1.0 release](https://github.com/ExoSpaceLabs/CCSDSPack/tree/v2.1.0) provides the matching released documentation; the [roadmap](V2_2_ROADMAP.md) tracks development qualification.
+Start with the [project README](../README.md) for installation and a C++ quickstart. This index covers the v2.2.0 API. The [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases) identifies published versions; the [roadmap](V2_2_ROADMAP.md) tracks qualification. Use documentation from the same revision as the installed library.
 
 ## Application development
 
