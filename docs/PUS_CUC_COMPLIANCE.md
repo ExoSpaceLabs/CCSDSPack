@@ -106,7 +106,7 @@ All 26 public `ValidationCode` entries are traced in `docs/VALIDATION_EVIDENCE.m
 
 ## Robustness
 
-The release CI runs the complete native suite under dedicated Clang AddressSanitizer and UndefinedBehaviorSanitizer jobs. Four bounded libFuzzer targets run with ASan+UBSan for declared-size/primary-header inspection, generic Packet parsing, typed PUS-A/PUS-C parsing, and CUC decode/encode behavior.
+The v2.1 release CI used Clang AddressSanitizer and UndefinedBehaviorSanitizer jobs and four bounded libFuzzer targets. The v2.2 development suite adds incremental stream reception; see [robustness gates](ROBUSTNESS.md) for the current targets and parameters.
 
 The fuzz smoke gate limits generated-input count, input length, per-input timeout, and RSS. This provides repeatable crash, over-read, undefined-behavior, timeout, and bounded-resource evidence. It does not imply that the vector-backed v2 object model is zero-copy or globally heap-free. Detailed settings and assertions are in `docs/ROBUSTNESS.md`.
 
