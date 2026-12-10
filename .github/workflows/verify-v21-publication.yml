@@ -1,0 +1,82 @@
+name: Verify historical v2.1.0 publication
+
+on:
+  push:
+    branches: [test/v2.1-publication-verification]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GHCR_IMAGE: ghcr.io/exospacelabs/ccsdspack
+      EXPECTED_DIGEST: sha256:a3ec7ef88036d1bc49fdd4224f164567a98cfb1aee2a2212569ffc04bedca474
+    steps:
+      - name: Download and independently hash published packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/packages
+          gh release download v2.1.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern 'ccsdspack-v2.1.0-*' --dir evidence/packages
+          cd evidence/packages
+          cat > expected.sha256 <<'EOF'
+          e0933f678e5f2410c780f1100acd5995bab23716d3eeaffb13bdcccaaca644c5  ccsdspack-v2.1.0-Generic-arm.tar.gz
+          6b851a7084b3b1e9d16d4db2a382fe5c8317a993814e0802fb543bd75e090280  ccsdspack-v2.1.0-Linux-arm64.deb
+          3262f1d03a6db031fecdc0e2caba912ab43d042e8425727bd4d9f2fb50f7d377  ccsdspack-v2.1.0-Linux-x86_64.deb
+          EOF
+          sha256sum -c expected.sha256 | tee ../hashes.log
+          for pair in "arm64:arm64" "x86_64:amd64"; do
+            suffix="${pair%:*}"; architecture="${pair#*:}"
+            package="ccsdspack-v2.1.0-Linux-$suffix.deb"
+            test "$(dpkg-deb -f "$package" Package)" = ccsdspack
+            test "$(dpkg-deb -f "$package" Version)" = 2.1.0
+            test "$(dpkg-deb -f "$package" Architecture)" = "$architecture"
+            dpkg-deb -f "$package" Package Version Architecture | tee -a ../package-identity.log
+          done
+          tar -tzf ccsdspack-v2.1.0-Generic-arm.tar.gz > ../mcu-contents.log
+          echo "CCSDSPACK_V21_ASSETS:PASS"
+
+      - name: Verify live registry manifests and pull released image
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          token="$(curl --fail --silent --show-error \
+            -u "$GITHUB_ACTOR:$GH_TOKEN" \
+            'https://ghcr.io/token?service=ghcr.io&scope=repository:exospacelabs/ccsdspack:pull' | jq -er .token)"
+          for tag in v2.1.0 latest; do
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+              -D "evidence/$tag.headers" \
+              -o "evidence/$tag.manifest.json" \
+              "https://ghcr.io/v2/exospacelabs/ccsdspack/manifests/$tag"
+            digest="sha256:$(sha256sum "evidence/$tag.manifest.json" | cut -d' ' -f1)"
+            server_digest="$(awk 'tolower($1)=="docker-content-digest:" {gsub(/\r/,"",$2); print $2}' "evidence/$tag.headers")"
+            test "$digest" = "$server_digest"
+            printf '%s %s\n' "$tag" "$digest" | tee -a evidence/registry-digests.log
+            test "$digest" = "$EXPECTED_DIGEST"
+          done
+          docker pull "$GHCR_IMAGE@$EXPECTED_DIGEST"
+          docker image inspect "$GHCR_IMAGE@$EXPECTED_DIGEST" \
+            --format '{{json .RepoDigests}}' | tee evidence/pulled-image-digests.log
+          grep -Fq "$EXPECTED_DIGEST" evidence/pulled-image-digests.log
+          echo "CCSDSPACK_V21_GHCR:PASS"
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2.1.0-publication-verification
+          path: |
+            evidence/*.log
+            evidence/*.manifest.json
+          if-no-files-found: warn
+          retention-days: 30
