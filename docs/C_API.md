@@ -2,11 +2,10 @@
 
 [Documentation index](README.md) | [Raw-buffer C++ adapters](RAW_BUFFERS.md) | [Packages](PACKAGES.md)
 
-CCSDSPack v2.1 provides a **standalone C11 protocol core**. It can be built
+CCSDSPack provides a **standalone C11 protocol core**. It can be built
 without a C++ compiler or runtime, and its public interfaces use caller-owned
 buffers, views, output capacities, explicit result codes, and fixed-size state.
-The C core does not allocate memory internally. That guarantee does **not**
-apply to the optional C++17 Packet/Manager ownership layer.
+The C core uses caller-owned storage throughout; the optional C++17 Packet/Manager layer owns its objects and may allocate.
 
 ## Use from C
 
@@ -49,13 +48,15 @@ target as well. See [Packages](PACKAGES.md) for conditional targets.
 | `error.h` | `ccsds_status_t` values and `ccsds_status_name()` |
 | `primary_header.h` | CCSDS primary-header validation, encode/decode, packed fields, and declared packet size |
 | `crc.h` | Stateful CRC16 update, parameterized CRC16 calculation, and CRC-16/CCITT-FALSE |
-| `packet_view.h` | Bounded, non-owning inspection of one packet and optional CRC16 verification |
+| `packet_view.h` | Bounded packet inspection; v2.2 adds split-input views and parse diagnostics |
 | `packet_encode.h` | Checked packet finalization and encoding to supplied output buffers, including two-part data-field input |
+| `packet_direction.h` | Packet direction definitions |
 | `pus_tc.h`, `pus_tm.h`, `pus.h` | PUS-A/PUS-C TC/TM field codecs and supported tailoring validation |
 | `cuc.h` | Basic numeric CUC configuration, encode/decode, and encoded-size calculation |
 | `segmentation.h` | Packet-count calculation, segment planning, and modulo-16384 sequence utilities |
 | `reassembly.h` | Stateful receive-side application-data reassembly into caller storage |
 | `stream.h` | Packet-by-packet stream walking and optional external synchronization-prefix framing |
+| `stream_receiver.h` (v2.2) | Incremental sync-framed reception using caller scratch storage |
 | `validation.h` | Fixed-capacity named validation checks and sequence/segmentation state |
 
 Include `<ccsdspack/c/ccsdspack.h>` to access the complete public C surface,
@@ -107,7 +108,7 @@ or a configured C++ Packet adapter for that work.
 All buffer views in `ccsds_packet_view_t` alias the caller's input, so they
 must not outlive the input storage or be used after it changes.
 
-## Unified packet validation for contiguous and split inputs
+## Unified packet validation for contiguous and split inputs (v2.2)
 
 The C11 core is the authority for **wire-packet policy**. 
 `ccsds_packet_view_parse()` retains its existing contiguous-buffer API and
@@ -127,7 +128,7 @@ preserves detailed diagnostics for the C++ adapter, which still owns object
 lifetime, application-data vectors and custom secondary-header parsing.
 The original `ccsds_packet_view_parse()` API remains source-compatible.
 
-## Incremental stream reception
+## Incremental stream reception (v2.2)
 
 For chunked UART/DMA input and sync recovery, the allocation-free
 `ccsds_stream_receiver_t` uses caller-owned scratch storage and returns
