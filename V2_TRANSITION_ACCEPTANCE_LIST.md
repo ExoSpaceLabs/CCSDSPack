@@ -71,8 +71,8 @@ Historical acceptance record for v2.1.0, released 25 October 2026. The [v2.2 roa
 - [x] PR #178 merged into main and all four final main workflows passed on the promotion SHA.
 - [x] Annotated `v2.1.0` tag resolves to the approved promotion commit.
 - [x] Tagged Linux publication succeeded; all three release assets present with GitHub-reported SHA-256 digests; both GHCR tag pushes recorded.
-- [ ] Independent download and byte-hash comparison of published assets.
-- [ ] Independent live GHCR manifest/pull verification.
+- [x] Independent download and SHA-256 verification of all published assets (10 December 2026).
+- [x] Independent live GHCR manifest digest verification for both tags and successful image pull by digest (10 December 2026).
 
 The [release publication record](RELEASE_NOTES.md#release-and-publication-evidence) contains the authoritative digests and workflow references. Earlier October 11 qualification belongs to the historical implementation identified above.
 
