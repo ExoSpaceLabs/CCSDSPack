@@ -72,7 +72,15 @@ flowchart LR
 
 The C view is non-owning: buffers must remain valid while spans are used. C++ `Packet` and `Manager` own application-level state and may allocate. The C++ raw-buffer path avoids an intermediate full-packet transport bridge copy but still performs any copying required for ownership.
 
-C11 implements primary-header, packet, PUS and CUC wire rules. The C++ layer manages object state, application-facing diagnostics and custom-header callbacks. The [responsibility matrix](C_CPP_BOUNDARY.md) defines detailed boundaries; the [processing flow](FLOW.md) describes finalization and readback. [Mission tailoring](MISSION_TAILORING.md) defines secondary-header identity and layout selection.
+C11 implements primary-header, packet, PUS and CUC wire rules. The C++ layer manages object state, application-facing diagnostics and custom-header callbacks. The [protocol authority section](#protocol-authority-and-extension-contracts) defines detailed boundaries; the [processing flow](FLOW.md) describes finalization and readback. [Mission tailoring](MISSION_TAILORING.md) defines secondary-header identity and layout selection.
+
+## Protocol authority and extension contracts
+
+C11 owns the checked wire rules. The C++ layer adapts C structures and diagnostics, manages ownership, configuration syntax, custom headers and transactional assignment. Separate public validation requests and object setters are independent operations; codec paths share the authoritative C predicates. Early object-state checks preserve diagnostic precedence and avoid invoking callbacks for rejected inputs.
+
+Protected PUS identifier helpers accept widths 0, 1, 2 and 4 octets. Invalid input leaves void append output unchanged; scalar reads return zero for invalid spans, widths or absent identifiers. Derived callers requiring explicit failure use the checked codec interfaces or validate before using these compatibility helpers.
+
+Protocol changes preserve independent vectors, bounded failure behavior, native C consumers, MCU compatibility and public error contracts. See the [archived boundary audit](archive/README.md) for the implementation history.
 
 ## Build profiles
 
@@ -88,4 +96,4 @@ flowchart TB
 
 `CCSDSPACK_BUILD_CPP=OFF` allows a C-only build without a C++ compiler. `CCSDSPACK_BUILD_MCU=ON` excludes host-only tooling; the optional C++ layer may still be built for the MCU target. The C11 interfaces use caller-owned storage; the C++ layer uses owning containers and objects.
 
-See [v2.2 architecture audit and dispositions](V2_2_ARCHITECTURE_AUDIT.md), [C11/C++ responsibility matrix](C_CPP_BOUNDARY.md), [raw-buffer interfaces](RAW_BUFFERS.md), [PUS tailoring](MISSION_TAILORING.md), [structured validation](VALIDATION.md), [cross-builds](CROSSBUILD.md) and [compliance scope](PUS_CUC_COMPLIANCE.md).
+See [raw-buffer interfaces](RAW_BUFFERS.md), [PUS tailoring](MISSION_TAILORING.md), [structured validation](VALIDATION.md), [cross-builds](CROSSBUILD.md) and [compliance scope](PUS_CUC_COMPLIANCE.md).
