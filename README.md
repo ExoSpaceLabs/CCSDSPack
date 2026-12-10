@@ -15,7 +15,7 @@ CCSDSPack is a C11/C++17 library for CCSDS Space Packet construction, serializat
 
 ## Project status
 
-The current release is [v2.1.0](https://github.com/ExoSpaceLabs/CCSDSPack/releases/tag/v2.1.0). The `develop` branch contains v2.2 development, including incremental C11 stream reception, consolidated protocol validation and improved C++ ownership paths. See the [development roadmap](docs/V2_2_ROADMAP.md) for qualification status.
+This checkout targets v2.2.0, including incremental C11 stream reception, consolidated protocol validation and improved C++ ownership paths. The [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases) identifies published versions; the [development roadmap](docs/V2_2_ROADMAP.md) tracks qualification.
 
 | Branch | Linux | Windows | Robustness |
 | --- | --- | --- | --- |
@@ -46,19 +46,19 @@ See the [Space Packet profile](docs/CCSDS_133_0_B_2_PROFILE.md) for field defini
 Requirements: CMake 3.16+, a C11 compiler and, for the optional C++ layer, a C++17 compiler.
 
 ```bash
-git clone --branch v2.1.0 https://github.com/ExoSpaceLabs/CCSDSPack.git
+git clone https://github.com/ExoSpaceLabs/CCSDSPack.git
 cd CCSDSPack
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cmake --install build --prefix "$PWD/build/install"
 ```
 
-Select `develop` when evaluating the development implementation. For a standalone C11 build, configure with `-DCCSDSPACK_BUILD_CPP=OFF`. For bare-metal targets, configure `CCSDSPACK_BUILD_MCU=ON` with the appropriate toolchain and compiler flags.
+Select an approved release tag or the matching development checkout before configuring the build. For a standalone C11 build, configure with `-DCCSDSPACK_BUILD_CPP=OFF`. For bare-metal targets, configure `CCSDSPACK_BUILD_MCU=ON` with the appropriate toolchain and compiler flags.
 
 Installed CMake targets:
 
 ```cmake
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
+find_package(CCSDSPack 2.2 CONFIG REQUIRED)
 target_link_libraries(c_app PRIVATE ccsdspack::c)
 target_link_libraries(cpp_app PRIVATE ccsdspack::CCSDSPack)
 target_compile_features(cpp_app PRIVATE cxx_std_17)
