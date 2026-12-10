@@ -96,6 +96,38 @@ TM tailoring can store a `ccsds::time::CucTime` numeric coarse/fine counter. The
 
 The application supplies epoch metadata, numeric time values and mission time correlation. See [CUC scope](PUS_CUC_COMPLIANCE.md#numeric-cuc-subset).
 
+## Caller-buffer numeric CUC (v2.2)
+
+For high-rate or MCU-facing paths, C++17 can write basic numeric CUC
+directly into caller-owned storage. Successful bounded encoding uses no heap allocation and delegates to the C11 codec. C++ error construction may allocate diagnostic strings; the direct C11 API uses explicit status codes.
+
+<!-- docs-check: cpp_cuc -->
+```cpp
+#include <CCSDSTime.h>
+#include <array>
+
+int main() {
+  const ccsds::time::CucConfiguration cfg{
+    ccsds::time::Epoch::Ccsds1958Tai,
+    ccsds::time::PFieldMode::Explicit, 4U, 2U
+  };
+  const ccsds::time::CucTime value{0x01020304U, 0xA0B0U};
+  std::array<std::uint8_t, 7U> bytes{};
+  const auto encoded = ccsds::time::serialize(
+    value, cfg, bytes.data(), bytes.size());
+  if (!encoded || encoded.value() != bytes.size()) return 1;
+
+  const auto decoded = ccsds::time::deserialize(
+    bytes.data(), encoded.value(), cfg);
+  if (!decoded || decoded.value() != value) return 2;
+  return 0;
+}
+```
+
+The existing vector-returning `time::serialize(value, cfg)` and
+vector-accepting `time::deserialize(bytes, cfg)` remain supported.
+Both overload families share C11 validation, exact-size and P-field matching rules. See the [CUC compliance scope](PUS_CUC_COMPLIANCE.md#numeric-cuc-subset).
+
 ## Parsing
 
 Select the same PEC mode, CRC parameters and header layout used by the sender. The following function-body fragment receives PUS-C telemetry with the explicit CUC tailoring defined above, default CRC16 parameters and an application-provided `wire` buffer:
