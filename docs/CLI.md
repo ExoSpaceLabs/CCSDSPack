@@ -84,7 +84,7 @@ ccsds_validator --input packets.bin --config template.cfg --verbose
 
 Validator uses bounded Packet parsing followed by `ccsds::Validator`. The template supplies Packet Identification, packet-level PEC, and secondary-header contract.
 
-Named checks can include primary-header/version, Packet Data Length, CRC16, secondary-header presence/direction, segmentation/sequence continuity, Packet Identification, template PEC/header equality, PUS revision/direction/tailoring, reserved/spare fields, TC acknowledgement/source ID, TM destination ID, PUS-A TM subcounter, PUS-C TM time-reference status, and CUC timestamp validity.
+The [validation guide](VALIDATION.md#named-checks) lists the report codes.
 
 Only checks actually performed appear in the report. Malformed wire input can fail during bounded parsing before a structured Packet report exists.
 
@@ -105,4 +105,4 @@ Optional PUS and CUC keys configure only fields/tailoring supported by that conc
 
 See [CONFIG.md](CONFIG.md).
 
-The command-line tools and `ccsds::Config` are hosted-only. The underlying Packet, Manager, PUS, CUC, Result/Error, raw-buffer, and Validator APIs remain available in the C++17 `CCSDS_MCU` library.
+The tools and `ccsds::Config` are hosted interfaces; see [build profiles](ARCHITECTURE.md#build-profiles).
