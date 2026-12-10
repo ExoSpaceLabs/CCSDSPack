@@ -52,18 +52,7 @@ define_secondary_header:bool=false
 | `secondary_header_type` | when enabled | canonical PUS selector or registered custom type |
 | `application_data` | optional | initial application or Idle Packet data |
 
-The Secondary Header Flag is derived from the installed secondary-header object.
-`data_field_size` is the C++ *secondary-header + application-data content
-capacity* (0..65,535 octets), not a claim that the full wire field is legal
-under every CRC policy. The CCSDS 16-bit Packet Data Length field encodes
-**1..65,536 octets including the optional CRC16 trailer**. With packet error
-control disabled the existing C++ limit is 65,535 content octets; with CRC16
-enabled at most 65,534 content octets can fit on the wire. The C11 codec
-supports the full legal 65,536-octet wire data-field range. The C++ subset
-is intentional for v2.2; attempts to exceed either C++ capacity or CCSDS
-wire representation return errors without truncating Packet Data Length.
-See [CCSDS 133.0-B-2 profile](CCSDS_133_0_B_2_PROFILE.md) and
-[v2.2 audit A-12](V2_2_ARCHITECTURE_AUDIT.md).
+The Secondary Header Flag is derived from the installed secondary-header object. `data_field_size` sets the C++ content capacity; the effective wire limit also depends on PEC mode. See the [capacity table](CCSDS_133_0_B_2_PROFILE.md#packet-data-length-and-size).
 
 `Packet::loadFromConfig()` and `Packet::loadFromConfigFile()` stage changes and only replace the live Packet after all requested values, PUS tailoring, content capacity and Idle Packet policy checks succeed. On any failure, existing packet fields, installed secondary header, application data, CRC policy and previously finalized wire state remain unchanged. Configuration loading is a hosted-only operation and does not invoke custom secondary-header update callbacks.
 
@@ -115,7 +104,7 @@ PUS-C TC source ID width is fixed at two octets.
 | `pus_destination_id` | PUS-A/C TM | must fit active width |
 | `pus_time_format` | PUS-A/C TM | `none` or `cuc` |
 
-PUS-C TM destination ID width is fixed at two octets.
+PUS-C TM destination ID width is fixed at two octets. Select time tagging according to the [mission tailoring and compliance requirements](PUS_CUC_COMPLIANCE.md#normative-versus-codec-tailoring-boundary).
 
 ## CUC telemetry time
 

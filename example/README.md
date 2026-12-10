@@ -38,8 +38,8 @@ The `config/` directory contains complete Packet-template configurations for:
 - generic CCSDS packets;
 - PUS-A TC and TM;
 - PUS-C TC;
-- PUS-C TM with and without numeric CUC time.
+- PUS-C TM with numeric CUC time and a timestamp-disabled library layout.
 
-`pus_c_tm.cfg` demonstrates the CCSDS 1958 TAI epoch, an explicit P-field, four coarse octets, and two fine octets. `pus_c_tm_no_time.cfg` demonstrates PUS-C telemetry without a timestamp field.
+`pus_c_tm.cfg` demonstrates the CCSDS 1958 TAI epoch, an explicit P-field, four coarse octets, and two fine octets. `pus_c_tm_no_time.cfg` demonstrates the timestamp-disabled codec option. Select mission-specific time tagging and PEC using the [PUS/CUC compliance baseline](../docs/PUS_CUC_COMPLIANCE.md).
 
 See [`docs/EXAMPLES.md`](../docs/EXAMPLES.md), [`docs/CONFIG.md`](../docs/CONFIG.md), and [`docs/RAW_BUFFERS.md`](../docs/RAW_BUFFERS.md).

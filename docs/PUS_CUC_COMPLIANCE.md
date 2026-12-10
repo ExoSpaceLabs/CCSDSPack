@@ -106,7 +106,7 @@ All 26 public `ValidationCode` entries are traced in `docs/VALIDATION_EVIDENCE.m
 
 ## Robustness
 
-The release CI runs the complete native suite under dedicated Clang AddressSanitizer and UndefinedBehaviorSanitizer jobs. Four bounded libFuzzer targets run with ASan+UBSan for declared-size/primary-header inspection, generic Packet parsing, typed PUS-A/PUS-C parsing, and CUC decode/encode behavior.
+The v2.1 release CI used Clang AddressSanitizer and UndefinedBehaviorSanitizer jobs and four bounded libFuzzer targets. The v2.2 development suite adds incremental stream reception; see [robustness gates](ROBUSTNESS.md) for the current targets and parameters.
 
 The fuzz smoke gate limits generated-input count, input length, per-input timeout, and RSS. This provides repeatable crash, over-read, undefined-behavior, timeout, and bounded-resource evidence. It does not imply that the vector-backed v2 object model is zero-copy or globally heap-free. Detailed settings and assertions are in `docs/ROBUSTNESS.md`.
 
@@ -121,7 +121,7 @@ Historical real-target execution (implementation `3c93e6b`, prior to the MCU API
 - Raspberry Pi 5 / native arm64 installed-package validation completed with `CCSDSPACK_HARDWARE_TEST:PASS` and `CCSDSPACK_AARCH64_TEST:PASS`;
 - physical NUCLEO-H755ZI-Q / Cortex-M7 execution completed with `CCSDSPACK_HARDWARE_TEST:PASS` using the same board-independent acceptance core.
 
-The earlier v2.1.0 candidate `3c93e6b` remains historical. The corrected, frozen v2.1.0 implementation `8d6fe89` **passed hosted CI and fresh native Raspberry Pi 5 and physical STM32H755 acceptance** on 2026-10-25, including 138/138 Pi native tests and all eight physical MCU acceptance sections. Promotion PR #178 is merged and tag `v2.1.0` exists; release assets and GHCR publication were not independently verified in the v2.2 audit. See `V2_HARDWARE_VALIDATION.md`. The current v2.2 `develop` code has separate [dispositioned architecture findings](V2_2_ARCHITECTURE_AUDIT.md) and has not been physically qualified.
+The earlier v2.1.0 candidate `3c93e6b` remains historical. The corrected, frozen v2.1.0 implementation `8d6fe89` **passed hosted CI and fresh native Raspberry Pi 5 and physical STM32H755 acceptance** on 2026-10-25, including 138/138 Pi native tests and all eight physical MCU acceptance sections. See [hardware evidence](V2_HARDWARE_VALIDATION.md) and [release publication](../RELEASE_NOTES.md#release-and-publication-evidence). The current v2.2 `develop` code has separate [dispositioned architecture findings](V2_2_ARCHITECTURE_AUDIT.md) and has not been physically qualified.
 
 
 ## v2.2 refactor evidence and claim control (2026-12-09)

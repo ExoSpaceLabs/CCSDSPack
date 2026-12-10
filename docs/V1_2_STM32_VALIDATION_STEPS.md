@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Close the remaining CCSDSPack v1.2.0 hardware release gate by executing the existing deterministic Cortex-M7 validation suite on the NUCLEO-H755ZI-Q.
+This archived procedure documents the original deterministic Cortex-M7 validation suite for v1.2.0 on the NUCLEO-H755ZI-Q. The final section preserves the historical release workflow.
 
 This validation is limited to the v1.2 CCSDS Space Packet implementation. ECSS PUS revision redesign and integrated PUS validation belong to v2.0.0 and are not part of this run.
 
@@ -31,8 +31,8 @@ For this validation, retain the committed STM32H745 project metadata and sources
 From the repository root:
 
 ```bash
-git switch develop
-git pull --ff-only
+git fetch origin --tags
+git switch --detach v1.2.0
 
 git status --short
 git rev-parse HEAD
@@ -42,7 +42,7 @@ arm-none-eabi-g++ --version | head -n 1
 Acceptance:
 
 - Working tree is clean.
-- The exact `develop` commit SHA is recorded.
+- The exact historical checkout SHA is recorded.
 - The ARM GNU toolchain version is recorded.
 
 ## 2. Build the v1.2 MCU package

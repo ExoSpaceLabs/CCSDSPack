@@ -1,4 +1,13 @@
-# CCSDSPack performance baseline
+# CCSDSPack performance evidence
+
+## Reading this record
+
+The [latest v2.2 repeated hosted disposition](#v22-repeated-hosted-performance-disposition-2026-12-09) is the authoritative pre-freeze timing and allocation summary. It includes three matched campaigns, 15 pairs per scenario and baseline, and 840 paired observations. The [v2.2 roadmap](V2_2_ROADMAP.md) records the qualification gates. Earlier sections preserve the measured baselines and intermediate optimization evidence for their exact source revisions.
+
+- [v2.1 matched release comparison](#final-matched-v20-main-versus-v21-candidate)
+- [v2.2 release-wide pre-freeze comparison](#v22-pre-freeze-release-wide-matched-protocol-campaign-2026-12-09)
+- [v2.2 combined split and segmentation results](#v22-integrated-split-and-segmentation-remediation-2026-12-09)
+
 
 This document records repeatable performance and ownership evidence for the v2.1 C-core
 transition. It is not a promise that hosted-runner wall-clock timings remain numerically

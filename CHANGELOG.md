@@ -8,12 +8,30 @@ SPDX-License-Identifier: Apache-2.0
 All notable changes to CCSDSPack are documented here. Upgrade-specific v1.2-to-v2
 source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 
-## [2.1.0] - tagged (`v2.1.0` verified in repository)
+## Unreleased (v2.2 development)
 
-The v2.1.0 promotion PR #178 is merged into `main`. The tag exists; this
-changelog edit does not independently verify release assets or GHCR images.
-The 2026-10-25 native/physical qualification evidence remains attributed to
-implementation `8d6fe89` in `docs/V2_HARDWARE_VALIDATION.md`.
+### Added
+
+- Allocation-free incremental C11 sync-framed stream receiver with bounded recovery and caller-managed timeouts.
+- Split-input packet views and structured parse diagnostics sharing the contiguous C11 packet policy.
+- Bounded C++ CUC encode/decode, stateless validation and exact Manager count/full-width index APIs.
+- Independent negative, boundary, ownership and failure-transactionality coverage; stream-receiver fuzz target.
+
+### Changed
+
+- Consolidated packet, PUS, CUC, validation and sequence-rule authority in C11; maintained C++ ownership interfaces.
+- Reduced temporary copying in split Packet decoding and Manager segmentation; Validator CRC uses incremental spans.
+- Hardened PUS TM encode/decode, raw DataField setters, Packet finalization and hosted configuration transactionality.
+- Clarified owning C++ capacity limits, callback-free snapshots and legacy saturated count accessors.
+- Reconciled user guides, mission configuration, release evidence and documentation navigation.
+
+### Qualification
+
+The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. This Unreleased section is the source for the next release notes when the candidate is approved.
+
+## [2.1.0] - 2026-10-25
+
+See [release notes and publication evidence](RELEASE_NOTES.md#release-and-publication-evidence) for the tagged assets, CI and qualified implementation identity.
 
 ### Architecture
 

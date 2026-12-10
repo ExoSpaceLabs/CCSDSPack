@@ -4,15 +4,7 @@
 
 CCSDSPack separates generic Space Packet policy from optional PUS secondary-header layout choices. This keeps packet-level concerns such as Packet Type and CRC policy independent from revision-specific PUS fields.
 
-## Ownership model
-
-A complete `ccsds::Packet` owns:
-
-- the CCSDS primary header;
-- packet direction through the primary-header Packet Type;
-- `ccsds::PacketErrorControlMode` and CRC configuration;
-- data-field capacity and application data;
-- the optional secondary-header object.
+## Header identity
 
 PUS identity belongs to the concrete secondary-header type:
 
@@ -25,24 +17,24 @@ PUS identity belongs to the concrete secondary-header type:
 
 Installing a directional secondary header synchronizes the CCSDS Packet Type and Secondary Header Flag. Custom secondary headers are direction-neutral by default and may override `getDirection()` when their own format has an intrinsic direction.
 
-## Packet error control
+## Packet policy
 
-`PacketErrorControlMode::{CRC16,None}` is Packet-level policy and applies uniformly to packets with no secondary header, a custom header, or a PUS header. When CRC16 is selected, the trailer is encoded at the end of the CCSDS Packet Data Field.
+Configure PEC on the enclosing `Packet` as described in the [Space Packet profile](CCSDS_133_0_B_2_PROFILE.md#packet-error-control). Select the mission's checksum, time tagging and padding according to the [PUS/CUC compliance baseline](PUS_CUC_COMPLIANCE.md#normative-versus-codec-tailoring-boundary).
 
-This gives packet error control one source of truth and keeps PUS tailoring limited to PUS wire-layout decisions.
+## Construct a telecommand
 
-## Default PUS construction
-
-PUS headers provide supported codec defaults, not automatic mission compliance. The caller must select the required PEC, time tagging and padding for its mission (see [PUS/CUC compliance](PUS_CUC_COMPLIANCE.md)).
+This function-body fragment constructs a PUS-C telecommand for a mission using the default CRC16 parameters. The application supplies the service-specific payload.
 
 ```cpp
 ccsds::Packet packet;
-packet.setPrimaryHeader(ccsds::PrimaryHeader{
-  0, 0, 0, 0x123, ccsds::UNSEGMENTED, 0, 0});
-
-packet.setSecondaryHeader(
-  std::make_shared<ccsds::pus::rev_c::TcHeader>(
-    17, 1, 0x1234, 0x09));
+packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+if (const auto r = packet.setPrimaryHeader(ccsds::PrimaryHeader{
+      0U, 1U, 0U, 0x123U, ccsds::UNSEGMENTED, 0U, 0U}); !r)
+  return r.error().code();
+if (const auto r = packet.setSecondaryHeader(
+      std::make_shared<ccsds::pus::rev_c::TcHeader>(
+        17U, 1U, 0x1234U, 0x09U)); !r)
+  return r.error().code();
 ```
 
 `rev_c::TcHeader` identifies PUS-C Telecommand directly. PUS-C TC source ID and PUS-C TM destination ID use the fixed two-octet widths of the supported layout.
@@ -90,6 +82,8 @@ tailoring.cuc = {
 };
 ```
 
+The library also supports a timestamp-disabled PUS-C TM layout (`timestampPresent = false`, the codec default). Select the time-tagged layout for ordinary ECSS PUS-C telemetry as described in the compliance baseline.
+
 ## Numeric CUC time
 
 TM tailoring can store a `ccsds::time::CucTime` numeric coarse/fine counter. The supported subset provides:
@@ -100,34 +94,25 @@ TM tailoring can store a `ccsds::time::CucTime` numeric coarse/fine counter. The
 - implicit or explicit basic one-octet P-field;
 - network-byte-order encoding and exact P-field validation.
 
-The codec does not perform UTC/calendar conversion, leap-second processing, agency-epoch definition, or time correlation.
+The application supplies epoch metadata, numeric time values and mission time correlation. See [CUC scope](PUS_CUC_COMPLIANCE.md#numeric-cuc-subset).
 
 ## Parsing
 
-Parsing uses an explicit secondary-header schema. A caller may preinstall a header:
+Select the same PEC mode, CRC parameters and header layout used by the sender. The following function-body fragment receives PUS-C telemetry with the explicit CUC tailoring defined above, default CRC16 parameters and an application-provided `wire` buffer:
 
 ```cpp
 ccsds::Packet packet;
-packet.setSecondaryHeader(
-  std::make_shared<ccsds::pus::rev_c::TmHeader>());
-packet.deserialize(wire);
+packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
+const auto parsed =
+  packet.deserialize<ccsds::pus::rev_c::TmHeader>(wire, tailoring);
+if (!parsed) return parsed.error().code();
 ```
 
-or use typed parsing:
-
-```cpp
-packet.deserialize<ccsds::pus::rev_c::TmHeader>(wire);
-```
-
-Tailoring constructor arguments can be supplied for layouts that enable optional fields. Typed raw pointer-plus-size parsing is available through `ccsds::buffer` with the same model.
+Alternatively, install a concrete header constructed with the same tailoring using `setSecondaryHeader()` before calling `deserialize()`. See [raw buffers](RAW_BUFFERS.md) for pointer-based parsing.
 
 ## Manager and validation
 
-`ccsds::Manager` uses its complete Packet template as the stream contract. The same object therefore carries Packet Identification, packet-level PEC, concrete PUS identity, and optional tailoring.
-
-`ccsds::Validator` checks secondary-header direction, concrete PUS revision/direction, tailoring validity, encoded header size, reserved/spare fields, identifiers, counters, and active CUC timestamp state. Packet-level PEC is checked independently.
-
-See [VALIDATION.md](VALIDATION.md).
+Use the configured Packet as the Manager template for one packet stream. [Structured validation](VALIDATION.md) checks the selected header contract and packet policy.
 
 ## Configuration
 

@@ -20,9 +20,9 @@ if (!report.valid()) {
 }
 ```
 
-Validation is read-only with respect to the Packet and its secondary header. `Validator::validate()` retains sequence-stream state between accepted calls. `Validator::validateStateless()` performs packet/template/PUS checks on a temporary copy without advancing stream state; its report intentionally omits `SequenceFlags` and `SequenceCount`. Manager readback uses this stateless path, while ordered reassembly validates sequence transitions in the C11 reassembly state.
+Validation reads the Packet and its secondary header. `Validator::validate()` maintains sequence-stream state between accepted calls. In v2.2, `validateStateless()` evaluates packet/template/PUS checks on a temporary Validator copy and omits `SequenceFlags` and `SequenceCount`. Manager inspection uses stateless validation; ordered reassembly checks sequence transitions in the local C11 reassembly state.
 
-**v2.2 integration:** A-03 and A-11 were fixed via #202. Validator honors Packet-specific CRC16 parameters; #218 computes over a six-byte stack header, serialized secondary header and borrowed application view using C11 incremental CRC. Manager inspection uses stateless validation. The fixed-capacity report itself remains allocation-free, but custom/PUS secondary-header serialization can allocate. See [architecture audit](V2_2_ARCHITECTURE_AUDIT.md) and [performance evidence](PERFORMANCE.md).
+In v2.2, CRC validation uses the Packet's configured CRC parameters and C11 incremental CRC across the header, secondary header and borrowed application view. Report storage is fixed-capacity; secondary-header serialization may allocate.
 
 ## Validation model
 

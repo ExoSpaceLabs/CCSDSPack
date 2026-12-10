@@ -29,7 +29,7 @@ CCSDSPack exposes three cooperating levels:
 2. Install it with `Manager::setPacketTemplate()`.
 3. Set the per-packet content capacity with `setDataFieldSize()` when segmentation is required.
 4. Submit the application payload with `setApplicationData()`.
-5. Retrieve adjacent packets with `getPacketsBuffer()` or persist them with `write()`.
+5. Retrieve adjacent packets with `getPacketsBuffer()` or persist them with the hosted `write()` API.
 
 Manager emits `UNSEGMENTED` for a single packet or `FIRST_SEGMENT`, zero or more `CONTINUING_SEGMENT`, and `LAST_SEGMENT` for a segmented payload. Automatic sequence count advances per generated packet and wraps modulo 16384.
 
@@ -59,11 +59,13 @@ Named checks provide packet, template, PUS, and sequence diagnostics. Validation
 
 ## Parse a stream with Manager
 
-A configured Manager uses its complete Packet template to parse adjacent packets transactionally. `load()` and `read()` reject malformed framing, truncation, CRC failures, secondary-header contract violations, and mixed Packet Identification values without partially appending a failed input batch.
+A configured Manager uses its complete Packet template to parse adjacent packets transactionally. `load()` and hosted `read()` reject malformed framing, truncation, CRC failures, secondary-header contract violations, and mixed Packet Identification values without partially appending a failed input batch.
 
 For explicit sequence validation, one Validator instance should be used per sequence stream. `clear()` resets it for a new stream.
 
-## Reassemble application data
+## Inspect and reassemble application data
+
+In v2.2, `getTotalPacketsSize()` reports the exact packet count. `getPacketBufferAt(size_t)` and `getApplicationDataBufferAt(size_t)` address the full collection. The legacy `getTotalPackets()` saturates at `UINT16_MAX`; legacy index overloads retain their 16-bit argument.
 
 `getApplicationDataBuffer()` concatenates stored application data in packet order and returns a checked `ResultBuffer`. Inspection uses stateless packet-coherence validation; ordered sequence/segmentation checks occur in the local C11 reassembly state. Repeated inspection does not advance the Manager's retained ingestion Validator state. Random-access `getPacketBufferAtIndex()` validates packet/template coherence without attempting stream sequence checks outside its ordering context. `getPacketsBuffer() const`, `getPacketTemplate()` and indexed packet output use callback-free finalized snapshots: reading a copied packet must not invoke a mutating callback on a secondary header shared with the stored packet. Custom-header derived fields that require a callback must be prepared explicitly before read-style snapshot generation.
 
