@@ -2,6 +2,28 @@
 
 The current hosted disposition is recorded below. [Complete historical benchmark record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/PERFORMANCE.md) preserves every earlier campaign, harness description, source identity and measurement table. Qualification gates are tracked in the [roadmap](V2_2_ROADMAP.md).
 
+## Reproducing matched qualification
+
+Routine Linux CI builds and runs current-version benchmarks. Release qualification uses explicit source identities and repeated matched measurements instead of branch-specific CI steps.
+
+On a clean Linux qualification checkout, set `BASELINE_SHA` to the full approved comparison commit and `CANDIDATE_SHA` to the full checkout commit. The C++ runner preserves the established 21-scenario benchmark source hash and five CPU-pinned baseline/candidate/baseline comparisons; the three direct C11 runners cover 14 scenarios with five paired measurements each.
+
+```bash
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+python3 test/performance/release_wide_perf.py . build/matched-cpp \
+  "$BASELINE_SHA" "$CANDIDATE_SHA"
+bash test/performance/run_matched_pus_tailoring.sh \
+  "$BASELINE_SHA" "$CANDIDATE_SHA" "$PWD/build/matched-c-pus"
+bash test/performance/run_matched_pus_tailoring.sh \
+  "$BASELINE_SHA" "$CANDIDATE_SHA" "$PWD/build/matched-c-packet" \
+  test/performance/packet_preflight_benchmark.c 4
+bash test/performance/run_matched_pus_tailoring.sh \
+  "$BASELINE_SHA" "$CANDIDATE_SHA" "$PWD/build/matched-c-reassembly" \
+  test/performance/reassembly_preflight_benchmark.c 4
+```
+
+Repeat on three independently scheduled runner jobs for the release-wide campaign; retain raw CSV, metadata and source identities. Review any benchmark-source change explicitly before using it as a new matched baseline. Timing dispositions require engineering review, not an unconditional pass threshold.
+
 ## v2.2 repeated hosted performance disposition (2026-12-09)
 
 The documentation-only PR #244 was merged at
