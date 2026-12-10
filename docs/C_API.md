@@ -93,7 +93,7 @@ must not outlive the input storage or be used after it changes.
 
 ## Unified packet validation for contiguous and split inputs (v2.2)
 
-The C11 core is the authority for **wire-packet policy**. 
+The C11 core is the authority for **wire-packet policy**.
 `ccsds_packet_view_parse()` retains its existing contiguous-buffer API and
 permits trailing stream bytes. The new `ccsds_packet_parts_parse()` consumes
 a separate, **exact six-byte primary-header span and exact body span** without
