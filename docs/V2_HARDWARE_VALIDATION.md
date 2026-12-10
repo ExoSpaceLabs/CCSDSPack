@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Exact-source target qualification
 
-The [archived hardware record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/V2_HARDWARE_VALIDATION.md) preserves v2.0 and v2.1 physical results, package/firmware identities and historical procedures. The frozen v2.1 implementation `8d6fe89` passed both targets on 25 October 2026. See [release publication](../RELEASE_NOTES.md#release-and-publication-evidence) for published artifact verification. Use an approved candidate for a new campaign.
+The [archived hardware record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/V2_HARDWARE_VALIDATION.md) preserves v2.0 and v2.1 physical results, package/firmware identities and historical procedures. The frozen v2.1 implementation `8d6fe89` passed both targets on 25 October 2026. See [release publication](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) for published artifact verification. Use an approved candidate for a new campaign.
 
 ### Raspberry Pi 5 / arm64 rerun
 
@@ -47,7 +47,7 @@ directly.
 
 The complete standalone procedure, including the test-only DAS `v0.1.0` pin and expected UART markers, is in [STM32H755 integration](../test/package_tester/stm32h7xx/H755_INTEGRATION.md).
 
-The v2.1 physical harness is a standalone CMake/OpenOCD application. It links
+The physical harness is a standalone CMake/OpenOCD application. It links
 the generated CCSDSPack MCU package with the pinned Device Abstraction Stack
 (DAS), which supplies Cortex-M startup/vector/linker support, board clocking and
 the ST-LINK VCP UART. It does **not** use STM32CubeIDE, STM32 HAL, the Nucleo

@@ -1,6 +1,6 @@
 # CCSDSPack standalone examples
 
-Each example consumes an installed CMake package built from the matching repository checkout. The development suite uses v2.2 implementation behavior (including stateless Manager readback); for v2.1.0 applications, use the examples from the v2.1.0 tag. The minimum package version in CMake remains 2.1 while development retains VERSION 2.1.0. Linking the installed target also verifies exported headers and package configuration.
+Each example consumes an installed CMake package built from the matching repository checkout. The development suite uses v2.2 implementation behavior (including stateless Manager readback); for v2.1.0 applications, use the examples from the v2.1.0 tag. The example suite requires CCSDSPack 2.2 or a compatible later package. Linking the installed target also verifies exported headers and package configuration.
 
 From the **repository root**, build/install the library to a local prefix, then run the installed-package examples:
 

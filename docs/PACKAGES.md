@@ -30,7 +30,7 @@ target_compile_features(my_app PRIVATE cxx_std_17)
 Consumers that require the exact release can use:
 
 ```cmake
-find_package(CCSDSPack 2.1.0 EXACT CONFIG REQUIRED)
+find_package(CCSDSPack 2.2.0 EXACT CONFIG REQUIRED)
 ```
 
 The default hosted package exports both `ccsdspack::c` (the C11 protocol core) and `ccsdspack::CCSDSPack` (the C++17 ownership/convenience layer). A build configured with `CCSDSPACK_BUILD_CPP=OFF` exports **only** `ccsdspack::c` and installs only the standalone C headers. The MCU build exports the static core and, when enabled, the C++17 archive; hosted configuration, file-I/O, and CLI helpers are not MCU library APIs. The internal `exec_utils.h` CLI helper is not part of installed library headers.
