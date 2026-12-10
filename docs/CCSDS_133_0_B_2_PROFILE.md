@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Normative baseline
 
-CCSDSPack v2.1.0 targets **CCSDS 133.0-B-2, Issue 2, June 2020, including Editorial Change 2 of September 2024** for its supported Space Packet PDU profile.
+CCSDSPack targets **CCSDS 133.0-B-2, Issue 2, June 2020, including Editorial Change 2 of September 2024** for its supported Space Packet PDU profile.
 
 The claim covers packet construction, checked serialization, bounded transactional parsing, inspection, sequence-count handling, segmentation support, structured validation, and Manager stream handling for the implemented PDU profile. It does not claim a complete Space Packet Protocol entity, complete abstract service interfaces, transfer frames, routing, COP-1, CFDP, or a completed PICS.
 
@@ -22,7 +22,7 @@ CCSDSPack implements the fixed six-octet primary header:
 - Secondary Header Flag: 1 bit;
 - APID: 11 bits;
 - Sequence Flags: 2 bits;
-- Packet Sequence Count: 14 bits;
+- Packet Sequence Count or TC Packet Name: 14 bits;
 - Packet Data Length: 16 bits.
 
 A directional secondary header exposes `ccsds::PacketDirection`. Installing such a header synchronizes Packet Type with the header direction. Direction-neutral custom headers leave Packet Type under caller control.
@@ -42,7 +42,7 @@ Sequence Flags use the CCSDS values:
 | `10` | last segment |
 | `11` | unsegmented packet |
 
-Manager automatic sequencing advances once per generated packet and wraps modulo 16384. Validator can independently check legal segmentation transitions and sequence-count continuity for one sequence stream.
+The library's Manager and stateful Validator implement the Packet Sequence Count interpretation. Automatic sequencing advances once per generated packet and wraps modulo 16384. CCSDS 133.0-B-2 EC2 §4.1.3.4.3 permits a TC Packet Name as an alternative 14-bit interpretation; applications using names supply the field value and apply their own name semantics. Abstract Octet String service handling is outside the profile; §4.1.3.4.2.3 requires unsegmented flags for that service.
 
 ## Packet Data Length and size
 
@@ -58,7 +58,14 @@ Therefore:
 total packet size = 6 + Packet Data Length + 1
 ```
 
-The **normative** Packet Data Field range is 1 through 65,536 octets, giving a total packet range of 7 through 65,542 octets. The C11 packet codec supports the full field-width range. `Packet::getSerializedSize()` reports the exact size of the current C++ object as `std::size_t`, but the current C++ `DataField` configured capacity is `uint16_t` (maximum 65,535 secondary-header/application octets); the largest standard-legal packet with CRC disabled is therefore not constructible through that C++ convenience layer. The two optional CRC16 trailer bytes additionally count toward the 65,536-octet wire limit; v2.2 explicitly bounds C++ secondary/application content to 65,534 octets when CRC16 is enabled (#208). See [audit A-12](V2_2_ARCHITECTURE_AUDIT.md).
+CCSDS 133.0-B-2 EC2 §§4.1.3.5 and 4.1.4.1 define a 1–65,536 octet Packet Data Field, or 7–65,542 octets including the primary header. The C11 codec supports the full wire range. The owning C++ DataField uses a `uint16_t` content capacity; v2.2 bounds content (secondary header plus application data) as follows:
+
+| PEC mode | Maximum C11 content | Maximum C++ content |
+| --- | ---: | ---: |
+| None | 65,536 | 65,535 |
+| CRC16 | 65,534 | 65,534 |
+
+`Packet::getSerializedSize()` computes the current object's size as `std::size_t`; checked finalization/serialization establishes wire validity. The compatibility accessor `getFullPacketLength()` saturates at `UINT16_MAX`.
 
 ## Secondary headers
 
@@ -80,9 +87,9 @@ CCSDS 133.0-B-2 defines the Space Packet as the Primary Header plus Packet Data 
 CCSDSPack therefore treats error control as explicit Packet-level policy:
 
 - `PacketErrorControlMode::None`: no trailer is reserved;
-- `PacketErrorControlMode::CRC16`: the final two Packet Data Field octets contain CRC-16/CCITT-FALSE.
+- `PacketErrorControlMode::CRC16`: the final two Packet Data Field octets contain a CRC16 calculated with the selected parameters (default CRC-16/CCITT-FALSE).
 
-In CRC16 mode the trailer contributes to Packet Data Length, is encoded most-significant byte first, and is excluded from its own CRC calculation. The CRC covers the six-byte primary header, secondary-header bytes, and application data. Parsing validates the selected CRC mode transactionally.
+In CRC16 mode the trailer contributes to Packet Data Length, is encoded most-significant byte first, and is excluded from its own CRC calculation. The CRC covers the six-byte primary header, secondary-header bytes, and application data. Configure matching mode and CRC parameters at both endpoints. C++ `Packet::setCrcConfig()` selects polynomial, initial register and final XOR; the C APIs accept `ccsds_crc16_config_t`. Parsing validates the selected CRC mode transactionally.
 
 ## Bounded parsing
 
@@ -124,4 +131,4 @@ See [VALIDATION.md](VALIDATION.md).
 
 ## Conformance evidence
 
-The earlier v2.1.0 candidate `3c93e6b` passed 134 native regression tests and target campaigns but is **historical** after MCU API/packaging corrections. The corrected, frozen v2.1.0 implementation `8d6fe89` passed 138/138 native Raspberry Pi 5 tests and all eight physical NUCLEO-H755ZI-Q/Cortex-M7 acceptance sections on 2026-10-25, alongside required hosted checks. The exact source, package and firmware hashes are in [hardware validation](V2_HARDWARE_VALIDATION.md). PR #178 has merged into `main` and tag `v2.1.0` resolves in GitHub; release assets/GHCR were not independently verified here. The v2.2 development tree requires separate [architecture remediation](V2_2_ARCHITECTURE_AUDIT.md) and new physical qualification.
+The [CCSDS compliance matrix](../CCSDS_COMPLIANCE.md) traces the supported requirements to independent tests. See [hardware validation](V2_HARDWARE_VALIDATION.md) for v2.1 target evidence and the [roadmap](V2_2_ROADMAP.md) for v2.2 qualification.
