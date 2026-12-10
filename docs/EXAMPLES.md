@@ -17,22 +17,27 @@ The [README quickstart](../README.md#c-quickstart) shows a checked generic Packe
 For high-rate or MCU-facing paths, C++17 can write basic numeric CUC
 directly into caller-owned storage. Successful bounded encoding uses no heap allocation and delegates to the C11 codec. C++ error construction may allocate diagnostic strings; the direct C11 API uses explicit status codes.
 
+<!-- docs-check: cpp_cuc -->
 ```cpp
 #include <CCSDSTime.h>
 #include <array>
 
-const ccsds::time::CucConfiguration cfg{
-  ccsds::time::Epoch::Ccsds1958Tai,
-  ccsds::time::PFieldMode::Explicit, 4U, 2U
-};
-std::array<std::uint8_t, 7U> bytes{};
-const auto encoded = ccsds::time::serialize(
-  {0x01020304U, 0xA0B0U}, cfg, bytes.data(), bytes.size());
-if (!encoded) return encoded.error().code();
+int main() {
+  const ccsds::time::CucConfiguration cfg{
+    ccsds::time::Epoch::Ccsds1958Tai,
+    ccsds::time::PFieldMode::Explicit, 4U, 2U
+  };
+  const ccsds::time::CucTime value{0x01020304U, 0xA0B0U};
+  std::array<std::uint8_t, 7U> bytes{};
+  const auto encoded = ccsds::time::serialize(
+    value, cfg, bytes.data(), bytes.size());
+  if (!encoded || encoded.value() != bytes.size()) return 1;
 
-const auto decoded = ccsds::time::deserialize(
-  bytes.data(), encoded.value(), cfg);
-if (!decoded) return decoded.error().code();
+  const auto decoded = ccsds::time::deserialize(
+    bytes.data(), encoded.value(), cfg);
+  if (!decoded || decoded.value() != value) return 2;
+  return 0;
+}
 ```
 
 The existing vector-returning `time::serialize(value, cfg)` and
