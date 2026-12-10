@@ -12,6 +12,7 @@ The following immutable repository snapshots preserve the original source identi
 
 - [v2.0/v2.1 hardware campaigns](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/V2_HARDWARE_VALIDATION.md)
 - [v2.1 release acceptance record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/V2_TRANSITION_ACCEPTANCE_LIST.md)
+- [Previous compliance statement](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/COMPLIANCE.md) · [CCSDS matrix](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/CCSDS_COMPLIANCE.md) · [PUS/CUC baseline](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/PUS_CUC_COMPLIANCE.md)
 - [v2.1 release notes](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/RELEASE_NOTES.md)
 - [Historical v1.2 third-party notice](https://github.com/ExoSpaceLabs/CCSDSPack/blob/v1.2.0/Notice.md) (v1.2 STM32 example attribution)
 
