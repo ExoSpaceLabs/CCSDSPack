@@ -31,9 +31,9 @@ Available examples:
 - `pus_c_telecommand`: constructs and parses a PUS-C telecommand using the concrete `rev_c::TcHeader` API;
 - `pus_c_telemetry`: constructs and parses timestamped PUS-C telemetry with numeric CUC time;
 - `raw_buffer_packet`: derives the declared packet size from six primary-header bytes and parses a pointer-plus-size receive buffer;
-- `raw_buffer_manager`: uses raw application/stream buffers and const-reference Manager inspection APIs.
+- `raw_buffer_manager`: uses raw buffers, validated segmentation/reassembly with modulo-16384 rollover, and const-reference Manager inspection.
 
-The raw-buffer examples deliberately consume only the installed public package. Linux and Windows CI build and execute the complete example set.
+The examples check literal wire encodings and reconstructed values through the installed public package. Linux and Windows CI build and execute the complete example set.
 
 The `config/` directory contains complete Packet-template configurations for:
 
