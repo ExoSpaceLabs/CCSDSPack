@@ -31,58 +31,71 @@ buffer, this receiver maintains state across UART/DMA/serial read boundaries.
   is implied.
 - No allocation, filesystem, exceptions, locks or RTOS requirements.
   The caller provides a writable buffer of at least `4 + maximum_packet_size`
-  bytes (minimum 11). The receiver rejects larger declared packets. Views
+  bytes. The minimum capacity is 11 octets with `None` and 12 octets with `CRC16`; the maximum accepted packet size is the smaller of capacity minus four and the wire-format maximum. The receiver rejects larger declared packets. Views
   returned by `feed()` point inside that buffer and become invalid on the
   **next** `feed()`, `resync()` or `reset()`.
 
 ## Example: fragmented UART input
 
+This complete C11 program feeds a fixed framed packet in two chunks, verifies
+the borrowed payload and drains the receiver. The example uses CRC-free
+packets; configure matching CRC parameters for a CRC16 stream. A transport
+can replace the two calls with its UART/DMA chunk delivery.
+
+<!-- docs-check: c_stream_receiver -->
 ```c
+#include <stddef.h>
 #include <stdint.h>
 #include <ccsdspack/c/ccsdspack.h>
 
-static uint8_t packet_storage[4U + 2048U];
-static ccsds_stream_receiver_t receiver;
+int main(void) {
+    uint8_t storage[64U];
+    const uint8_t frame[] = {
+        0x1A, 0xCF, 0xFC, 0x1D, 0x01, 0x23,
+        0xC0, 0x2A, 0x00, 0x02, 0xAA, 0xBB, 0xCC
+    };
+    ccsds_stream_receiver_t receiver;
+    ccsds_packet_view_t view;
+    size_t used = 0U;
+    int ready = 0;
 
-/* Application-supplied, synchronous handler. */
-extern void handle_packet(const ccsds_packet_view_t *packet);
+    if (ccsds_stream_receiver_init(
+            &receiver, storage, sizeof(storage), 0x1ACFFC1DU,
+            CCSDS_PACKET_ERROR_CONTROL_NONE, NULL) != CCSDS_STATUS_OK)
+        return 1;
 
-int setup_receiver(void) {
-    return ccsds_stream_receiver_init(
-        &receiver, packet_storage, sizeof(packet_storage),
-        0x1ACFFC1DU, CCSDS_PACKET_ERROR_CONTROL_CRC16, NULL
-    ) == CCSDS_STATUS_OK;
-}
+    if (ccsds_stream_receiver_feed(
+            &receiver, frame, 5U, &used, &view, &ready) != CCSDS_STATUS_OK
+            || used != 5U || ready)
+        return 2;
 
-int on_uart_data(const uint8_t *chunk, size_t count) {
-    size_t offset = 0U;
-    while (offset < count) {
-        size_t used = 0U;
-        int ready = 0;
-        ccsds_packet_view_t packet;
-        ccsds_status_t status = ccsds_stream_receiver_feed(
-            &receiver, chunk + offset, count - offset,
-            &used, &packet, &ready);
-        if (status != CCSDS_STATUS_OK) return -1;
-        offset += used;
-        if (ready) {
-            /* Process/copy packet here before the next feed() call. */
-            handle_packet(&packet);
-        }
-    }
+    if (ccsds_stream_receiver_feed(
+            &receiver, frame + 5U, sizeof(frame) - 5U,
+            &used, &view, &ready) != CCSDS_STATUS_OK
+            || used != sizeof(frame) - 5U || !ready)
+        return 3;
+
+    /* Process or copy the borrowed view before the next receiver call. */
+    if (view.primary_header.apid != 0x123U || view.data_field.size != 3U
+            || view.data_field.data[0] != 0xAAU
+            || view.data_field.data[1] != 0xBBU
+            || view.data_field.data[2] != 0xCCU)
+        return 4;
+
+    if (ccsds_stream_receiver_feed(
+            &receiver, NULL, 0U, &used, &view, &ready) != CCSDS_STATUS_OK
+            || used != 0U || ready)
+        return 5;
     return 0;
 }
 ```
 
-`handle_packet()` is an application-owned function. It can inspect the
-validated Space Packet view or pass its data field to the mission-specific
-PUS codec; do not retain borrowed pointers after the next feed.
-
-`ccsds_stream_receiver_feed()` returns at most one packet per invocation.
-`consumed_out` precisely identifies the consumed prefix of the supplied
-chunk; remaining input must be resubmitted. Zero-length input with NULL is
-valid and can drain a complete candidate recovered by `resync()`. The output
-packet is untouched unless `ready_out == 1`.
+For arbitrary chunks, advance by `consumed_out` and resubmit any remainder.
+A call can deliver at most one packet and may consume zero bytes while
+delivering a buffered candidate. Process each ready view synchronously.
+Drain with zero-length input until no packet is ready; this also applies
+after timeout-driven resynchronization. The output packet is unchanged
+unless `ready_out == 1`.
 
 ## Recovery and diagnostics
 
@@ -97,10 +110,6 @@ one chunk, noise before a sync word, valid payloads containing an entire
 sync-like framed packet, CRC mismatch followed by recovery, oversized header
 rejection, external timeout/resync recovery and minimum-capacity behavior.
 
-## Integration plan
+## Transport integration
 
-This is the C11 streaming primitive for [issue #38](https://github.com/ExoSpaceLabs/CCSDSPack/issues/38).
-The existing `ccsds_packet_stream_t` ABI and C++ Manager remain unchanged.
-Follow-on work may wrap this receiver for DMA rings or stream transports, but
-transport-dependent interrupts, buffers, clocks and deadlines belong in the
-device-specific integration.
+The application owns transport interrupts, DMA/ring buffers and framing deadlines. After resynchronization, call `feed()` with `NULL` and zero input length until `ready_out` is zero, processing each recovered packet before the next call.

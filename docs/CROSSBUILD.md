@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Packages](PACKAGES.md) | [Structured validation](VALIDATION.md)
 
-CCSDSPack v2.1 has a C11 protocol core with an optional C++17 ownership/convenience layer and supports native hosted systems, aarch64 Linux targets, and bare-metal ARM Cortex-M consumers.
+CCSDSPack has a C11 protocol core with an optional C++17 ownership/convenience layer and supports native hosted systems, aarch64 Linux targets, and bare-metal ARM Cortex-M consumers.
 
 ## aarch64 Linux
 
@@ -70,16 +70,7 @@ cmake --build build-mcu -j
 
 The fixed-capacity/no-allocation guarantee applies to `ValidationReport`; Packet, Manager, PUS, and parsing internals continue to use their documented C++ containers and ownership model.
 
-## Package script
-
-`package.sh` supports:
-
-- `-p, --package-type`: `DEB`, `RPM`, `TGZ`, or `MCU`;
-- `-t, --toolchain`: CMake toolchain file;
-- `-m, --mcu-flags`: flags forwarded to the MCU library and compile/link probe;
-- `-h, --help`: usage.
-
-Artifacts are written under `packages/`.
+See [package generation](PACKAGES.md#package-generation) for script options and output paths.
 
 ## Validation boundary
 

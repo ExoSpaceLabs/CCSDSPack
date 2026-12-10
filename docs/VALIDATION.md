@@ -79,7 +79,7 @@ Only checks that are actually performed are stored. For example, a Packet using 
 
 A Validator represents one sequence-validation stream. When enabled it checks legal segmented/unsegmented transitions, Packet Sequence Count continuity, and modulo-16384 rollover. Sequence state advances only after the enabled checks for a packet pass.
 
-Call `clear()` before using a Validator for an unrelated stream.
+Call `clear()` before using a Validator for an unrelated stream. It clears the sequence state, report and installed Packet template. Reinstall the template for the new stream when template checks are required.
 
 ## Template validation
 
@@ -99,13 +99,6 @@ Wire-level failures can occur before a complete Packet object exists. `deseriali
 
 `Validator` then checks the resulting object and its relationships. The hosted `ccsds_validator` command uses the same Packet parser and Validator implementation rather than a parallel protocol checker.
 
-## Bare-metal build
+## Integration
 
-```bash
-cmake -S . -B build-mcu \
-  -DCCSDSPACK_BUILD_MCU=ON \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/arm-none-eabi.cmake \
-  -DCCSDSPACK_MCU_FLAGS="-fno-exceptions -fno-rtti"
-```
-
-Host-only `ccsds::Config` and command-line tools are excluded from `CCSDS_MCU`; Packet, Manager, PUS codecs/tailoring, CUC time, Result/Error, raw-buffer adapters, `Validator`, `ValidationCode`, and `ValidationReport` remain available.
+See [cross-builds](CROSSBUILD.md) for supported build profiles and [validation evidence](VALIDATION_EVIDENCE.md) for the test matrix.

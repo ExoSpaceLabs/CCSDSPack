@@ -18,7 +18,7 @@ LINK = re.compile(
     r"|^\s*\[[^\]]+\]:\s*(?:<([^>]+)>|([^\s]+))"
 )
 MARKER = re.compile(r"^\s*<!-- docs-check: ([a-z][a-z0-9_]*) -->\s*$")
-REQUIRED = {"c_packet", "cpp_packet", "cpp_cuc"}
+REQUIRED = {"c_packet", "cpp_packet", "cpp_cuc", "c_stream_receiver"}
 
 
 def sections(text):

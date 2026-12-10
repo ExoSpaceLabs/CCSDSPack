@@ -21,7 +21,7 @@ CCSDSPack exposes three cooperating levels:
 
 `Packet::serialize()` performs checked C11 finalization from the **current** mutable header, secondary-header bytes and application data when automatic update is enabled. It may reuse a finalized CRC/length **only** for a secondary-header-free Packet whose mutable Header/DataField/secondary-header accessors have never exposed state and whose Packet setters have not changed values. Otherwise it re-finalizes the current wire bytes. Aliased objects never rely on a cached CRC. `Packet::update()` explicitly finalizes the same current state even when automatic updates are disabled; if enabled, it also runs a pending legacy secondary-header `update(DataField*)` callback. Inspection getters do not finalize hidden state.
 
-`setUpdatePacketEnable(false)` selects **manual/frozen wire mode**: normal `serialize()` does not modify Packet Data Length or CRC, but **rejects** them when they no longer match the current data. A valid parsed packet therefore round-trips without implicit changes. Call `update()` explicitly to re-finalize a modified manual packet. `serializeSnapshot() const` instead produces a **fresh, non-mutating C11 finalized wire view** of the current packet for inspection/readback without executing secondary-header callbacks. This snapshot does not modify the stored Packet CRC/length. The optional callback is stateful and remains a legacy extension hook; it is not protocol authority.
+`setUpdatePacketEnable(false)` selects **manual/frozen wire mode**: normal `serialize()` does not modify Packet Data Length or CRC, but **rejects** them when they no longer match the current data. A valid parsed packet therefore round-trips without implicit changes. Call `update()` explicitly to re-finalize a modified manual packet. `serializeSnapshot() const` instead produces a **fresh, non-mutating C11 finalized byte sequence** of the current packet for inspection/readback without executing secondary-header callbacks. The vector overload returns owned bytes; the pointer overload writes to caller storage. Both preserve the stored Packet CRC/length. The optional callback is stateful and remains a legacy extension hook; it is not protocol authority.
 
 ## Generate a stream
 
@@ -61,7 +61,7 @@ Named checks provide packet, template, PUS, and sequence diagnostics. Validation
 
 A configured Manager uses its complete Packet template to parse adjacent packets transactionally. `load()` and hosted `read()` reject malformed framing, truncation, CRC failures, secondary-header contract violations, and mixed Packet Identification values without partially appending a failed input batch.
 
-For explicit sequence validation, one Validator instance should be used per sequence stream. `clear()` resets it for a new stream.
+For explicit sequence validation, one Validator instance should be used per sequence stream. Use the [Validator lifecycle](VALIDATION.md#stateful-sequence-validation) to reset and configure it for a new stream.
 
 ## Inspect and reassemble application data
 
@@ -71,4 +71,4 @@ In v2.2, `getTotalPacketsSize()` reports the exact packet count. `getPacketBuffe
 
 The optional Manager synchronization pattern is external stream framing and is not part of the CCSDS Space Packet PDU.
 
-See [Examples](EXAMPLES.md) and [Structured validation](VALIDATION.md).
+See [Examples](../example/README.md) and [Structured validation](VALIDATION.md).

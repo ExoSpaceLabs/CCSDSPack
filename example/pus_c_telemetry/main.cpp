@@ -4,6 +4,7 @@
 #include <CCSDSPack.h>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 namespace {
   int fail(const char *operation, const ccsds::Error &error) {
@@ -19,6 +20,8 @@ int main() {
                    ccsds::time::PFieldMode::Implicit, 4U, 0U};
 
   ccsds::Packet packet;
+  // Example mission selects CRC-16/CCITT-FALSE and implicit four-octet CUC.
+  packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
   if (const auto result = packet.setPrimaryHeader(ccsds::PrimaryHeader{
         0U, 1U, 0U, 0x456U, ccsds::UNSEGMENTED, 8U, 0U}); !result) {
     return fail("setPrimaryHeader", result.error());
@@ -37,8 +40,17 @@ int main() {
   if (!wireResult) return fail("serialize", wireResult.error());
   const auto &wire = wireResult.value();
 
+  // Literal wire vector, including the numeric time tag and CRC trailer.
+  const std::vector<std::uint8_t> expected{
+    0x0CU, 0x56U, 0xC0U, 0x08U, 0x00U, 0x0EU,
+    0x25U, 0x03U, 0x19U, 0x00U, 0x07U, 0x01U, 0x02U,
+    0x11U, 0x22U, 0x33U, 0x44U, 0x80U, 0x81U, 0x35U, 0x63U
+  };
+  if (wire != expected) return 1;
+
   // Typed parsing accepts the same optional tailoring when the wire layout needs it.
   ccsds::Packet decoded;
+  decoded.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
   const auto consumed = decoded.deserializeBounded<ccsds::pus::rev_c::TmHeader>(
     wire, tailoring);
   if (!consumed) return fail("deserializeBounded", consumed.error());
@@ -50,7 +62,8 @@ int main() {
       || header->getMessageTypeCounter() != 7U || header->getDestinationId() != 0x0102U
       || header->getTimeReferenceStatus() != 5U
       || header->getTimestamp() != ccsds::time::CucTime{0x11223344U, 0U}
-      || decoded.getDirection() != ccsds::PacketDirection::Telemetry) {
+      || decoded.getDirection() != ccsds::PacketDirection::Telemetry
+      || decoded.getApplicationDataBytes() != std::vector<std::uint8_t>({0x80U, 0x81U})) {
     std::cerr << "PUS-C telemetry did not round-trip\n";
     return 1;
   }

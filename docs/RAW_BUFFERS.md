@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Raw-buffer APIs
 
-[Documentation index](README.md) | [Examples](EXAMPLES.md) | [Error handling](ERROR.md)
+[Documentation index](README.md) | [Examples](../example/README.md) | [Error handling](ERROR.md)
 
 CCSDSPack supports both `std::vector<std::uint8_t>` interfaces and pointer-plus-size interfaces for UART, DMA, SpaceWire, TCP, shared memory, device-driver, and bare-metal buffers.
 
@@ -93,7 +93,7 @@ if (const auto r = manager.load(streamBytes, streamSize); !r)
   return r.error().code();
 ```
 
-The pointer overloads of `setApplicationData()` and `addPacketFromBuffer()` copy the supplied bytes into a temporary vector before the owning workflow. In v2.2, segmentation copies each planned span directly into its destination Packet; the split-buffer Packet parser stages owned content directly from validated spans. Raw DataField setters check pointer validity and content capacity. Manager inspection uses stateless validation (see [validation](VALIDATION.md)).
+The pointer overloads of `setApplicationData()` and `addPacketFromBuffer()` copy the supplied bytes into a temporary vector before the owning workflow. Segmentation copies each planned span into its destination Packet; split-buffer parsing stages owned content from validated spans. See [processing flow](FLOW.md) for inspection and validation behavior.
 
 ## Const Manager views
 

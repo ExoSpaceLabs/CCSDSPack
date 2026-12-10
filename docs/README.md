@@ -13,7 +13,7 @@ Start with the [project README](../README.md) for installation and a C++ quickst
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Components, ownership and build profiles |
 | [C11 API](C_API.md) | Standalone protocol core and caller-owned buffers |
-| [Examples](EXAMPLES.md) · [Installed examples](../example/README.md) | C++ workflows and runnable consumers |
+| [Examples](../example/README.md) | Runnable C11/C++17 consumers and configuration templates |
 | [Packet processing flow](FLOW.md) | Packet and Manager lifecycle |
 | [Raw-buffer APIs](RAW_BUFFERS.md) | Bounded transport interfaces and ownership |
 | [PUS tailoring](MISSION_TAILORING.md) | Concrete headers, mission choices and CUC |
@@ -39,27 +39,13 @@ Start with the [project README](../README.md) for installation and a C++ quickst
 
 - [Contribution and release workflow](../CONTRIBUTING.md)
 - [v2.2 roadmap](V2_2_ROADMAP.md)
-- [C11/C++ responsibility matrix](C_CPP_BOUNDARY.md)
-- [Architecture audit and dispositions](V2_2_ARCHITECTURE_AUDIT.md)
-- [Duplication audit and dispositions](V2_2_DUPLICATION_FINAL_AUDIT.md)
 - [Performance measurements](PERFORMANCE.md) and [robustness gates](ROBUSTNESS.md)
-- [v2 hardware evidence](V2_HARDWARE_VALIDATION.md) and [STM32H755 harness procedure](../test/package_tester/stm32h7xx/H755_INTEGRATION.md)
+- [Exact-source target qualification](V2_HARDWARE_VALIDATION.md) and [STM32H755 harness procedure](../test/package_tester/stm32h7xx/H755_INTEGRATION.md)
 
-## Release and historical records
+## Releases and evidence
 
-- [Changelog](../CHANGELOG.md), [release notes](../RELEASE_NOTES.md) and [v2.1 acceptance record](../V2_TRANSITION_ACCEPTANCE_LIST.md)
-- [v1.2 behavior](V1_2_CURRENT_BEHAVIOUR.md), [v1.2 hardware evidence](V1_2_HARDWARE_VALIDATION.md) and [v1.2 STM32 procedure](V1_2_STM32_VALIDATION_STEPS.md)
+- [Changelog](../CHANGELOG.md) and [release notes](../RELEASE_NOTES.md)
+- [Qualification and historical archive](archive/README.md)
 - [License](../LICENSE) and [notice](../Notice.md)
 
-Historical procedures apply to their recorded source and release. Use the current integration guides for new applications. The Mermaid diagrams in [architecture](ARCHITECTURE.md) are the maintained component model; the legacy architecture drawing under `imgs/` is historical.
-
-## Documentation maintenance
-
-The documentation workflow validates tracked local links and heading fragments, compiles and runs the marked complete C11/C++17 examples against the installed package, and generates the API reference using `VERSION`. Run the same link/example extraction locally with `python3 test/check_docs.py --extract-dir build-docs/examples`. Build the extracted CMake project against the installed package. To generate the reference locally, run from the repository root:
-
-```bash
-export CCSDSPACK_DOC_VERSION="$(bash test/package_tester/read_source_version.sh)"
-doxygen Doxyfile
-```
-
-The generated reference is under `html/html/`. Complete programs use a `docs-check` marker; application-dependent fragments remain illustrative. External URLs are reviewed separately.
+Documentation maintenance follows the [contribution guide](../CONTRIBUTING.md).

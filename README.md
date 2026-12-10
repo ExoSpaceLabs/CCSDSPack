@@ -98,14 +98,7 @@ C applications include `<ccsdspack/c/ccsdspack.h>` and use the explicit status-r
 
 ## Documentation
 
-| Topic | Guide |
-| --- | --- |
-| Packet, Manager and PUS workflows | [Examples](docs/EXAMPLES.md) · [Processing flow](docs/FLOW.md) |
-| PUS and CUC configuration | [Mission tailoring](docs/MISSION_TAILORING.md) · [Configuration](docs/CONFIG.md) |
-| Transport integration | [Raw buffers](docs/RAW_BUFFERS.md) · [Incremental C receiver (v2.2)](docs/STREAM_RECEIVER.md) |
-| Diagnostics | [Structured validation](docs/VALIDATION.md) · [Errors](docs/ERROR.md) |
-| Hosted utilities | [Command-line tools](docs/CLI.md) |
-| Qualification and development | [Documentation index](docs/README.md) |
+Use the [documentation index](docs/README.md) for API, mission configuration, integration and qualification guides. Runnable programs and configuration templates are in the [example catalogue](example/README.md).
 
 ## Standards
 

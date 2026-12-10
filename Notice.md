@@ -1,17 +1,35 @@
 # Notice
 
-This project includes third-party files under:
+CCSDSPack is distributed under [Apache-2.0](LICENSE). The physical STM32H755 validation firmware uses the separately fetched DAS v0.1.0 and STM32CubeH7 CMSIS headers pinned by the [validation runner](test/package_tester/stm32h7xx/run_h755_validation.sh). Their upstream license terms apply to those components; consult the [harness guide](test/package_tester/stm32h7xx/H755_INTEGRATION.md) for dependency identities.
 
-- `test/package_tester/stm32h7xx/`
+## Historical STM32CubeH7 attribution
 
-These files are based on STM32CubeH7 example code from STMicroelectronics
-(notably the UART wake-up example and related project files).
+Earlier releases included STM32CubeH7 UART wake-up example files. The original [v1.2.0 license record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/v1.2.0/test/package_tester/stm32h7xx/LICENSE.md) is preserved below for attribution and provenance.
 
-License for this third-party subtree:
+Copyright 2018 STMicroelectronics.
+All rights reserved.
 
-- Copyright (c) 2018 STMicroelectronics.
-- Redistribution and use in source and binary forms, with or without modification, are permitted under the terms included in:
-  - `test/package_tester/stm32h7xx/LICENSE.md`
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
 
-The STMicroelectronics files are third-party components and are excluded from
-the ExoSpaceLabs copyright/SPDX header updates.
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation and/or
+other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
