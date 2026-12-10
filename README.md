@@ -70,6 +70,7 @@ Choose the target corresponding to the application language. The [package guide]
 
 Construct and parse a generic Space Packet with an explicitly selected CRC policy:
 
+<!-- docs-check: cpp_packet -->
 ```cpp
 #include <CCSDSPack.h>
 
