@@ -1,3 +1,8 @@
+<!--
+Copyright 2025-2026 ExoSpaceLabs
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Exact-source target qualification
 
 The [archived hardware record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/V2_HARDWARE_VALIDATION.md) preserves v2.0 and v2.1 physical results, package/firmware identities and historical procedures. The frozen v2.1 implementation `8d6fe89` passed both targets on 25 October 2026. See [release publication](../RELEASE_NOTES.md#release-and-publication-evidence) for published artifact verification. Use an approved candidate for a new campaign.
