@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(ccsdspack_h755_validation LANGUAGES C CXX)
 
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
+include("${CMAKE_CURRENT_LIST_DIR}/../RequireSourceVersion.cmake")
 find_package(DAS 0.1 CONFIG REQUIRED)
 
 if(NOT TARGET ccsdspack::CCSDSPack)
