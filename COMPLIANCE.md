@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Baseline and scope
 
-The published v2.1.0 release implements the following documented profiles. v2.2 development retains these normative boundaries; its qualification status is tracked in the [roadmap](docs/V2_2_ROADMAP.md).
+The v2.2.0 candidate implements the following documented profiles, retaining the normative scope of v2.1.0. Qualification status is tracked in the [roadmap](docs/V2_2_ROADMAP.md).
 
 | Standard | Supported scope | Requirement and evidence reference |
 | --- | --- | --- |
@@ -26,6 +26,6 @@ The implemented profiles exclude complete abstract Packet/Octet String Services,
 
 Independent fixed vectors, negative fixtures and named validation checks establish the supported behavior. Round trips complement, rather than replace, independent wire evidence. [PUS-C independent evidence](docs/PUS_C_EVIDENCE.md) and [validation evidence](docs/VALIDATION_EVIDENCE.md) provide the focused matrices.
 
-The v2.1.0 [release record](RELEASE_NOTES.md#release-and-publication-evidence) identifies the qualified implementation, approved promotion, CI and published artifacts. v2.2 hosted qualification and remaining target gates are recorded in the [roadmap](docs/V2_2_ROADMAP.md); [robustness](docs/ROBUSTNESS.md), [performance](docs/PERFORMANCE.md) and [qualification archives](docs/archive/README.md) maintain the corresponding evidence. Historical target results apply to their recorded source and build identities.
+The v2.1.0 [release record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) identifies the qualified implementation, approved promotion, CI and published artifacts. v2.2 hosted qualification and remaining target gates are recorded in the [roadmap](docs/V2_2_ROADMAP.md); [robustness](docs/ROBUSTNESS.md), [performance](docs/PERFORMANCE.md) and [qualification archives](docs/archive/README.md) maintain the corresponding evidence. Historical target results apply to their recorded source and build identities.
 
 Changes to wire semantics or claim boundaries require the corresponding normative references, independent evidence and qualification updates under the [contribution workflow](CONTRIBUTING.md).
