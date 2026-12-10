@@ -157,15 +157,20 @@ target_link_libraries(c_app PRIVATE ccsdspack::c)
 target_link_libraries(cpp_app PRIVATE ccsdspack::CCSDSPack)
 ```
 
-## Release acceptance and evidence status
+## Release and publication evidence
 
-The October 11 physical/native PASS evidence belongs only to historical implementation `3c93e6b`. New Pi 5 and STM32H755 PASS results on frozen implementation `8d6fe89` were accepted into `docs/V2_HARDWARE_VALIDATION.md`, with exact package, library and firmware hashes.
+The frozen implementation `8d6fe89a946fafd2be0d48917aa77fe473f89ecf` passed native Raspberry Pi 5 and physical STM32H755 qualification on 25 October 2026. Source, package, library and firmware identities are recorded in [hardware evidence](docs/V2_HARDWARE_VALIDATION.md).
 
-The formerly pending promotion through PR #178 is **complete**, and GitHub resolves tag `v2.1.0`. This document does **not** independently verify GitHub Release asset hashes or GHCR `v2.1.0` / `latest` publication. Historical qualification is not evidence for v2.2 source changes; see [v2.2 architecture audit](docs/V2_2_ARCHITECTURE_AUDIT.md) for currently blocked release gates.
-## Release control
+Promotion PR #178 merged at `92a345e71a6f85c07683126d9789973a4cf76937`. The diff from the qualified implementation contains six Markdown files. Final main CI passed: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/40196365818), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/40196365733), [Robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/40196365735) and [Doxygen](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/40196365691). Annotated tag `v2.1.0` points to the promotion commit.
 
-```text
-develop (all CI + hardware validation) -> main (approved only) -> final main CI -> tag v2.1.0
-```
+The [tagged publication workflow](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/40196549442) uploaded the packages and published both GHCR tags on 25 October 2026. GitHub reports the following asset digests:
 
-Published artifact and image verification should be attributed to the actual tagged workflow; do not infer it merely from the presence of tag `v2.1.0`.
+| Asset | SHA-256 (GitHub metadata) |
+| --- | --- |
+| `ccsdspack-v2.1.0-Generic-arm.tar.gz` | `e0933f678e5f2410c780f1100acd5995bab23716d3eeaffb13bdcccaaca644c5` |
+| `ccsdspack-v2.1.0-Linux-arm64.deb` | `6b851a7084b3b1e9d16d4db2a382fe5c8317a993814e0802fb543bd75e090280` |
+| `ccsdspack-v2.1.0-Linux-x86_64.deb` | `3262f1d03a6db031fecdc0e2caba912ab43d042e8425727bd4d9f2fb50f7d377` |
+
+The publication log records both `ghcr.io/exospacelabs/ccsdspack:v2.1.0` and `:latest` at digest `sha256:a3ec7ef88036d1bc49fdd4224f164567a98cfb1aee2a2212569ffc04bedca474` at publication time. These are repository-reported digests and historical push records; independent asset-byte hashing and current registry manifest verification remain separate checks. Published package hashes and hardware-campaign package hashes identify distinct builds.
+
+See the [acceptance record](V2_TRANSITION_ACCEPTANCE_LIST.md) and [release control](CONTRIBUTING.md) for the corresponding gates. The [v2.2 roadmap](docs/V2_2_ROADMAP.md) tracks the next qualification campaign.
