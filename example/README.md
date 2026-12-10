@@ -22,6 +22,8 @@ Build one example by directory name:
 
 The installation-prefix argument is optional when `CCSDSPACK_PREFIX` or `CMAKE_PREFIX_PATH` already identifies the package. Builds are written under `build/examples/<selection>` by default; `CCSDSPACK_EXAMPLE_BUILD_DIR` overrides that root.
 
+The PUS programs demonstrate secondary-header codecs with illustrative application bytes, not complete ECSS service-message payloads. Select mission-specific PEC, time and layout parameters before integrating a service.
+
 Available examples:
 
 - `basic_packet`: constructs and parses a generic CRC-free Space Packet with the vector API;
@@ -42,4 +44,4 @@ The `config/` directory contains complete Packet-template configurations for:
 
 `pus_c_tm.cfg` demonstrates the CCSDS 1958 TAI epoch, an explicit P-field, four coarse octets, and two fine octets. `pus_c_tm_no_time.cfg` demonstrates the timestamp-disabled codec option. Select mission-specific time tagging and PEC using the [PUS/CUC compliance baseline](../docs/PUS_CUC_COMPLIANCE.md).
 
-See [`docs/EXAMPLES.md`](../docs/EXAMPLES.md), [`docs/CONFIG.md`](../docs/CONFIG.md), and [`docs/RAW_BUFFERS.md`](../docs/RAW_BUFFERS.md).
+See [C11 packet inspection](../docs/C_API.md#parse-one-packet-without-copying), [numeric CUC](../docs/MISSION_TAILORING.md#caller-buffer-numeric-cuc-v22), [incremental receiver](../docs/STREAM_RECEIVER.md), [configuration](../docs/CONFIG.md) and [raw buffers](../docs/RAW_BUFFERS.md).
