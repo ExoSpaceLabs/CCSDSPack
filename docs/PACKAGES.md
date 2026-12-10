@@ -45,23 +45,9 @@ sudo dpkg -i packages/ccsdspack-v<version>-Linux-<architecture>.deb
 
 Packages that include `CCSDSPack_tester` install **eight explicitly whitelisted committed fixtures**: `test_config.cfg`, `templatePacket.bin`, and six independent CCSDS golden-vector `.hex` files. The tester also generates round-trip files at runtime; those are not distributed in the package. The old v1 `test_resources/config.cfg` (PVN=1, obsolete secondary-header claim) was retired in v2.2 development. These fixtures are not runtime dependencies of the library or CLI tools.
 
-## arm64 validation
+## Target validation
 
-A native 64-bit Raspberry Pi or equivalent arm64 target can build and validate the current source tree in one command:
-
-```bash
-bash test/package_tester/run_aarch64_validation.sh
-```
-
-The lower-level `aarch64_validate.sh <package.deb>` entry point remains available when an already-built package must be qualified directly.
-
-Successful full-run evidence ends with:
-
-```text
-CCSDSPACK_HARDWARE_TEST:PASS
-CCSDSPACK_AARCH64_TEST:PASS
-CCSDSPACK_AARCH64_RUNNER:PASS
-```
+Use the [exact-source qualification procedure](V2_HARDWARE_VALIDATION.md) for native arm64 and physical Cortex-M7 acceptance.
 
 ## Bare-metal package
 
