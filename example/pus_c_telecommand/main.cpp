@@ -4,6 +4,7 @@
 #include <CCSDSPack.h>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 namespace {
   int fail(const char *operation, const ccsds::Error &error) {
@@ -14,6 +15,8 @@ namespace {
 
 int main() {
   ccsds::Packet packet;
+  // Example mission selects CRC-16/CCITT-FALSE as its packet checksum.
+  packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
   if (const auto result = packet.setPrimaryHeader(ccsds::PrimaryHeader{
         0U, 0U, 0U, 0x123U, ccsds::UNSEGMENTED, 7U, 0U}); !result) {
     return fail("setPrimaryHeader", result.error());
@@ -34,8 +37,16 @@ int main() {
   if (!wireResult) return fail("serialize", wireResult.error());
   const auto &wire = wireResult.value();
 
-  // Default PUS-C TC tailoring requires no prior profile/header setup.
+  // Literal Space Packet and PUS-C header vector; application bytes are illustrative.
+  const std::vector<std::uint8_t> expected{
+    0x19U, 0x23U, 0xC0U, 0x07U, 0x00U, 0x08U,
+    0x29U, 0x11U, 0x01U, 0x12U, 0x34U, 0x60U, 0x70U, 0xFEU, 0xB9U
+  };
+  if (wire != expected) return 1;
+
+  // Match the transmitting endpoint's PEC and concrete header layout.
   ccsds::Packet decoded;
+  decoded.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
   const auto consumed = decoded.deserializeBounded<ccsds::pus::rev_c::TcHeader>(wire);
   if (!consumed) return fail("deserializeBounded", consumed.error());
 
@@ -44,7 +55,8 @@ int main() {
   if (consumed.value() != wire.size() || !header
       || header->getServiceType() != 17U || header->getServiceSubtype() != 1U
       || header->getSourceId() != 0x1234U || header->getAcknowledgementFlags() != 0x09U
-      || decoded.getDirection() != ccsds::PacketDirection::Telecommand) {
+      || decoded.getDirection() != ccsds::PacketDirection::Telecommand
+      || decoded.getApplicationDataBytes() != std::vector<std::uint8_t>({0x60U, 0x70U})) {
     std::cerr << "PUS-C telecommand did not round-trip\n";
     return 1;
   }
