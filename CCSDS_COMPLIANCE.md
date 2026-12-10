@@ -114,9 +114,9 @@ The v2.1.0 release is supported by:
 - Ubuntu 22.04 package/cross-build generation;
 - Cortex-M compile/link coverage of Packet, PUS, raw-buffer, and Validator APIs;
 - dedicated Clang ASan and UBSan native-suite jobs;
-- bounded four-target libFuzzer smoke CI under ASan+UBSan.
+- bounded four-target libFuzzer smoke CI under ASan+UBSan for v2.1; the [v2.2 robustness guide](docs/ROBUSTNESS.md) covers the fifth receiver target.
 
-The frozen v2.1.0 implementation `8d6fe89` **passed Raspberry Pi 5/native arm64 and physical NUCLEO-H755ZI-Q/Cortex-M7 qualification on 2026-10-25**, including 138/138 Pi native tests and all eight MCU acceptance sections. Exact source/package/ELF evidence is in `docs/V2_HARDWARE_VALIDATION.md`. Earlier PASS evidence for `3c93e6b` remains historical. Promotion PR #178 has merged into `main`; tag `v2.1.0` resolves in GitHub. This audit has not verified release assets or GHCR publication. The post-v2.1 `develop` tree requires independent v2.2 qualification according to the [roadmap](docs/V2_2_ROADMAP.md).
+The frozen v2.1.0 implementation `8d6fe89` **passed Raspberry Pi 5/native arm64 and physical NUCLEO-H755ZI-Q/Cortex-M7 qualification on 2026-10-25**, including 138/138 Pi native tests and all eight MCU acceptance sections. Exact source/package/ELF evidence is in `docs/V2_HARDWARE_VALIDATION.md`. Earlier PASS evidence for `3c93e6b` remains historical. The [release publication record](RELEASE_NOTES.md#release-and-publication-evidence) identifies the tagged source and published assets. The post-v2.1 `develop` tree requires independent v2.2 qualification according to the [roadmap](docs/V2_2_ROADMAP.md).
 
 ## Change control
 
