@@ -5,25 +5,13 @@
 CCSDSPack provides a **standalone C11 protocol core**. It can be built
 without a C++ compiler or runtime, and its public interfaces use caller-owned
 buffers, views, output capacities, explicit result codes, and fixed-size state.
-The C core uses caller-owned storage throughout; the optional C++17 Packet/Manager layer owns its objects and may allocate.
+The optional C++17 Packet/Manager layer owns its objects and may allocate.
 
 ## Use from C
 
 ```cmake
 find_package(CCSDSPack 2.1 CONFIG REQUIRED)
 target_link_libraries(my_c_app PRIVATE ccsdspack::c)
-```
-
-```c
-#include <ccsdspack/c/ccsdspack.h>
-
-uint8_t bytes[] = {0x01, 0x02, 0x03};
-uint16_t crc = 0;
-ccsds_status_t status =
-    ccsds_crc16_ccitt_false(bytes, sizeof bytes, &crc);
-if (status != CCSDS_STATUS_OK) {
-    /* Handle the explicit error before using crc. */
-}
 ```
 
 To build only the C target from source:
@@ -98,12 +86,7 @@ int main(void) {
 }
 ```
 
-`ccsds_packet_declared_size()` inspects the primary header's declared size,
-not the full body. The bounded packet-view parser checks packet boundaries,
-version-zero policy, the selected packet-level error-control mode and
-structural Idle Packet constraints. It does **not** interpret or validate
-custom/PUS secondary-header fields; applications use the dedicated PUS codecs
-or a configured C++ Packet adapter for that work.
+`ccsds_packet_declared_size()` reads the declared size from the primary header. The bounded packet-view parser checks packet boundaries, version-zero policy, selected PEC and structural Idle Packet constraints. Use dedicated PUS codecs or a configured C++ Packet adapter to interpret secondary-header fields.
 
 All buffer views in `ccsds_packet_view_t` alias the caller's input, so they
 must not outlive the input storage or be used after it changes.
@@ -117,8 +100,7 @@ a separate, **exact six-byte primary-header span and exact body span** without
 joining them into a temporary buffer. CRC16 is checked incrementally across
 the two spans, with configured polynomial, initial and final XOR values.
 Returned `ccsds_packet_parts_view_t` fields alias their respective
-caller-owned spans. Unlike a contiguous packet view, no whole-packet pointer
-is exposed. All output views remain untouched when validation fails.
+caller-owned spans. The split result exposes the separate validated spans. On validation failure, output views retain their prior state.
 
 `ccsds_packet_view_parse_ex()` adds optional structured
 `ccsds_packet_parse_reason_t` diagnostics to the established contiguous API.
@@ -143,13 +125,8 @@ The existing `ccsds_packet_stream_t` still walks already-contiguous buffers.
   report errors for invalid sizes/capacities rather than allocating storage.
 - The byte-order helpers themselves operate on supplied pointers and require
   callers to ensure the referenced buffer contains enough bytes.
-- PUS support covers the documented **secondary-header layouts**, not PUS
-  service implementations. Packet error control is optional CCSDSPack policy
-  inside the Packet Data Field, not a third CCSDS Space Packet field.
-- CUC operates on numeric coarse/fine values; calendar/UTC/leap-second
-  conversion and mission time correlation are outside scope.
-- The standalone C API does not expose hosted configuration files, CLI tools,
-  or the owning C++ `Packet`/`Manager` classes.
+- Use the PUS codecs for secondary-header layouts and the CUC codec for numeric coarse/fine values. The linked compliance guides define the supported profiles.
+- Hosted configuration, CLI and owning Packet/Manager workflows are supplied by the optional C++ layer.
 
 See [Space Packet profile](CCSDS_133_0_B_2_PROFILE.md),
 [PUS/CUC scope](PUS_CUC_COMPLIANCE.md), and
