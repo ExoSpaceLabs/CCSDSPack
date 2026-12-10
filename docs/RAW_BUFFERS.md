@@ -11,7 +11,9 @@ CCSDSPack supports both `std::vector<std::uint8_t>` interfaces and pointer-plus-
 
 ## Implementation boundary
 
-In v2.1.0, bounded raw packet parsing is pointer-native. The C packet view validates framing, declared length, optional CRC16, and packet policy directly over caller-owned input; the C++ `Packet` adapter then copies only state it must own. Manager stream walking also operates over non-owning C views rather than materializing the unconsumed tail on every packet.
+Bounded raw Packet parsing is pointer-native. The C packet view validates framing, declared length, optional CRC16, and packet policy directly over caller-owned input; the C++ `Packet` adapter then copies only state it must own. Manager::load(pointer, size) walks non-owning C views and stages the resulting owned packets.
+
+The snippets below are function-body fragments; input arrays, lengths and any configured Manager are supplied by the application. Select matching PEC parameters and header tailoring for the wire stream.
 
 ## Declared packet size
 
@@ -33,6 +35,7 @@ packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
 
 const auto consumed = ccsds::buffer::deserializeBounded(
   packet, rxBuffer, receivedBytes);
+if (!consumed) return consumed.error().code();
 ```
 
 The Packet error-control mode must match the expected wire stream.
@@ -41,12 +44,14 @@ The Packet error-control mode must match the expected wire stream.
 
 ```cpp
 ccsds::Packet packet;
+packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
 const auto consumed =
   ccsds::buffer::deserializeBounded<ccsds::pus::rev_c::TcHeader>(
     packet, rxBuffer, receivedBytes);
+if (!consumed) return consumed.error().code();
 ```
 
-Optional tailoring can be passed as a constructor argument:
+Optional tailoring can be passed as a constructor argument. This example uses a CRC16 stream with a four-octet implicit CUC timestamp:
 
 ```cpp
 ccsds::pus::rev_c::TmTailoring tailoring;
@@ -57,9 +62,12 @@ tailoring.cuc = {
   4, 0
 };
 
+ccsds::Packet packet;
+packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::CRC16);
 const auto consumed =
   ccsds::buffer::deserializeBounded<ccsds::pus::rev_c::TmHeader>(
     packet, rxBuffer, receivedBytes, tailoring);
+if (!consumed) return consumed.error().code();
 ```
 
 The parser validates the concrete header direction against the CCSDS Packet Type. Runtime string selectors remain available for dynamic/configuration-driven parsing. Variable-length custom and opaque headers can supply an explicit header byte count.
@@ -69,12 +77,16 @@ The parser validates the concrete header direction against the CCSDS Packet Type
 The Manager Packet template is the stream contract, including Packet Identification, packet-level PEC, secondary-header type, and PUS tailoring.
 
 ```cpp
-manager.setApplicationData(payload, payloadSize);
-manager.addPacketFromBuffer(packetBytes, packetSize);
-manager.load(streamBytes, streamSize);
+if (const auto r = manager.setApplicationData(payload, payloadSize); !r)
+  return r.error().code();
+// Alternatively, ingest a single packet or a complete stream:
+if (const auto r = manager.addPacketFromBuffer(packetBytes, packetSize); !r)
+  return r.error().code();
+if (const auto r = manager.load(streamBytes, streamSize); !r)
+  return r.error().code();
 ```
 
-These overloads are intended to preserve the identifier, sequence, CRC, secondary-header, transactional-load, and synchronization-pattern behavior of vector paths. **v2.2 audit caution:** a direct `DataField::setSecondaryHeader(pointer,size,type)` overload lacks null/overflow guards (A-02), and Manager read-style operations may mutate persistent sequence-validation state (A-03). See [architecture audit](V2_2_ARCHITECTURE_AUDIT.md); the existing hosted CI does not establish these negative cases.
+The pointer overloads of `setApplicationData()` and `addPacketFromBuffer()` copy the supplied bytes into a temporary vector before the owning workflow. In v2.2, segmentation copies each planned span directly into its destination Packet; the split-buffer Packet parser stages owned content directly from validated spans. Raw DataField setters check pointer validity and content capacity. Manager inspection uses stateless validation (see [validation](VALIDATION.md)).
 
 ## Const Manager views
 
