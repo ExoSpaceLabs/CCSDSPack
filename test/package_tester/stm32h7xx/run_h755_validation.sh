@@ -24,7 +24,7 @@ usage() {
   cat <<'USAGE'
 Usage:
   test/package_tester/stm32h7xx/run_h755_validation.sh \
-    --package /path/to/ccsdspack-v2.1.0-Generic-arm.tar.gz [options]
+    --package /path/to/ccsdspack-v<version>-Generic-arm.tar.gz [options]
 
 Required:
   --package FILE       CCSDSPack MCU package to link and execute.
