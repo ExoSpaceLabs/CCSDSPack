@@ -37,10 +37,7 @@ if (!decoded) return decoded.error().code();
 
 The existing vector-returning `time::serialize(value, cfg)` and
 vector-accepting `time::deserialize(bytes, cfg)` remain supported.
-The two overload families preserve the same C11 validation, exact-size
-and P-field matching rules; they differ only in data ownership and
-error/return adaptation. Supported scope is CCSDS 301.0-B-4,
-sections 3.2.1–3.2.2, basic numeric CUC (no extended P-field).
+Both overload families share C11 validation, exact-size and P-field matching rules. See the [CUC compliance scope](PUS_CUC_COMPLIANCE.md#numeric-cuc-subset).
 
 ## PUS-C telemetry with CUC
 
