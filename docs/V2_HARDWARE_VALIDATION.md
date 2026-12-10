@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 This page records physical-target and native-target release evidence for CCSDSPack v2 releases. Hardware execution complements hosted CI and package/cross-build evidence; it does not extend the documented compliance scope beyond the supported CCSDS Space Packet PDU, PUS, CUC, and mission-tailoring profiles.
 
-**Status update (2026-11-13):** promotion PR #178 merged to `main`, and GitHub resolves tag `v2.1.0`. References below to a *next* approval/promotion gate are preserved as part of the original 2026-10-25 campaign record, not current open steps. Release assets/GHCR images were not independently verified in the v2.2 audit. The current v2.2 `develop` source has [separate architecture and release dispositions](V2_2_ARCHITECTURE_AUDIT.md) and **no physical qualification claim**.
+The v2.1 release was qualified on 25 October 2026 and published from the reviewed promotion commit. See [release publication](../RELEASE_NOTES.md#release-and-publication-evidence). The [v2.2 roadmap](V2_2_ROADMAP.md) defines the pending target qualification for the development implementation.
 
 
 ## v2.1.0 validation evidence
@@ -18,7 +18,7 @@ This page records physical-target and native-target release evidence for CCSDSPa
 
 **Qualification status (2026-10-25):** Post-audit hosted Linux, Windows, Doxygen and robustness CI passed on the final implementation commit `8d6fe89a946fafd2be0d48917aa77fe473f89ecf`. Native Raspberry Pi 5 arm64 qualification **passed on that exact commit** (138/138 regression tests) and physical STM32H755 Cortex-M7 qualification **passed on the same implementation commit**, with DAS v0.1.0 pinned only to the test harness. The October 11 Pi/H755 results below remain historical evidence only for `3c93e6b79d3d97ff3003682804c120f38672e229`.
 
-### Current v2.1.0 qualification candidate (2026-10-25)
+### Final v2.1.0 qualification (2026-10-25)
 
 **Frozen implementation and hardware-harness source commit:** `8d6fe89a946fafd2be0d48917aa77fe473f89ecf` (branch `develop`). Later evidence-only documentation commits do not change the qualified implementation; verify their diff against this exact SHA before promotion.
 
@@ -57,7 +57,7 @@ This page records physical-target and native-target release evidence for CCSDSPa
 - **Non-blocking diagnostics:** the existing ARM GCC `-fno-rtti` warnings for C units and STM32H7 OpenOCD `mem2array` examine/reset warnings appeared; they did not prevent flash verification or execution.
 - Complete evidence retained from the run: `build/h755-validation/logs/{metadata,uart,openocd,size}.log`, `logs/elf.sha256`, and `firmware/ccsdspack_h755_validation.{elf,map}`; provided build transcript and standalone logs were cross-checked.
 
-**Candidate acceptance: PASS on both Raspberry Pi 5 and physical STM32H755.** Next gate: review this **evidence-only** documentation update, then promote approved `develop` through PR #178 to `main` for final CI, automatic `v2.1.0` tagging, packaging and publication verification. No qualified implementation, CMake, header, or harness changes are authorized during promotion.
+**Candidate acceptance: PASS on both Raspberry Pi 5 and physical STM32H755.** The subsequent reviewed promotion #178 and tagged publication are recorded in the release notes.
 
 
 
@@ -113,11 +113,13 @@ Both physical/native campaigns completed successfully using **exactly the same s
 
 ### Raspberry Pi 5 / arm64 rerun
 
-For a future rerun from a clean native arm64 checkout:
+For a new qualification, prepare a clean checkout of the explicitly approved implementation SHA on native arm64. Set `CANDIDATE_SHA` to that full SHA in the shell before proceeding:
 
 ```bash
-git switch develop
-git pull --ff-only origin develop
+git fetch origin
+git switch --detach "$CANDIDATE_SHA"
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
 bash test/package_tester/run_aarch64_validation.sh
 ```
 
@@ -155,7 +157,7 @@ the generated CCSDSPack MCU package with the pinned Device Abstraction Stack
 the ST-LINK VCP UART. It does **not** use STM32CubeIDE, STM32 HAL, the Nucleo
 BSP, generated vendor makefiles, or a CM4 companion project.
 
-For a future physical rerun, generate the MCU package from the exact source commit being qualified:
+For a future physical qualification, use the same clean, detached candidate SHA as the native campaign. Generate the MCU package from that checkout:
 
 ```bash
 ./package.sh \
@@ -164,12 +166,15 @@ For a future physical rerun, generate the MCU package from the exact source comm
   -m "-fno-exceptions -fno-rtti -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard"
 ```
 
-Execute the complete build/flash/UART acceptance flow with:
+Execute the build/flash/UART flow using the package matching the candidate's `VERSION`:
 
 ```bash
+VERSION=$(tr -d '[:space:]' < VERSION)
+PACKAGE="packages/ccsdspack-v${VERSION}-Generic-arm.tar.gz"
+sha256sum "$PACKAGE"
 bash test/package_tester/stm32h7xx/run_h755_validation.sh \
-  --package packages/ccsdspack-v2.1.0-Generic-arm.tar.gz \
-  --source-sha <candidate-sha>
+  --package "$PACKAGE" \
+  --source-sha "$CANDIDATE_SHA"
 ```
 
 The runner pins DAS and the minimal STM32 CMSIS source revision, builds the
