@@ -58,13 +58,13 @@ The optional CCSDSPack CRC16 trailer is an external Packet-level convention enco
 - truncated input is rejected without partial state commit;
 - consumed-byte reporting preserves following packets/trailing data;
 - APID spans the complete 11-bit range and `0x7FF` is Idle;
-- Packet Sequence Count is 14 bits and rolls over modulo 16384;
+- the 14-bit field is processed as Packet Sequence Count by Manager and stateful Validator, with modulo-16384 rollover; TC Packet Name interpretation and abstract Octet String service constraints are described in the [PDU profile](docs/CCSDS_133_0_B_2_PROFILE.md) (CCSDS 133.0-B-2 EC2 §§4.1.3.4.2.3, 4.1.3.4.3);
 - Secondary Header Flag reflects installed secondary-header presence;
 - a directional secondary header must agree with Packet Type.
 
 ## Packet error control
 
-`PacketErrorControlMode::None` reserves no trailer. `PacketErrorControlMode::CRC16` reserves the final two Packet Data Field octets for CRC-16/CCITT-FALSE. The trailer contributes to Packet Data Length, is encoded most-significant byte first, and is excluded from its own CRC calculation.
+`PacketErrorControlMode::None` reserves no trailer. `PacketErrorControlMode::CRC16` reserves the final two Packet Data Field octets for CRC16 using configured parameters (default CRC-16/CCITT-FALSE). The trailer contributes to Packet Data Length, is encoded most-significant byte first, and is excluded from its own CRC calculation.
 
 CRC coverage includes the primary header, optional secondary header, and application data. Bounded parsing validates the selected mode transactionally.
 
@@ -116,7 +116,7 @@ The v2.1.0 release is supported by:
 - dedicated Clang ASan and UBSan native-suite jobs;
 - bounded four-target libFuzzer smoke CI under ASan+UBSan.
 
-The frozen v2.1.0 implementation `8d6fe89` **passed Raspberry Pi 5/native arm64 and physical NUCLEO-H755ZI-Q/Cortex-M7 qualification on 2026-10-25**, including 138/138 Pi native tests and all eight MCU acceptance sections. Exact source/package/ELF evidence is in `docs/V2_HARDWARE_VALIDATION.md`. Earlier PASS evidence for `3c93e6b` remains historical. Promotion PR #178 has merged into `main`; tag `v2.1.0` resolves in GitHub. This audit has not verified release assets or GHCR publication. The post-v2.1 `develop` tree requires independent v2.2 qualification after the [architecture audit](docs/V2_2_ARCHITECTURE_AUDIT.md) is resolved.
+The frozen v2.1.0 implementation `8d6fe89` **passed Raspberry Pi 5/native arm64 and physical NUCLEO-H755ZI-Q/Cortex-M7 qualification on 2026-10-25**, including 138/138 Pi native tests and all eight MCU acceptance sections. Exact source/package/ELF evidence is in `docs/V2_HARDWARE_VALIDATION.md`. Earlier PASS evidence for `3c93e6b` remains historical. Promotion PR #178 has merged into `main`; tag `v2.1.0` resolves in GitHub. This audit has not verified release assets or GHCR publication. The post-v2.1 `develop` tree requires independent v2.2 qualification according to the [roadmap](docs/V2_2_ROADMAP.md).
 
 ## Change control
 
