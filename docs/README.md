@@ -52,3 +52,14 @@ Start with the [project README](../README.md) for installation and a C++ quickst
 - [License](../LICENSE) and [notice](../Notice.md)
 
 Historical procedures apply to their recorded source and release. Use the current integration guides for new applications. The Mermaid diagrams in [architecture](ARCHITECTURE.md) are the maintained component model; the legacy architecture drawing under `imgs/` is historical.
+
+## Documentation maintenance
+
+The documentation workflow validates tracked local links and heading fragments, compiles and runs the marked complete C11/C++17 examples against the installed package, and generates the API reference using `VERSION`. Run the same link/example extraction locally with `python3 test/check_docs.py --extract-dir build-docs/examples`. Build the extracted CMake project against the installed package. To generate the reference locally, run from the repository root:
+
+```bash
+export CCSDSPACK_DOC_VERSION="$(bash test/package_tester/read_source_version.sh)"
+doxygen Doxyfile
+```
+
+The generated reference is under `html/html/`. Complete programs use a `docs-check` marker; application-dependent fragments remain illustrative. External URLs are reviewed separately.
