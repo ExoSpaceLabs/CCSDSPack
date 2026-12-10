@@ -25,12 +25,12 @@ Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/run
 
 ## Release qualification sequence
 
-1. Complete documentation reconciliation under #246.
-2. Authorize the exact v2.2 candidate, version and release records; freeze its source identity.
-3. Complete hosted CI and matched performance/compliance review for that candidate.
-4. Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the frozen implementation; capture package, library, firmware and execution evidence. Reassess accepted hosted timing costs against target requirements.
-5. Review the final evidence diff and promote through the approved `develop -> main` PR.
-6. Verify final main CI, immutable tagging and tagged publication.
+- [ ] Complete documentation reconciliation under #246.
+- [ ] Authorize the exact v2.2 candidate, version and release records; freeze its source identity.
+- [ ] Complete hosted CI and matched performance/compliance review for that candidate.
+- [ ] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the frozen implementation; capture package, library, firmware and execution evidence. Reassess accepted hosted timing costs against target requirements.
+- [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
+- [ ] Verify final main CI, immutable tagging and tagged publication.
 
 The [hardware record](V2_HARDWARE_VALIDATION.md) preserves the v2.1 qualification baseline. Target validation is the last qualification stage before promotion. Release authorization, target execution and publication remain pending.
 
