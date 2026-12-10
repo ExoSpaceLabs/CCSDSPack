@@ -11,7 +11,7 @@ CCSDSPack supports both `std::vector<std::uint8_t>` interfaces and pointer-plus-
 
 ## Implementation boundary
 
-Bounded raw Packet parsing is pointer-native. The C packet view validates framing, declared length, optional CRC16, and packet policy directly over caller-owned input; the C++ `Packet` adapter then copies only state it must own. Manager::load(pointer, size) walks non-owning C views and stages the resulting owned packets.
+Bounded raw Packet parsing is pointer-native. The C packet view validates framing, declared length, optional CRC16, and packet policy directly over caller-owned input; the C++ `Packet` adapter then copies only state it must own. `Manager::load(pointer, size)` walks non-owning C views and stages the resulting owned packets.
 
 The snippets below are function-body fragments; input arrays, lengths and any configured Manager are supplied by the application. Select matching PEC parameters and header tailoring for the wire stream.
 
@@ -25,7 +25,7 @@ const auto size = ccsds::buffer::declaredPacketSize(
 if (!size) return size.error().code();
 ```
 
-The result is `6 + Packet Data Length + 1`. The function validates the pointer, six-byte minimum, and Packet Version Number; it does not parse the body or validate CRC/PUS state.
+The result is `6 + Packet Data Length + 1`. The function validates the pointer, six-byte minimum and Packet Version Number. Use bounded parsing for body, CRC and secondary-header validation.
 
 ## Generic raw parsing
 
@@ -37,8 +37,6 @@ const auto consumed = ccsds::buffer::deserializeBounded(
   packet, rxBuffer, receivedBytes);
 if (!consumed) return consumed.error().code();
 ```
-
-The Packet error-control mode must match the expected wire stream.
 
 ## Typed PUS raw parsing
 
@@ -74,14 +72,23 @@ The parser validates the concrete header direction against the CCSDS Packet Type
 
 ## Manager overloads
 
-The Manager Packet template is the stream contract, including Packet Identification, packet-level PEC, secondary-header type, and PUS tailoring.
+Use the configured Manager template to generate a stream:
 
 ```cpp
 if (const auto r = manager.setApplicationData(payload, payloadSize); !r)
   return r.error().code();
-// Alternatively, ingest a single packet or a complete stream:
+```
+
+For reception, choose single-packet ingestion:
+
+```cpp
 if (const auto r = manager.addPacketFromBuffer(packetBytes, packetSize); !r)
   return r.error().code();
+```
+
+Or load a complete stream transactionally:
+
+```cpp
 if (const auto r = manager.load(streamBytes, streamSize); !r)
   return r.error().code();
 ```
@@ -97,7 +104,7 @@ const auto &packets = view.getPacketsReference();
 const ccsds::Validator &validator = view.getValidatorReference();
 ```
 
-References remain owned by Manager and must not outlive it.
+References borrow Manager-owned state. Retain the Manager and avoid mutations that invalidate the referenced objects or their contents.
 
 ## Caller-owned serialization and application-data views
 
@@ -114,8 +121,7 @@ if (!written) {
 }
 ```
 
-This preserves Packet finalization and capacity checks; it does not mean the
-owning C++ layer is allocation-free.
+Serialization performs Packet finalization and capacity checks; the owning C++ layer may allocate while preparing its state.
 
 `ccsds::DataField::getApplicationDataView()` returns a non-owning
 `ccsds_buffer_view_t` over its internally owned application-data bytes.
@@ -123,10 +129,6 @@ It avoids a copy compared with `getApplicationData()`, but the view is
 invalidated when the data is replaced or reallocated, or the owner is
 destroyed. Do not retain it across mutations of the owning DataField.
 
-## Bare-metal use
+## Integration
 
-Raw-buffer APIs are available under `CCSDS_MCU` and add no RTTI or exception requirement. The pure-C core can also be built without a C++ compiler. The Cortex-M compile/link probe exercises declared-size inspection, generic raw bounded parsing, typed raw PUS parsing, structured validation, and the shared C wire primitives. Physical execution remains a separate release-validation gate.
-
-## Examples
-
-The installed-package example suite includes `raw_buffer_packet`, `raw_buffer_manager`, and PUS-C examples. Linux and Windows CI build and execute the example set against the installed package.
+These interfaces are available in hosted and `CCSDS_MCU` builds. The [cross-build guide](CROSSBUILD.md) describes target configuration. The [installed raw-buffer examples](../example/README.md) demonstrate transport integration.
