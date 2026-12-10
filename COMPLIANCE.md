@@ -76,9 +76,7 @@ Round-trip behavior alone is not treated as sufficient conformance evidence.
 The frozen current v2.1.0 implementation `8d6fe89` passed hosted CI, native
 Raspberry Pi 5 arm64 (2026-10-25) and physical STM32H755 Cortex-M7 validation
 (2026-10-25). The earlier `3c93e6b` implementation and its October 11 target
-PASS evidence remain historical. Promotion PR #178 is merged into `main` and
-GitHub resolves tag `v2.1.0`; release asset/GHCR publication was not
-independently checked in the 2026-11-13 v2.2 architecture audit.
+PASS evidence remain historical. The [release publication record](RELEASE_NOTES.md#release-and-publication-evidence) identifies the promoted source, final CI and published assets.
 
 The recorded evidence includes:
 
@@ -99,9 +97,7 @@ was completed in issue #163. The measured CUC wrapper regression remains tracked
 in historical issue #166, now closed for the approved bounded/owning dual-API design. Neither performance work item
 changes the CCSDS/ECSS conformance boundary.
 
-The current **v2.2 development tree** is not covered by the frozen v2.1
-physical results. Its [deep architecture audit](docs/V2_2_ARCHITECTURE_AUDIT.md)
-records the historical issues and subsequent integrated dispositions. Physical v2.2 qualification must use a new frozen source/build/harness identity. The current development review is not a new release claim.
+The v2.2 development evidence is separately attributed to its integrated implementation. Its [roadmap](docs/V2_2_ROADMAP.md) defines the next exact-source release and physical qualification gates.
 
 Detailed scope and traceability are maintained in:
 
