@@ -6,14 +6,7 @@ The installed examples are complete, runnable C++17 programs. The snippets below
 
 ## Installed-package integration
 
-```cmake
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
-add_executable(example main.cpp)
-target_link_libraries(example PRIVATE ccsdspack::CCSDSPack)
-target_compile_features(example PRIVATE cxx_std_17)
-```
-
-The `example/` directory contains installed-package consumers for generic packets, custom secondary headers, PUS-C TC/TM, raw Packet parsing, and raw Manager ingestion. Linux and Windows CI build and execute the complete set.
+Follow the [installed example instructions](../example/README.md) to build and execute the examples with the exported CMake package.
 
 ## Packet and PUS construction
 
@@ -69,12 +62,7 @@ if (const auto r = packet.setSecondaryHeader(
   return r.error().code();
 ```
 
-The PUS-A/C `TmSecondaryHeader::setTimestamp()` convenience API validates
-time through the same C11 CUC encoder using an eight-octet stack buffer.
-It does not construct a temporary CUC vector just to check whether the
-numeric timestamp fits the configured epoch and field widths. On validation
-failure the previously installed timestamp is left intact. Built-in PUS-A/C
-TM wire serialization already delegates directly to C11 PUS TM codecs.
+In v2.2, `TmSecondaryHeader::setTimestamp()` validates numeric values through the C11 CUC encoder using eight octets of stack storage. Validation failure preserves the installed timestamp.
 
 ## Transport parsing
 
@@ -102,36 +90,6 @@ if (!wire) return wire.error().code();
 
 A PUS Manager uses the same pattern with the desired concrete PUS header installed in `packetTemplate`.
 
-## Structured validation
+## Validation and configuration
 
-```cpp
-ccsds::Validator validator;
-const auto report = validator.validate(packet);
-
-if (report.failed(ccsds::ValidationCode::PusTailoring)) {
-  handlePusTailoringFailure();
-}
-```
-
-## Configuration
-
-This example can be used as a template by the hosted encoder or decoder. The
-decoder requires `validation_enable`; external sync framing is optional.
-
-```ini
-ccsds_packet_error_control:string=crc16
-data_field_size:int=256
-validation_enable:bool=true
-sync_pattern_enable:bool=false
-ccsds_version_number:int=0
-ccsds_APID:int=0x123
-ccsds_segmented:bool=false
-define_secondary_header:bool=true
-secondary_header_type:string=PUS:revC:TC
-pus_service_type:uint=17
-pus_service_subtype:uint=1
-pus_acknowledgement_flags:uint=9
-pus_source_id:uint=0x1234
-```
-
-See [`example/config`](../example/config) for complete configurations.
+The [validation guide](VALIDATION.md) provides named-check usage. Complete [Packet-template configurations](../example/config) accompany the examples; the [configuration reference](CONFIG.md) describes the keys and [CLI guide](CLI.md) shows how to use them.
