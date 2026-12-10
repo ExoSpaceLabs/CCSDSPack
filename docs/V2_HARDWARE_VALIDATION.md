@@ -157,9 +157,11 @@ the generated CCSDSPack MCU package with the pinned Device Abstraction Stack
 the ST-LINK VCP UART. It does **not** use STM32CubeIDE, STM32 HAL, the Nucleo
 BSP, generated vendor makefiles, or a CM4 companion project.
 
-For a future physical qualification, use the same clean, detached candidate SHA as the native campaign. Generate the MCU package from that checkout:
+For a future physical qualification, set `CANDIDATE_SHA` to the same approved full implementation SHA as the native campaign and select its clean detached checkout. Generate the MCU package from that checkout:
 
 ```bash
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
 ./package.sh \
   -t cmake/toolchains/arm-none-eabi.cmake \
   -p MCU \
