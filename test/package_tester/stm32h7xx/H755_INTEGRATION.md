@@ -1,11 +1,6 @@
 # STM32H755 hardware validation
 
-CCSDSPack validates the physical Cortex-M7 target with a small standalone
-CMake/OpenOCD harness. The old STM32CubeIDE/HAL/BSP example project is not part
-of the validation path.
-
-DAS is a dependency of **this standalone STM32H755 validation firmware only**.
-Neither CCSDSPack's C11/C++17 libraries nor its installed packages require DAS.
+CCSDSPack validates the physical Cortex-M7 target using a standalone CMake/OpenOCD harness. DAS provides the board substrate for this validation firmware; the CCSDSPack libraries remain independent.
 
 The release test reuses the same board-independent acceptance body as native
 arm64:
@@ -19,7 +14,7 @@ test/package_tester/hardware/ccsdspack_hardware_test.h
 ```text
 CCSDSPack hardware acceptance
         |
-        +-- CCSDSPack v2.1 C++17 API
+        +-- CCSDSPack C++17 API
         |      |
         |      +-- authoritative C11 protocol core
         |
@@ -37,9 +32,6 @@ host
   +-- OpenOCD / ST-LINK
   +-- serial capture, 115200 8N1
 ```
-
-There is no dependency on STM32CubeIDE, generated Eclipse projects, STM32 HAL,
-the Nucleo BSP, vendor IDE makefiles, or a CM4 companion image.
 
 DAS uses the NUCLEO-H755ZI-Q ST-LINK virtual COM route directly:
 
@@ -67,8 +59,17 @@ f5c0b7a2b1f6eb26fde150f72edb2d7deb647066
 ```
 
 The runner fetches DAS tag `v0.1.0`, verifies that it resolves to the pinned
-commit above, and checks out that exact commit. This is a test-harness pin,
-not a CCSDSPack runtime or build dependency.
+commit above, and checks out that exact commit. This pin applies to the validation firmware.
+
+## Candidate preparation
+
+Run from the root of a clean checkout of the approved, exact implementation SHA. Set `CANDIDATE_SHA` and `PACKAGE` to the approved full SHA and generated MCU package path, respectively. See [v2 hardware validation](../../../docs/V2_HARDWARE_VALIDATION.md) for the package build command.
+
+```bash
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
+sha256sum "$PACKAGE"
+```
 
 ## Build-only validation
 
@@ -78,8 +79,8 @@ not merely as a relocatable probe.
 
 ```bash
 bash test/package_tester/stm32h7xx/run_h755_validation.sh \
-  --package /path/to/ccsdspack-v2.1.0-Generic-arm.tar.gz \
-  --source-sha <candidate-sha> \
+  --package "$PACKAGE" \
+  --source-sha "$CANDIDATE_SHA" \
   --build-only
 ```
 
@@ -110,8 +111,8 @@ Run:
 
 ```bash
 bash test/package_tester/stm32h7xx/run_h755_validation.sh \
-  --package /path/to/ccsdspack-v2.1.0-Generic-arm.tar.gz \
-  --source-sha <candidate-sha>
+  --package "$PACKAGE" \
+  --source-sha "$CANDIDATE_SHA"
 ```
 
 The runner normally auto-detects the ST-LINK virtual COM device. It can be
@@ -119,8 +120,8 @@ selected explicitly when several ACM devices are present:
 
 ```bash
 bash test/package_tester/stm32h7xx/run_h755_validation.sh \
-  --package /path/to/ccsdspack-v2.1.0-Generic-arm.tar.gz \
-  --source-sha <candidate-sha> \
+  --package "$PACKAGE" \
+  --source-sha "$CANDIDATE_SHA" \
   --uart /dev/ttyACM0
 ```
 
@@ -149,7 +150,7 @@ BOARD:NUCLEO-H755ZI-Q
 CORE:Cortex-M7
 TRANSPORT:DAS UART / ST-LINK VCP
 UART_FORMAT:115200 8N1
-CCSDSPACK_SOURCE_SHA:<candidate-sha>
+CCSDSPACK_SOURCE_SHA:"$CANDIDATE_SHA"
 CCSDSPACK_PACKAGE_SHA256:<package-sha256>
 CCSDSPACK_LIBRARY_SHA256:<libccsdspack.a-sha256>
 DAS_SHA:8553d903a615fe99e2a3a434f876b51f9542fd46
