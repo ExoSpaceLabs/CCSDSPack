@@ -43,17 +43,15 @@ See the [Space Packet profile](docs/CCSDS_133_0_B_2_PROFILE.md) for field defini
 
 ## Build and install
 
-Requirements: CMake 3.16+, a C11 compiler and, for the optional C++ layer, a C++17 compiler.
+Requirements: CMake 3.16+, a C11 compiler and, for the optional C++ layer, a C++17 compiler. From the root of your selected CCSDSPack checkout, build and install:
 
 ```bash
-git clone https://github.com/ExoSpaceLabs/CCSDSPack.git
-cd CCSDSPack
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cmake --install build --prefix "$PWD/build/install"
 ```
 
-Select an approved release tag or the matching development checkout before configuring the build. For a standalone C11 build, configure with `-DCCSDSPACK_BUILD_CPP=OFF`. For bare-metal targets, configure `CCSDSPACK_BUILD_MCU=ON` with the appropriate toolchain and compiler flags.
+Clone the repository at the approved release tag or exact development revision corresponding to the desired API. For a standalone C11 build, configure with `-DCCSDSPACK_BUILD_CPP=OFF`. For bare-metal targets, configure `CCSDSPACK_BUILD_MCU=ON` with the appropriate toolchain and compiler flags.
 
 Installed CMake targets:
 
