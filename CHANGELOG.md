@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 All notable changes to CCSDSPack are documented here. Upgrade-specific v1.2-to-v2
 source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 
-## Unreleased (v2.2 development)
+## [2.2.0] - candidate
 
 ### Added
 
@@ -27,11 +27,11 @@ source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 
 ### Qualification
 
-The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. This Unreleased section is the source for the next release notes when the candidate is approved.
+The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Candidate qualification and publication are pending. Record the release date only after approval.
 
 ## [2.1.0] - 2026-10-25
 
-See [release notes and publication evidence](RELEASE_NOTES.md#release-and-publication-evidence) for the tagged assets, CI and qualified implementation identity.
+See [v2.1.0 release notes and publication evidence](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) for the tagged assets, CI and qualified implementation identity.
 
 ### Architecture
 
