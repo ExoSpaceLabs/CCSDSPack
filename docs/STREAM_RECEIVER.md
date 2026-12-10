@@ -31,7 +31,7 @@ buffer, this receiver maintains state across UART/DMA/serial read boundaries.
   is implied.
 - No allocation, filesystem, exceptions, locks or RTOS requirements.
   The caller provides a writable buffer of at least `4 + maximum_packet_size`
-  bytes (minimum 11). The receiver rejects larger declared packets. Views
+  bytes. The minimum capacity is 11 octets with `None` and 12 octets with `CRC16`; the maximum accepted packet size is the smaller of capacity minus four and the wire-format maximum. The receiver rejects larger declared packets. Views
   returned by `feed()` point inside that buffer and become invalid on the
   **next** `feed()`, `resync()` or `reset()`.
 
@@ -97,10 +97,6 @@ one chunk, noise before a sync word, valid payloads containing an entire
 sync-like framed packet, CRC mismatch followed by recovery, oversized header
 rejection, external timeout/resync recovery and minimum-capacity behavior.
 
-## Integration plan
+## Transport integration
 
-This is the C11 streaming primitive for [issue #38](https://github.com/ExoSpaceLabs/CCSDSPack/issues/38).
-The existing `ccsds_packet_stream_t` ABI and C++ Manager remain unchanged.
-Follow-on work may wrap this receiver for DMA rings or stream transports, but
-transport-dependent interrupts, buffers, clocks and deadlines belong in the
-device-specific integration.
+The application owns transport interrupts, DMA/ring buffers and framing deadlines. After resynchronization, call `feed()` with `NULL` and zero input length until `ready_out` is zero, processing each recovered packet before the next call.
