@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This matrix records how the public `ccsds::ValidationCode` surface is exercised for v2.1.0. It distinguishes direct malformed fixtures, template/sequence-state failures, and presence/classification checks. A check is not required to have an artificial failing object when its semantics are intentionally positive-only.
+This matrix records how the public `ccsds::ValidationCode` surface is exercised for v2.2.0, retaining the v2.1.0 traceability. It distinguishes direct malformed fixtures, template/sequence-state failures, and presence/classification checks. A check is not required to have an artificial failing object when its semantics are intentionally positive-only.
 
 ## Matrix
 
@@ -53,3 +53,7 @@ modulo-16384 rollover, caller input lifetime and rejection preservation in
 passed Linux/Windows/robustness CI, including 190/190 C++ tests on Ubuntu
 24.04. Existing 26 public validation codes and their traceability remain
 unchanged. This is hosted regression evidence, not physical qualification.
+
+## v2.2.0 final target checkpoint (2026-12-12)
+
+The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed native Pi 5 C11 3/3, C++ 190/190, installed package isolation, CLI and shared hardware acceptance, and the eight-section physical Cortex-M7 acceptance. Integrated Linux, Windows and robustness CI passed. See the [exact-source hardware record](V2_HARDWARE_VALIDATION.md#v220-physical-qualification-record-2026-12-12) for build identities and scope. No new public validation codes or normative claims were introduced by the packaging correction. The H755 shared acceptance covers a subset of the full hosted matrix, not every code or every PUS/CUC combination.
