@@ -22,7 +22,7 @@ Artifacts are written under `packages/`. Package generation should run as a norm
 ## Installed CMake package
 
 ```cmake
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
+find_package(CCSDSPack 2.2 CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE ccsdspack::CCSDSPack)
 target_compile_features(my_app PRIVATE cxx_std_17)
 ```
