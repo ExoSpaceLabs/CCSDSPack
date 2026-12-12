@@ -29,7 +29,7 @@ Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/run
 - [x] Verify final integrated CI and close #246.
 - [x] Approve the v2.2.0 metadata and freeze the replacement candidate after #255.
 - [x] Complete integrated hosted CI for the replacement candidate.
-- [ ] Review exact-source repeated matched performance and final documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)).
+- [x] Review exact-source repeated matched performance and documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)); accepted measured hosted tradeoffs, 4/4 extracted examples and versioned Doxygen. Final evidence-only PR review remains required.
 - [x] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the same replacement frozen source; capture package, library, firmware and execution evidence. No mission-specific timing budget supplied.
 - [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
 - [ ] Verify final main CI, immutable tagging and tagged publication.
