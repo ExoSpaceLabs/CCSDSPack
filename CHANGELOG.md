@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 All notable changes to CCSDSPack are documented here. Upgrade-specific v1.2-to-v2
 source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 
-## [2.2.0] - candidate
+## [2.2.0] - 2026-12-12
 
 ### Added
 
@@ -26,9 +26,11 @@ source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 - Reconciled user guides, mission configuration, release evidence and documentation navigation.
 - Corrected absolute hosted install runtime paths so installed tools resolve their packaged C/C++ libraries; added runtime-isolation, relocated DEB and native C11 acceptance gates (#254/#255).
 
+- Require fresh, complete versioned x86_64 DEB, arm64 DEB and MCU archive generation and identity checks before release publication; propagate every package build failure.
+
 ### Qualification
 
-The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Both physical platforms passed on the replacement frozen candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`; see the [hardware record](docs/V2_HARDWARE_VALIDATION.md). Final matched hosted performance review is accepted; release approval and publication remain pending. Record the release date only after approval.
+The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Both physical platforms passed on the replacement frozen candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`; see the [hardware record](docs/V2_HARDWARE_VALIDATION.md). Final matched hosted performance review is accepted. Release approval was given on 12 December 2026. For actual publication status and artifact identities, see the [release record](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
 
 ## [2.1.0] - 2026-10-25
 
@@ -112,3 +114,4 @@ See [v2.1.0 release notes and publication evidence](https://github.com/ExoSpaceL
 ## Earlier releases
 
 Earlier release details remain available in repository history and GitHub Releases.
+

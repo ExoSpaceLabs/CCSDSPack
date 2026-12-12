@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Architecture](ARCHITECTURE.md) | [Architecture audit](V2_2_ARCHITECTURE_AUDIT.md) | [Performance](PERFORMANCE.md)
 
-The released baseline is v2.1.0. v2.2 development and qualification take place on `develop` under the [release workflow](../CONTRIBUTING.md). The frozen candidate uses `VERSION=2.2.0`; its replacement implementation SHA is `58826e2b8e750e238eb77dfd33536551a2d8d762`. The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records the approval, exact source and execution evidence for the next gates.
+The development comparison baseline was v2.1.0. v2.2 development and qualification took place on `develop` under the [release workflow](../CONTRIBUTING.md). The frozen candidate uses `VERSION=2.2.0`; its replacement implementation SHA is `58826e2b8e750e238eb77dfd33536551a2d8d762`. The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records the approval, exact source and execution evidence for the next gates.
 
 ## Integrated development status
 
@@ -23,18 +23,19 @@ The integrated implementation `3ef635213f2bd1f316297da137947b0a8d1c5d47` complet
 
 Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582418), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582451) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48296582503) passed; [#245 Doxygen](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48294962342) passed. The [repeated performance disposition](PERFORMANCE.md#v22-repeated-hosted-performance-disposition-2026-12-09) records 15 paired measurements per scenario and baseline, allocation results and accepted hosted timing tradeoffs. The [architecture and protocol authority](ARCHITECTURE.md#protocol-authority-and-extension-contracts) defines the maintained protocol and ownership boundaries.
 
-## Release qualification sequence
+## Pre-promotion qualification record
 
 - [x] Integrate documentation reconciliation and example verification under #246/#250.
 - [x] Verify final integrated CI and close #246.
 - [x] Approve the v2.2.0 metadata and freeze the replacement candidate after #255.
 - [x] Complete integrated hosted CI for the replacement candidate.
-- [x] Review exact-source repeated matched performance and documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)); accepted measured hosted tradeoffs, 4/4 extracted examples and versioned Doxygen. Final evidence-only PR review remains required.
+- [x] Review exact-source repeated matched performance and documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)); accepted measured hosted tradeoffs, 4/4 extracted examples and versioned Doxygen.
 - [x] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the same replacement frozen source; capture package, library, firmware and execution evidence. No mission-specific timing budget supplied.
-- [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
+- [x] Review the final evidence-only diff and obtain release promotion authorization.
+- [ ] Promote through the approved `develop -> main` PR after final metadata CI.
 - [ ] Verify final main CI, immutable tagging and tagged publication.
 
-The [hardware record](V2_HARDWARE_VALIDATION.md) records both successful v2.2.0 physical runs and preserves the v2.1 baseline via archive links. Runtime path defect #254 was corrected by #255 and verified on Pi 5. Integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688815) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688929) passed. Final review, promotion authorization and publication remain pending.
+The [hardware record](V2_HARDWARE_VALIDATION.md) records both successful v2.2.0 physical runs and preserves the v2.1 baseline via archive links. Runtime path defect #254 was corrected by #255 and verified on Pi 5. Integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688815) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688929) passed. The evidence-only PR #256 was integrated at `f8a0c825919a016d20560daed5659f844599a6e3`; integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478417), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478360) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478348) passed. Release promotion authorized on 12 December 2026, conditional on remaining CI. This checklist is a pre-promotion snapshot; the live [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records subsequent CI, promotion, immutable tag and publication verification.
 
 ## Future scope
 

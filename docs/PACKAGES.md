@@ -17,12 +17,12 @@ Supported options:
 - `-m` / `--mcu-flags`: additional MCU compiler flags forwarded to the library and compile/link probe;
 - `--help`: usage.
 
-Artifacts are written under `packages/`. Package generation should run as a normal user; elevated privileges are only needed for system installation/removal.
+Artifacts are written under `packages/`. Release CI requires fresh x86_64 and arm64 DEBs and the MCU archive for the exact `VERSION`, checks DEB package name/version/architecture, verifies that the MCU archive is readable, records SHA-256 values, and rejects any failed build or missing release artifact. Package generation should run as a normal user; elevated privileges are only needed for system installation/removal.
 
 ## Installed CMake package
 
 ```cmake
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
+find_package(CCSDSPack 2.2 CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE ccsdspack::CCSDSPack)
 target_compile_features(my_app PRIVATE cxx_std_17)
 ```

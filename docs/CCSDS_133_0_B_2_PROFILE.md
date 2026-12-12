@@ -131,4 +131,4 @@ See [VALIDATION.md](VALIDATION.md).
 
 ## Conformance evidence
 
-The [CCSDS compliance matrix](../CCSDS_COMPLIANCE.md) traces the supported requirements to independent tests. See [hardware validation](V2_HARDWARE_VALIDATION.md) for v2.1 target evidence and the [roadmap](V2_2_ROADMAP.md) for v2.2 qualification.
+The [CCSDS compliance matrix](../CCSDS_COMPLIANCE.md) traces the supported requirements to independent tests. See [hardware validation](V2_HARDWARE_VALIDATION.md) for exact-source v2.2.0 physical qualification and archived earlier evidence; see the [roadmap](V2_2_ROADMAP.md) for the release qualification record.

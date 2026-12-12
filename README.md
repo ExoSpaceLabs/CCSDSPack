@@ -15,7 +15,7 @@ CCSDSPack is a C11/C++17 library for CCSDS Space Packet construction, serializat
 
 ## Project status
 
-This checkout targets v2.2.0, including incremental C11 stream reception, consolidated protocol validation and improved C++ ownership paths. The [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases) identifies published versions; the [development roadmap](docs/V2_2_ROADMAP.md) tracks qualification.
+This checkout contains v2.2.0, including incremental C11 stream reception, consolidated protocol validation and improved C++ ownership paths. The [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases) identifies published versions; the [development roadmap](docs/V2_2_ROADMAP.md) tracks qualification.
 
 | Branch | Linux | Windows | Robustness |
 | --- | --- | --- | --- |
@@ -35,7 +35,11 @@ The protocol core is the wire-format authority. The C++ layer manages object own
 
 ## Space Packet model
 
-![CCSDSPack Space Packet layout](docs/imgs/ccsdsPacket.drawio.png)
+| Primary header (6 octets) | Packet Data Field (1–65,536 octets) |
+| --- | --- |
+| Packet Identification (16 bits), Sequence Control (16 bits), Packet Data Length (16 bits) | Optional secondary header, user data, optional library-selected CRC16 trailer |
+
+Primary-header fields: Version (3), Type (1), Secondary Header Flag (1), APID (11), Sequence Flags (2), Sequence Count / TC Packet Name (14), Packet Data Length (16), in bits. Packet Data Length is the number of octets following the primary header minus one. Mission-specific spare fields belong to their configured layout; they are not a separate generic Space Packet field.
 
 The Space Packet consists of a six-octet primary header followed by the Packet Data Field. The C11 codec supports the full 1–65,536 octet wire data-field range. The owning C++ API supports up to 65,535 secondary-header/application octets without CRC16, or 65,534 with CRC16. The optional two-octet CRC trailer contributes to the wire data-field length.
 

@@ -1,6 +1,6 @@
 # PUS and CUC compliance profile
 
-The supported normative baseline is ECSS-E-70-41A (30 January 2003), ECSS-E-ST-70-41C (15 April 2016) and CCSDS 301.0-B-4 EC1. The released v2.1.0 and v2.2 development implementations use the same documented field/layout subsets. See the [release claim](../COMPLIANCE.md) and [mission-tailoring guide](MISSION_TAILORING.md) for application APIs and selectors.
+The supported normative baseline is ECSS-E-70-41A (30 January 2003), ECSS-E-ST-70-41C (15 April 2016) and CCSDS 301.0-B-4 EC1. The v2.1.0 and qualified v2.2.0 implementations use the same documented field/layout subsets. See the [release claim](../COMPLIANCE.md) and [mission-tailoring guide](MISSION_TAILORING.md) for application APIs and selectors.
 
 ## PUS-A coverage
 
@@ -54,4 +54,4 @@ tailoring must resolve any deviations explicitly.
 
 PUS-A supports optional 0/1/2/4-octet identifiers, TM subcounter/time and spare octets as appropriate to the selected direction. PUS-C uses fixed two-octet identifiers, configurable spare octets and the selected TM CUC layout. Checked codecs reject invalid widths, overflowing values, reserved fields, nonzero spares and invalid CUC configurations. Directional header identity is checked against the CCSDS Packet Type.
 
-See [PUS-C independent vectors](PUS_C_EVIDENCE.md) and [validation-code evidence](VALIDATION_EVIDENCE.md) for test traceability, [robustness](ROBUSTNESS.md) for automated gates and the [qualification archive](archive/README.md) for exact-source records. The next release's acceptance is tracked in the [roadmap](V2_2_ROADMAP.md).
+See [PUS-C independent vectors](PUS_C_EVIDENCE.md) and [validation-code evidence](VALIDATION_EVIDENCE.md) for test traceability, [robustness](ROBUSTNESS.md) for automated gates and the [qualification archive](archive/README.md) for exact-source records. The v2.2.0 acceptance record is tracked in the [roadmap](V2_2_ROADMAP.md).
