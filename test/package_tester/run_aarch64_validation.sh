@@ -144,20 +144,7 @@ echo "CCSDSPACK_PACKAGE_SHA256:${package_sha256}"
 
 echo
 echo "Running native C11 regression suites..."
-ctest --test-dir "${repo_root}/build" --output-on-failure -R '^ccsdspack_c_(core|stream_receiver|packet_parts)
-bash "${script_dir}/aarch64_validate.sh" "${package_path}"
-
-echo
-echo "=== CCSDSPack native arm64 validation summary ==="
-echo "BOARD:${board_model:-unknown}"
-echo "ARCH:$(uname -m)"
-echo "CCSDSPACK_SOURCE_SHA:${source_sha}"
-echo "CCSDSPACK_PACKAGE_VERSION:${package_version}"
-echo "CCSDSPACK_PACKAGE_ARCH:${package_arch}"
-echo "CCSDSPACK_PACKAGE_SHA256:${package_sha256}"
-echo "VALIDATION_LOG:${log_path}"
-echo "CCSDSPACK_AARCH64_RUNNER:PASS"
-
+ctest --test-dir "${repo_root}/build" --output-on-failure -R '^ccsdspack_c_(core|stream_receiver|packet_parts)$'
 
 echo
 echo "Running installed-package and acceptance validation..."
