@@ -1,6 +1,6 @@
 # CCSDSPack v2.2.0
 
-Release approved on 12 December 2026 following hosted regression, matched performance review and physical target acceptance. Promotion and publication remain subject to final CI gates. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
+Release approved on 12 December 2026 following hosted regression, matched performance review and physical target acceptance. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
 
 ## Highlights
 
@@ -21,4 +21,4 @@ The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed [bot
 
 ## Release and publication evidence
 
-Release approval was recorded on 12 December 2026. Promotion, tagging and publication remain subject to the final CI gates. The [v2.1.0 publication record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) retains the prior release's independently verified package and registry identities. The v2.2.0 record will identify its qualified source, final CI and published artifact digests after release.
+Release approval was recorded on 12 December 2026. The release workflow gates immutable tagging and publication on successful same-SHA main CI. The live [qualification and publication record](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [v2.2.0 release entry](https://github.com/ExoSpaceLabs/CCSDSPack/releases/tag/v2.2.0) identify actual promotion, publication and artifact verification status. The [v2.1.0 publication record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) retains the prior release's independently verified package and registry identities. The tagged release notes record pre-promotion qualification; the live tracker records final publication evidence without modifying the immutable tag.
