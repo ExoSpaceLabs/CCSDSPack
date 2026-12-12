@@ -155,3 +155,7 @@ Allocation improvements remain 148→130 and 22,792→18,696 B/op.
   cost. Preserve all independent fixed/negative tests and existing
   validation/ownership contracts. No version increment, freeze, main
   promotion, tagging, publication or device execution.
+
+## Replacement candidate reconciliation (2026-12-12)
+
+The original frozen revision `de569e066622ef65d3caf38199c5ebb38f124b9e` completed [exact-source qualification run 48544313711](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48544313711). Its repeated hosted disposition and raw artifact identities are preserved in [#251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251). The later #255 correction changed hosted runtime paths and validation tooling, not src/inc or benchmark sources. The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed both physical functional campaigns, including a C11 DSO hash identical to the preceding Pi build, and the MCU archive matching the preceding hosted cross-build. These are not timing measurements. A final matched rerun using the same two baselines, benchmark sources and three campaigns is underway in [run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665); results require review before release acceptance. No target WCET or mission-specific timing budget is asserted.
