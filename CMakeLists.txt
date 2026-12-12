@@ -60,6 +60,26 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 include(GNUInstallDirs)
 
+# Installed binaries must never search a source or build directory. CMake
+# computes build-tree RPATH from linked targets; the install tree is relocatable.
+if(UNIX AND NOT CCSDSPACK_BUILD_MCU)
+    if(APPLE)
+        set(CCSDSPACK_LOADER_ORIGIN "@loader_path")
+    else()
+        set(CCSDSPACK_LOADER_ORIGIN "$ORIGIN")
+    endif()
+    file(RELATIVE_PATH CCSDSPACK_BIN_TO_LIB
+        "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}")
+endif()
+
+function(ccsdspack_set_tool_install_rpath target)
+    if(UNIX AND NOT CCSDSPACK_BUILD_MCU)
+        set_target_properties(${target} PROPERTIES
+            INSTALL_RPATH "${CCSDSPACK_LOADER_ORIGIN}/${CCSDSPACK_BIN_TO_LIB}"
+            INSTALL_RPATH_USE_LINK_PATH FALSE)
+    endif()
+endfunction()
+
 if(WIN32)
     set(LIBRARY_OUTPUT_DIR "${CMAKE_BINARY_DIR}/lib")
     set(BINARY_OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin")
@@ -155,6 +175,12 @@ if(CCSDSPACK_BUILD_CPP)
         add_library(${LIB_NAME} SHARED ${LIBRARY_SOURCES})
         add_library(ccsdspack::core ALIAS ${LIB_NAME})
         target_link_libraries(${LIB_NAME} PUBLIC ${C_CORE_NAME})
+        if(UNIX)
+            # The C++ shared library loads the installed C11 core beside it.
+            set_target_properties(${LIB_NAME} PROPERTIES
+                INSTALL_RPATH "${CCSDSPACK_LOADER_ORIGIN}"
+                INSTALL_RPATH_USE_LINK_PATH FALSE)
+        endif()
     endif()
 
     target_include_directories(${LIB_NAME}

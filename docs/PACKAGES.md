@@ -43,6 +43,8 @@ Example DEB installation:
 sudo dpkg -i packages/ccsdspack-v<version>-Linux-<architecture>.deb
 ```
 
+Hosted Linux tools locate their packaged shared libraries using relative ELF loader paths derived from the configured install layout. The C++ shared library locates the C11 core alongside it. The Linux qualification gate verifies the resolved library paths in a staged install and a relocated native DEB without `LD_LIBRARY_PATH` or `LD_PRELOAD` overrides.
+
 Packages that include `CCSDSPack_tester` install **eight explicitly whitelisted committed fixtures**: `test_config.cfg`, `templatePacket.bin`, and six independent CCSDS golden-vector `.hex` files. The tester also generates round-trip files at runtime; those are not distributed in the package. The old v1 `test_resources/config.cfg` (PVN=1, obsolete secondary-header claim) was retired in v2.2 development. These fixtures are not runtime dependencies of the library or CLI tools.
 
 ## Target validation

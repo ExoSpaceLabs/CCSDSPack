@@ -35,6 +35,9 @@ jobs:
 
       - name: Check arm64 validation VERSION source (host-safe)
         run: |
+          bash -n test/package_tester/run_aarch64_validation.sh
+          bash -n test/package_tester/aarch64_validate.sh
+          bash -n test/package_tester/check_linux_runtime.sh
           version="$(bash test/package_tester/read_source_version.sh)"
           test "$version" = "$(tr -d '[:space:]' < VERSION)"
           grep -Fq 'read_source_version.sh' test/package_tester/run_aarch64_validation.sh
@@ -117,6 +120,12 @@ jobs:
       - name: Install shared library package
         run: |
           cmake --install build --prefix "$PWD/build/install"
+
+      - name: Verify installed runtime paths without environment overrides
+        run: |
+          library="$(find build/install -name libccsdspack.so -print -quit)"
+          test -n "$library"
+          bash test/package_tester/check_linux_runtime.sh build/install/bin "$(dirname "$library")"
 
       - name: Configure installed C11 core consumer
         run: |
@@ -218,6 +227,26 @@ jobs:
           } 2>&1 | tee packaging.log
           status=${PIPESTATUS[0]}
           exit "$status"
+
+      - name: Verify and execute relocated native DEB without loader overrides
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          set -euo pipefail
+          unset LD_LIBRARY_PATH LD_PRELOAD
+          package="$(find packages -maxdepth 1 -name 'ccsdspack-v*-Linux-x86_64.deb' -print -quit)"
+          test -n "$package"
+          root="$(mktemp -d)"
+          trap 'rm -rf "$root"' EXIT
+          dpkg-deb -x "$package" "$root"
+          library="$(find "$root" -name libccsdspack.so -print -quit)"
+          tester="$(find "$root" -name CCSDSPack_tester -type f -print -quit)"
+          test -n "$library" && test -n "$tester"
+          bindir="$(dirname "$tester")"
+          bash test/package_tester/check_linux_runtime.sh "$bindir" "$(dirname "$library")"
+          mkdir "$root/run"
+          cp -R "$bindir/test_resources" "$root/run/"
+          (cd "$root/run" && "$tester")
+          python3 test/cli_integration.py --bin-dir "$bindir" --resources "$PWD/test/test_resources"
 
       - name: Cross-build standalone H755 DAS validation firmware (22.04 only)
         if: matrix.os == 'ubuntu-22.04'

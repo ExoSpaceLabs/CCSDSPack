@@ -23,7 +23,8 @@ The top-level runner records the board, architecture, OS, kernel, compiler,
 CMake, Python, branch, source SHA, and source version; removes previous native
 build/package output; builds the DEB from scratch; validates package name,
 version, architecture, and SHA-256; then invokes `aarch64_validate.sh` for the
-installed regression suite, CLI integration, installed-package consumer, and
+three native C11 regression targets, installed package integrity and runtime-resolution checks,
+installed C++ regression suite, CLI integration, installed-package consumer, and
 shared hardware-acceptance body. The complete run is saved by default to
 `~/ccsdspack-v<version>-aarch64-validation.log`.
 
@@ -34,6 +35,7 @@ qualification.
 Acceptance requires:
 
 ```text
+CCSDSPACK_INSTALLED_RUNTIME:PASS
 CCSDSPACK_HARDWARE_TEST:PASS
 CCSDSPACK_AARCH64_TEST:PASS
 CCSDSPACK_AARCH64_RUNNER:PASS
