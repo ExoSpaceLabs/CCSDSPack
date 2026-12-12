@@ -3,127 +3,28 @@ Copyright 2025-2026 ExoSpaceLabs
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# CCSDSPack v2 hardware validation
+# Exact-source target qualification
 
-[Documentation index](README.md) | [Packages](PACKAGES.md) | [Release acceptance](../V2_TRANSITION_ACCEPTANCE_LIST.md)
-
-This page records physical-target and native-target release evidence for CCSDSPack v2 releases. Hardware execution complements hosted CI and package/cross-build evidence; it does not extend the documented compliance scope beyond the supported CCSDS Space Packet PDU, PUS, CUC, and mission-tailoring profiles.
-
-
-## v2.1.0 validation evidence
-
-**STM32 test-harness-only dependency (not a CCSDSPack library dependency):** The qualified STM32 validation firmware uses [DAS v0.1.0](https://github.com/Inczert/device-abstraction-stack/releases/tag/v0.1.0), resolved to commit `8553d903a615fe99e2a3a434f876b51f9542fd46`. The validation runner verifies both tag and resolved commit before building. Earlier hardware evidence below used DAS commit `4b768ef86b43652c94cc91b1c77e247fa37ebd8a` and must remain attributed to that older dependency; it is not evidence for the new DAS release.
-
-**Qualification status (2026-10-25):** Post-audit hosted Linux, Windows, Doxygen and robustness CI passed on the final implementation commit `8d6fe89a946fafd2be0d48917aa77fe473f89ecf`. Native Raspberry Pi 5 arm64 qualification **passed on that exact commit** (138/138 regression tests) and physical STM32H755 Cortex-M7 qualification **passed on the same implementation commit**, with DAS v0.1.0 pinned only to the test harness. The October 11 Pi/H755 results below remain historical evidence only for `3c93e6b79d3d97ff3003682804c120f38672e229`.
-
-### Current v2.1.0 qualification candidate (2026-10-25)
-
-**Frozen implementation and hardware-harness source commit:** `8d6fe89a946fafd2be0d48917aa77fe473f89ecf` (branch `develop`). Later evidence-only documentation commits do not change the qualified implementation; verify their diff against this exact SHA before promotion.
-
-| Target | Current candidate status | Required acceptance marker |
-|---|---|---|
-| Raspberry Pi 5, native arm64 Linux | **PASS (2026-10-25)** | `CCSDSPACK_AARCH64_RUNNER:PASS` |
-| NUCLEO-H755ZI-Q, Cortex-M7 | **PASS (2026-10-25)** | `CCSDSPACK_HARDWARE_TEST:PASS` |
-
-**Raspberry Pi 5 result, 2026-10-25:**
-
-- Device: Raspberry Pi 5 Model B Rev 1.0; Debian GNU/Linux 13 (trixie); kernel `6.18.34+rpt-rpi-2712`; native `aarch64`.
-- Tools: GCC/G++ 14.2.0; CMake 3.31.6; Python 3.13.5.
-- Source: clean `develop` checkout at `8d6fe89a946fafd2be0d48917aa77fe473f89ecf`, `VERSION=2.1.0`.
-- Package: `ccsdspack-v2.1.0-Linux-arm64.deb`; package name `ccsdspack`, version `2.1.0`, architecture `arm64`.
-- **Package SHA-256:** `8974910ddf7ac90acbfd9e6b7353d65fa94058eaeff19b169b0130ab71871515`.
-- Native C++ regression/conformance: **138 passed, 0 failed**; includes diagnostic bit-width and capacity-shrink regression tests.
-- C11 core library and C-only test executable: built successfully; standalone C-core execution is covered by hosted CI and is not claimed as a separate Pi run here.
-- Installed CLI integration: **PASS**; external installed shared-library CMake consumer: **1 passed, 0 failed**.
-- Shared acceptance: `CCSDSPACK_HARDWARE_TEST:PASS`; Pi arm64 validator: `CCSDSPACK_AARCH64_TEST:PASS`; top-level runner: `CCSDSPACK_AARCH64_RUNNER:PASS`.
-- Complete native evidence log retained on the Pi: `~/ccsdspack-v2.1.0-aarch64-validation.log`. The provided run log contained no build warnings or test failures.
-
-**STM32H755 physical Cortex-M7 result, 2026-10-25:**
-
-- Device: NUCLEO-H755ZI-Q; ST-LINK V3 VCP at 115200 8N1; UART effective baud 115207; core clock 400,000,000 Hz.
-- Source: detached release checkout at `8d6fe89a946fafd2be0d48917aa77fe473f89ecf`, **identical to the Raspberry Pi 5 implementation and test-harness source SHA**.
-- Package: `ccsdspack-v2.1.0-Generic-arm.tar.gz`; **SHA-256 `4a9ab0156d04df62305031dc5e4ea32438b24c5aae0d610ac4f4b1f023ad7a9c`**.
-- Linked `libccsdspack.a` SHA-256: `50369efaa72ab093469184a1be655a8d04d4cb6a76dfe8e81a69e4606294120c`.
-- Standalone **test-harness-only** DAS tag: `v0.1.0`; resolved commit `8553d903a615fe99e2a3a434f876b51f9542fd46`.
-- STM32CubeH7 CMSIS source commit: `f5c0b7a2b1f6eb26fde150f72edb2d7deb647066`.
-- ARM compiler: GCC 10.3.1 (`20210621`); C++17; Cortex-M7 hard-float ABI.
-- Linked ELF SHA-256: `96726120004288ac61f9daa076eb63b955be8a06fdf0d01dd221cf52e2779800`.
-- Firmware sections: **text 82,168 B; data 112 B; bss 128 B** (total 82,408 B).
-- Runtime heap: capacity **507,664 B**, peak used **2,996 B**.
-- OpenOCD **0.11.0** completed programming and reported **`Verified OK`**.
-- UART: all **eight named hardware sections passed**, followed by `TEST:PASS:all`, `RESULT_CODE:0`, `RESULT_NAME:Pass`, `CCSDSPACK_HARDWARE_TEST:PASS`, and `CCSDSPACK_HARDWARE_TEST:END`; no reported fault marker.
-- **Non-blocking diagnostics:** the existing ARM GCC `-fno-rtti` warnings for C units and STM32H7 OpenOCD `mem2array` examine/reset warnings appeared; they did not prevent flash verification or execution.
-- Complete evidence retained from the run: `build/h755-validation/logs/{metadata,uart,openocd,size}.log`, `logs/elf.sha256`, and `firmware/ccsdspack_h755_validation.{elf,map}`; provided build transcript and standalone logs were cross-checked.
-
-**Candidate acceptance: PASS on both Raspberry Pi 5 and physical STM32H755.** Next gate: review this **evidence-only** documentation update, then promote approved `develop` through PR #178 to `main` for final CI, automatic `v2.1.0` tagging, packaging and publication verification. No qualified implementation, CMake, header, or harness changes are authorized during promotion.
-
-
-
-v2.1.0 changes the implementation architecture substantially while preserving the v2 C++ API. The October 11 physical/native execution passed against the historical implementation candidate `3c93e6b`. **It does not qualify the post-audit implementation**. Both fresh Pi 5 and H755 qualifications are recorded above against the same frozen source SHA.
-
-| Target | v2.1 status | Required marker |
-|---|---|---|
-| Raspberry Pi 5, native arm64 Linux | **Historical PASS on `3c93e6b` (current PASS above)** | `CCSDSPACK_AARCH64_TEST:PASS` |
-| NUCLEO-H755ZI-Q, Cortex-M7 | **Historical PASS on `3c93e6b` (current PASS above)** | `CCSDSPACK_HARDWARE_TEST:PASS` |
-
-For the **historical October 11 results below**, the tested implementation commit for both devices was `3c93e6b79d3d97ff3003682804c120f38672e229` (`develop`). The exact package, library and executable identities are recorded below. Any subsequent release-evidence documentation commit must be verified not to modify the qualified code, public headers, build configuration or hardware harness.
-
-### Historical v2.1.0 hardware acceptance: 2026-10-11
-
-Both physical/native campaigns completed successfully using **exactly the same source commit**:
-
-```text
-3c93e6b79d3d97ff3003682804c120f38672e229
-```
-
-**Raspberry Pi 5, native arm64 Linux**
-
-- Device: Raspberry Pi 5 Model B Rev 1.0; Debian GNU/Linux 13 (trixie), kernel `6.18.34+rpt-rpi-2712`.
-- Compiler: GCC/G++ 14.2.0; CMake 3.31.6; Python 3.13.5.
-- Checkout: clean detached worktree based on `develop` at the tested source commit.
-- Native package: `ccsdspack-v2.1.0-Linux-arm64.deb`, package version `2.1.0`, architecture `arm64`.
-- Package SHA-256: `6a3dd566fedb81a7c49884008cb719828a2ffcb8696d0de9dedda38ec6e2e8a3`.
-- Regression/conformance: **134 passed, 0 failed**; installed CLI integration: **PASS**.
-- Installed external CMake consumer: **1 passed, 0 failed**.
-- Shared acceptance: `CCSDSPACK_HARDWARE_TEST:PASS`.
-- Native validation: `CCSDSPACK_AARCH64_TEST:PASS`; top-level runner: `CCSDSPACK_AARCH64_RUNNER:PASS`.
-- Full run transcript retained on target: `~/ccsdspack-v2.1.0-final-validation.log`.
-
-**NUCLEO-H755ZI-Q, physical Cortex-M7**
-
-- Device: NUCLEO-H755ZI-Q; ST-LINK V3 VCP at 115200 8N1; 400 MHz Cortex-M7; effective UART baud 115207.
-- ARM compiler: GNU Arm Embedded 10.3.1 (`20210621`); C++17, hard-float Cortex-M7 ABI.
-- Package: `ccsdspack-v2.1.0-Generic-arm.tar.gz`.
-- Package SHA-256: `46c40cdfd7787c4f06db2c34fdd337bc47161ac578bde2d6f9c48d350640c2cd`.
-- Linked `libccsdspack.a` SHA-256: `ae30a498e5cacc1e4ddffc902b6d864fb10e796b05c3655e72983f2c16145a3c`.
-- DAS pin: `4b768ef86b43652c94cc91b1c77e247fa37ebd8a`.
-- STM32CubeH7 CMSIS pin: `f5c0b7a2b1f6eb26fde150f72edb2d7deb647066`.
-- ELF SHA-256: `3e050aa79fbfd6adaeebc3ab8cc1e1740f998b43c1e1942effc24b003e38f551`.
-- Linked ELF sections (`arm-none-eabi-size`): **text 81,848 B; data 112 B; bss 96 B**.
-- Runtime heap: capacity 507,696 B; peak used 2,996 B.
-- Flash programming completed and OpenOCD reported `Verified OK`.
-- UART: all eight acceptance sections passed, then `TEST:PASS:all`, `RESULT_CODE:0`, `RESULT_NAME:Pass`, and `CCSDSPACK_HARDWARE_TEST:PASS` followed by `CCSDSPACK_HARDWARE_TEST:END`.
-- Full local evidence: `build/h755-validation/logs/{metadata,uart,openocd,size}.log`, `logs/elf.sha256`, and `firmware/ccsdspack_h755_validation.{elf,map}`.
-
-**Non-blocking tool diagnostics:** ARM GCC 10.3.1 warns when `-fno-rtti` is forwarded to C compilation units (it is a C++ option). OpenOCD 0.11 reports STM32H7 DBGMCU `mem2array` examine errors, but completes programming and verification; the target executes all acceptance sections successfully. Neither is a protocol test failure. Follow-up toolchain/script cleanup must not be introduced into this qualified release without a new assessment.
-
-**Historical acceptance conclusion:** the `3c93e6b` implementation was qualified on both targets. Later MCU API/build/harness changes invalidate treating this as qualification of the current candidate. New package, binary and target evidence must be recorded before promotion.
+The [archived hardware record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/e48bd05c372f25c14585021ba6812e344d5affb0/docs/V2_HARDWARE_VALIDATION.md) preserves v2.0 and v2.1 physical results, package/firmware identities and historical procedures. The frozen v2.1 implementation `8d6fe89` passed both targets on 25 October 2026. See [release publication](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) for published artifact verification. Use an approved candidate for a new campaign.
 
 ### Raspberry Pi 5 / arm64 rerun
 
-For a future rerun from a clean native arm64 checkout:
+For a new qualification, prepare a clean checkout of the explicitly approved implementation SHA on native arm64. Set `CANDIDATE_SHA` to that full SHA in the shell before proceeding:
 
 ```bash
-git switch develop
-git pull --ff-only origin develop
+git fetch origin
+git switch --detach "$CANDIDATE_SHA"
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
 bash test/package_tester/run_aarch64_validation.sh
 ```
 
 The top-level runner records the board, architecture, OS, kernel, compiler,
 CMake, Python, branch, source SHA, and source version; removes previous native
 build/package output; builds the DEB from scratch; validates package name,
-version, architecture, and SHA-256; then invokes `aarch64_validate.sh` for the
-installed regression suite, CLI integration, installed-package consumer, and
+version, architecture, and SHA-256; executes the three native C11 regression targets, then invokes
+`aarch64_validate.sh` for installed package integrity and runtime-resolution
+checks, installed C++ regression suite, CLI integration, installed-package consumer, and
 shared hardware-acceptance body. The complete run is saved by default to
 `~/ccsdspack-v<version>-aarch64-validation.log`.
 
@@ -134,6 +35,7 @@ qualification.
 Acceptance requires:
 
 ```text
+CCSDSPACK_INSTALLED_RUNTIME:PASS
 CCSDSPACK_HARDWARE_TEST:PASS
 CCSDSPACK_AARCH64_TEST:PASS
 CCSDSPACK_AARCH64_RUNNER:PASS
@@ -147,27 +49,32 @@ directly.
 
 The complete standalone procedure, including the test-only DAS `v0.1.0` pin and expected UART markers, is in [STM32H755 integration](../test/package_tester/stm32h7xx/H755_INTEGRATION.md).
 
-The v2.1 physical harness is a standalone CMake/OpenOCD application. It links
+The physical harness is a standalone CMake/OpenOCD application. It links
 the generated CCSDSPack MCU package with the pinned Device Abstraction Stack
 (DAS), which supplies Cortex-M startup/vector/linker support, board clocking and
 the ST-LINK VCP UART. It does **not** use STM32CubeIDE, STM32 HAL, the Nucleo
 BSP, generated vendor makefiles, or a CM4 companion project.
 
-For a future physical rerun, generate the MCU package from the exact source commit being qualified:
+For a future physical qualification, set `CANDIDATE_SHA` to the same approved full implementation SHA as the native campaign and select its clean detached checkout. Generate the MCU package from that checkout:
 
 ```bash
+test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" || exit 1
+test -z "$(git status --porcelain)" || exit 1
 ./package.sh \
   -t cmake/toolchains/arm-none-eabi.cmake \
   -p MCU \
   -m "-fno-exceptions -fno-rtti -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard"
 ```
 
-Execute the complete build/flash/UART acceptance flow with:
+Execute the build/flash/UART flow using the package matching the candidate's `VERSION`:
 
 ```bash
+VERSION=$(tr -d '[:space:]' < VERSION)
+PACKAGE="packages/ccsdspack-v${VERSION}-Generic-arm.tar.gz"
+sha256sum "$PACKAGE"
 bash test/package_tester/stm32h7xx/run_h755_validation.sh \
-  --package packages/ccsdspack-v2.1.0-Generic-arm.tar.gz \
-  --source-sha <candidate-sha>
+  --package "$PACKAGE" \
+  --source-sha "$CANDIDATE_SHA"
 ```
 
 The runner pins DAS and the minimal STM32 CMSIS source revision, builds the
@@ -188,172 +95,104 @@ linked ELF SHA-256, compiler version, final ELF text/data/bss, complete UART
 transcript, and OpenOCD program/verify log before release promotion. See
 `test/package_tester/stm32h7xx/H755_INTEGRATION.md` for the full procedure.
 
-### Earlier v2.1.0 target executions (2026-10-04, historical)
 
-These runs established pre-audit hardware evidence, but **do not replace** the
-final October 11 qualification above. PR #169 subsequently corrected MCU-facing
-API declarations and hosted-configuration compilation guards, so the October 4
-packages are not the final release artifacts.
 
-| Target | Tested implementation SHA | Artifact identity | Result |
-|---|---|---|---|
-| Raspberry Pi 5 arm64 | `9f6fcbfda263d1737f50833a5af14c2b6f104799` | `ccsdspack-v2.1.0-Linux-arm64.deb`, SHA-256 `41354b83ba50d73f1804969ba72628e2cdc8e2aa2d6551f207b79ccb0ec1517f` | 134/134, CLI, consumer and shared acceptance PASS |
-| NUCLEO-H755ZI-Q | `08cc587b41217e5d4ebc9dd31407c51fdb7de153` | MCU package SHA-256 `d8f920eab1528b4323670a52667fced2e9a3934ea7b352f66b140fdf399e6d54`; `libccsdspack.a` SHA-256 `4936e9e5fb1b29141797b993d983d7c5515c85fd3b60fc9188184a8b6d911ee5` | OpenOCD verify and eight runtime acceptance sections PASS |
+## v2.2.0 physical qualification record (2026-12-12)
 
-The earlier ARM64 transcript is
-`~/ccsdspack-v2.1.0-aarch64-validation.log`. Both Cortex-M7 runs used DAS
-revision `4b768ef86b43652c94cc91b1c77e247fa37ebd8a` at 400 MHz. The
-same OpenOCD 0.11 debug-register examine diagnostics were non-blocking.
+Both physical campaigns passed on the same clean, detached replacement
+candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`, VERSION 2.2.0.
+The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251)
+preserves detailed execution evidence and the superseded candidate record.
+These are functional target results, not WCET or mission timing qualification.
 
-### Pre-hardware footprint evidence
+### Native Raspberry Pi 5
 
-A matched Cortex-M7 compile/link comparison against v2.0 `main` uses the same v2.0 public hardware probe for both implementations. With section garbage collection, retained text is:
+Raspberry Pi 5 Model B Rev 1.0; Debian 13 Trixie, aarch64, kernel
+6.18.34+rpt-rpi-2712, GCC/G++ 14.2.0, CMake 3.31.6, Python 3.13.5.
+Native DEB build/install, package integrity, C11 CTest 3/3,
+C++ regression 190/190, CLI, external installed consumer 1/1,
+shared acceptance and all four runner PASS markers verified.
 
-- v2.0 main: **36,238 bytes**;
-- v2.1 candidate: **40,166 bytes**;
-- delta: **+3,928 bytes (+10.8%)**.
+Original candidate `de569e066622ef65d3caf38199c5ebb38f124b9e` passed
+functional tests but failed ordinary installed library resolution (#254):
+absolute install RPATHs selected checkout libraries. PR #255 corrected
+the hosted install layout and strengthened CI and native qualification.
+The replacement physical run resolves both DSOs under /usr/lib for all
+four installed tools without environment overrides. Tool runtime paths
+are $ORIGIN/../lib and the C++ DSO uses $ORIGIN. The original C11 DSO
+hash matches the replacement. No wire source or public header changes.
 
-This is compile/link evidence only. The physical STM32 execution record above remains authoritative for the v2.1 hardware qualification.
+| Target-reported artifact | SHA-256 |
+| --- | --- |
+| Native arm64 DEB | `181153ee09226515e7b56feb0142abe86cb7e97905870842ed3d7aaddfce9507` |
+| libccsdspack.so.2.2.0 | `59628a4f4c391e334129bc437b927e48fcce2a4d66fedb803d34c3716311d2ff` |
+| libccsdspack_c.so.2.2.0 | `2faa743ac26a231357594cd968c74737eed8df5f67879b6a05c47faaae24080f` |
 
----
+Reviewed user-supplied log `ccsdspack-v2.2.0-aarch64-58826e2-validation.log`
+SHA-256 `586f4600cbd5db26a29864a303158edc8563ce788303de6f8b187c191a14927c`
+and matching terminal transcript. DEB and library hashes are reported by
+the target; raw package bytes were not independently provided for inspection.
 
-## Historical v2.0.0: Raspberry Pi 5 validation
+### Physical NUCLEO-H755ZI-Q
 
-Validation date: **2026-08-31**
+Ubuntu 22.04 host, ARM GNU GCC/G++ 10.3.1, CMake 3.22.1, OpenOCD 0.11.0,
+ST-LINK V3J16M8, VCP at 115200 8N1. DAS tag v0.1.0 verified at
+`8553d903a615fe99e2a3a434f876b51f9542fd46`; STM32CubeH7 CMSIS at
+`f5c0b7a2b1f6eb26fde150f72edb2d7deb647066`, device submodule
+`e8d40ae6e2fa06afe5b46d24756f141b363342a7`.
 
-### Platform
+MCU package and complete ELF linked successfully. OpenOCD reported
+Programming Finished and Verified OK. Separate UART transcript records
+all eight BEGIN/PASS sections, TEST:PASS:all, RESULT_CODE:0,
+RESULT_NAME:Pass, HARDWARE_TEST:PASS and END, followed by host PASS.
+No target FAIL/FAULT. Target reports C++17, 400 MHz core clock, effective
+baud 115207, heap capacity 507664 bytes and peak 2980 bytes for this workload.
+Independent ELF inspection confirms ARMv7E-M Thumb-2 hard-float ABI;
+text/data/bss 77556/112/128 bytes, total 77796. No undefined ELF symbols.
+The reported clock is not an independent frequency measurement; heap usage
+is not a worst-case bound. Standalone C-only physical execution was not
+part of this C++ acceptance harness.
 
-- Board: Raspberry Pi 5
-- Architecture: `aarch64`
-- Operating system: Debian GNU/Linux 13.5 (`trixie`), 64-bit
-- Kernel: `6.18.34+rpt-rpi-2712`
-- C++ compiler: GNU C++ 14.2.0
-- CMake: 3.31.6
+| Independently inspected artifact | SHA-256 |
+| --- | --- |
+| MCU package | `c50810a01d15c26583254aa9c045c2d99756d44bd8d8831243d9399be86d1825` |
+| libccsdspack.a | `b587e01b7230e1b5d0aa761a6a510815092d5e44dd28299d7554d5818f9046e9` |
+| libccsdspack_c.a | `c6b0491885e5cc371d53125b0e3ea2e7b2edb4395cd961ad50875ed89b2f48de` |
+| ELF | `c7bf668e39767dabad0bd229517e56ef878941c9b123151b0df8e3b677f6591b` |
+| Link map | `58abd1320d4f691e6a4dc7d8016ee04860733896df6a57aa00e80ce2920bca56` |
+| UART log | `533bf73c4aa6caee9990eb27de06de327ab499341dd2dcca226626e810a11703` |
+| OpenOCD log | `de15e5812fff79449c17af22b9dbe3868b2a47e6c1fec3733d451bc7dcd22c07` |
+| User evidence archive | `434a9c9f0279003dfd5c1d8efd27719a4355ddceee17537e0ce268cc44c202b0` |
 
-### Candidate and package
+The user archive (367597 bytes) contains package, ELF, map, toolchain,
+build and separate device logs. Hashes of the nested artifacts were
+independently recomputed and match embedded/reported identities.
+Raw user archives are retained outside the source tree; hashes and
+dispositions are recorded here and in #251.
 
-- Branch: `develop`
-- Source commit: `50a4fadaf5347223c16330efe8e65f5261c96959`
-- Source state: clean working tree
-- Package: `ccsdspack`
-- Package version: `2.0.0`
-- Package architecture: `arm64`
-- Package file: `ccsdspack-v2.0.0-Linux-arm64.deb`
-- SHA-256: `38fdf43eb7d9d28a9cfea57abc855ec814c66597653f0dd0fa20d63cd833a75a`
+Nonblocking tooling findings retained: 26 C compiler warnings from passing
+C++-specific -fno-rtti to C; two OpenOCD debug-register read failures
+during examine/reset, speed fallback and flash erase-alignment warning.
+Successful programming verification and fresh target identities followed
+by complete UART PASS establish functional acceptance. The combined
+console interleaves one UART line with debugger shutdown; separate UART
+is intact. Do not describe the debugger log as error-free.
 
-Before the v2 run, the previous v1.2 package was no longer installed: the package database contained only a removed/config-files residual entry, with no installed package files, CCSDSPack executables in `PATH`, or registered CCSDSPack shared libraries. The v2 candidate was then cloned fresh from `develop` and packaged natively on the target.
+### Hosted cross-build comparison
 
-### Validation procedure
+[Integrated Linux run 48998688840](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840),
+Ubuntu 22.04 job 150709924970, produced all three packages and the H755
+firmware (build-only). Artifacts: packages 16626778290, firmware 16627022575.
+Reported MCU package SHA-256
+`0a677b6aeaee4d5f85525e522d514fc8ea48a1cc42bddd2642f9c620c5a8ab8c`,
+ELF SHA-256
+`8aa5ecea2bc373dd1c8fc5b28253a64b3c0e0aa2bb0f6cebc0fb453e08908f6c`.
+The linked static archive hash matches the physically executed package
+and earlier frozen CI archive; text/data/bss also match. Package and ELF
+hashes differ from the physical build. CI hashes are log-reported;
+the CI package bytes were not independently downloaded for this comparison.
+Do not infer bit-identical published artifacts.
 
-The native package was built with:
-
-```bash
-./package.sh -p DEB
-```
-
-Package metadata was checked with `dpkg-deb` before installation and reported `ccsdspack`, version `2.0.0`, architecture `arm64`.
-
-The complete target validation was executed as an ordinary user with:
-
-```bash
-bash test/package_tester/aarch64_validate.sh "$ARM64_DEB"
-```
-
-The validation harness installed the package through `dpkg`, ran the installed regression suite and CLI integration suite, configured and built an external installed-package CMake consumer, ran its CTest, and executed the board-independent hardware acceptance body shared with the STM32 validation path.
-
-### Results
-
-The complete native arm64 validation passed:
-
-- installed regression/conformance suite: **132 passed, 0 failed**;
-- installed encoder/decoder/validator CLI integration: **PASS**;
-- external installed-package CMake consumer configured and linked successfully;
-- external consumer CTest: **1 passed, 0 failed**;
-- shared board-independent acceptance body: `CCSDSPACK_HARDWARE_TEST:PASS`;
-- final native arm64 marker: `CCSDSPACK_AARCH64_TEST:PASS`.
-
-The installed package was then re-queried and reported:
-
-```text
-ccsdspack 2.0.0 arm64 install ok installed
-```
-
-Installed release surfaces confirmed by the package include:
-
-- `ccsds_encoder`, `ccsds_decoder`, and `ccsds_validator`;
-- `libccsdspack.so`, SOVERSION `2`, and `libccsdspack.so.2.0.0`;
-- `CCSDSPackConfig.cmake`, `CCSDSPackConfigVersion.cmake`, and exported CMake targets.
-
-### Acceptance
-
-This run satisfies the v2.0.0 release gate requiring fresh native arm64 installed-package/API execution against the v2 hardware-acceptance baseline.
-
-## Historical v2.0.0: NUCLEO-H755ZI-Q Cortex-M7 validation
-
-Validation date: **2026-08-31**
-
-### Platform and compatibility basis
-
-- Physical board: **NUCLEO-H755ZI-Q**
-- Execution core: Cortex-M7
-- ST-Link V3 virtual COM interface used for the runtime result
-- UART: 115200 baud, 8 data bits, no parity, 1 stop bit
-
-The STM32CubeH7 distribution documents that all projects under `Projects/NUCLEO-H745ZI-Q` are fully compatible with the NUCLEO-H755ZI-Q board. The release validation therefore uses the ST-provided H745/H755-compatible project configuration rather than treating H745-generated project names as evidence of a different physical target. H755-only cryptographic functionality is outside CCSDSPack's scope.
-
-Official ST compatibility note:
-
-`https://github.com/STMicroelectronics/STM32CubeH7/blob/master/Projects/NUCLEO-H755ZI-Q/readme.txt`
-
-### Candidate and package
-
-- Release-candidate source commit: `3cd3ddd67be09b7ad7f3d52360b2f3c858b1fee3`
-- Compiler: `arm-none-eabi-g++ 10.3.1 20210621 (release)`
-- Package: `ccsdspack-v2.0.0-Generic-arm.tar.gz`
-- Package SHA-256: `dec18a45f6d34198fd621e39b2669893f0155134a0106782c4574fb16393223b`
-- Installed `libccsdspack.a` SHA-256: `e53f37b37e87a0e841d33475102594d56215f1502c0137016b1a453f744994eb`
-
-The package was rebuilt from a clean detached worktree using the explicit MCU flag path after PR #130 fixed `-m/--mcu-flags` parsing:
-
-```bash
-./package.sh \
-  -t cmake/toolchains/arm-none-eabi.cmake \
-  -p MCU \
-  -m "-fno-exceptions -fno-rtti -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard"
-```
-
-The resulting archive was `elf32-littlearm`, architecture `armv7e-m`. The installed middleware archive hash was checked against the archive extracted from the package and matched exactly.
-
-### Application build
-
-The CM7 application compiled as C++17 with `CCSDS_MCU`, `-fno-exceptions`, `-fno-rtti`, `-fno-use-cxa-atexit`, Cortex-M7, `fpv5-d16`, hard-float ABI, and linked the installed `libccsdspack.a`.
-
-Final linked ELF size:
-
-```text
-   text    data     bss     dec     hex
- 100124     112    2056  102292   18f94
-```
-
-### Runtime result
-
-After flashing the CM7 image onto the physical NUCLEO-H755ZI-Q and opening the ST-Link virtual COM port, the board reported:
-
-```text
-CCSDSPack CM7 hardware validation
-Running shared Packet, PEC, PUS, Validator, raw-buffer, Manager, PVN, and Idle acceptance...
-CCSDSPACK_HARDWARE_TEST:PASS
-Reset the board to run the validation again.
-```
-
-The shared acceptance body therefore completed generic Packet/CRC, Manager sequence behavior, packet-level PEC CRC16/None, structured Validator checks, PUS-C telecommand construction/parsing/validation, bounded raw-buffer framing/parsing, truncation rejection, raw Manager reconstruction, Packet Version Number rejection, and Idle Packet constraints on the physical Cortex-M7 target.
-
-No HardFault, MemManage, BusFault, allocation-failure, or test-failure marker was observed before the PASS result.
-
-### Acceptance
-
-This run satisfies the v2.0.0 physical Cortex-M7 execution gate for the tested NUCLEO-H755ZI-Q board and exact source/package/library identities recorded above.
-
-## Historical v2.0 release status
-
-The v2.0.0 native arm64 and physical Cortex-M7 gates recorded above were subsequently incorporated into the published v2.0.0 release. The original source/package/library identities are retained here as historical evidence; they are not open release gates for v2.1.0.
+No further physical run is required for evidence-only changes; any
+qualification-impacting source, package configuration or harness change
+requires reassessment before promotion.

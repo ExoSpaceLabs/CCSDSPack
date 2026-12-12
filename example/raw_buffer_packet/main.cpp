@@ -24,6 +24,11 @@ int main() {
   if (!serialized) return serialized.error().code();
   const auto &wire = serialized.value();
 
+  const std::vector<std::uint8_t> expected{
+    0x03U, 0x21U, 0xC0U, 0x07U, 0x00U, 0x03U, 0x10U, 0x20U, 0x30U, 0x40U
+  };
+  if (wire != expected) return 5;
+
   // A transport can inspect only the six primary-header bytes to determine how
   // many bytes belong to the complete Space Packet.
   const auto declared = ccsds::buffer::declaredPacketSize(wire.data(), 6U);

@@ -59,3 +59,15 @@ A release is promoted and tagged only after:
 6. allow the successful main CI workflows to create the `VERSION` tag and dispatch tagged packaging; verify GitHub Release artifacts, package identity/hashes and GHCR images.
 
 Do not merge unqualified changes into `main` merely because hosted CI is green. If a release-candidate implementation or hardware harness changes after physical tests, reassess whether the tests must be rerun.
+
+## Documentation maintenance
+
+Maintain user-facing contracts in the relevant [guide](docs/README.md); preserve completed source-specific campaigns in the [archive](docs/archive/README.md). Mark complete runnable Markdown programs with a `docs-check` marker. Application-dependent snippets identify their prerequisites. The documentation workflow checks local links and heading fragments, compiles and runs marked examples against the installed package, and generates the public API reference using `VERSION`.
+
+```bash
+python3 test/check_docs.py --extract-dir build-docs/examples
+export CCSDSPACK_DOC_VERSION="$(bash test/package_tester/read_source_version.sh)"
+doxygen Doxyfile
+```
+
+Build the extracted CMake project against the installed package to execute its examples. The generated reference is under `html/html/`. Review external links separately.

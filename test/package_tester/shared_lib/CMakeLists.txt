@@ -12,7 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # package. CI passes CMAKE_PREFIX_PATH to the installation under test. Requiring
 # the exact release version turns the external consumer into a package-metadata
 # gate on both Linux and Windows.
-find_package(CCSDSPack 2.1.0 EXACT CONFIG REQUIRED)
+include("${CMAKE_CURRENT_LIST_DIR}/../RequireSourceVersion.cmake")
 
 add_executable(hello_ccsds src/main.cpp)
 target_link_libraries(hello_ccsds PRIVATE ccsdspack::CCSDSPack)

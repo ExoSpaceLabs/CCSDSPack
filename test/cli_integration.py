@@ -116,6 +116,29 @@ def main() -> int:
         config0 = temp / "apid0.cfg"
         config0.write_text(packet_config(0), encoding="utf-8")
 
+        # Exercise shared setup through each executable, including precedence.
+        missing = temp / "not-present.bin"
+        out = temp / "not-created.bin"
+        for executable_path in (encoder, decoder, validator):
+            result = run([str(executable_path)], expected=14)
+            assert "[ Error 14 ]: Input file must be specified" in result.stderr
+            extra = [] if executable_path == validator else ["-o", str(out)]
+            result = run([str(executable_path), "-i", str(missing), *extra,
+                          "-c", str(missing)], expected=14)
+            assert f"[ Error 14 ]: Input file does not exist: {missing}" in result.stderr
+            result = run([str(executable_path), "-i", str(payload), *extra,
+                          "-c", str(missing)], expected=14)
+            assert f"[ Error 14 ]: Configuration file does not exist: {missing}" in result.stderr
+            result = run([str(executable_path), "-i", str(payload), *extra,
+                          "-c", str(config0), "-e", "bogus"], expected=14)
+            assert "[ Error 14 ]: Packet error control must be 'crc16' or 'none'" in result.stderr
+        for executable_path in (encoder, decoder):
+            result = run([str(executable_path), "-i", str(payload)], expected=14)
+            assert "[ Error 14 ]: Output file must be specified" in result.stderr
+            result = run([str(executable_path), "-i", str(payload), "-o", str(out)], expected=14)
+            assert "[ Error 14 ]: Configuration file must be specified" in result.stderr
+        assert not out.exists(), "setup failures must not create output"
+
         encoded_crc = temp / "encoded-crc.bin"
         run([str(encoder), "-i", str(payload), "-o", str(encoded_crc), "-c", str(config0)])
         assert encoded_crc.read_bytes() == golden_crc, "encoder default must match independent CRC16 vector"

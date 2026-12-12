@@ -5,14 +5,15 @@
 #define CCSDS_PACKET_TYPES_H
 
 #include <cstdint>
+#include "ccsdspack/c/packet_direction.h"
 
 namespace ccsds {
 
   /** @brief Generic CCSDS packet direction derived from the primary-header Packet Type. */
   enum class PacketDirection : std::uint8_t {
-    Unspecified = 0,
-    Telemetry = 1,
-    Telecommand = 2
+    Unspecified = CCSDS_PACKET_DIRECTION_UNSPECIFIED,
+    Telemetry = CCSDS_PACKET_DIRECTION_TELEMETRY,
+    Telecommand = CCSDS_PACKET_DIRECTION_TELECOMMAND
   };
 
   /** @brief Packet-level CCSDSPack error-control trailer selection. */
@@ -24,14 +25,13 @@ namespace ccsds {
   /** @brief Converts a concrete direction to the CCSDS primary-header Packet Type bit. */
   [[nodiscard]] constexpr std::uint8_t packetTypeForDirection(
       const PacketDirection direction) noexcept {
-    return direction == PacketDirection::Telecommand ? 1U : 0U;
+    return ccsds_packet_type_for_direction(static_cast<std::uint8_t>(direction));
   }
 
   /** @brief Converts the CCSDS primary-header Packet Type bit to a direction. */
   [[nodiscard]] constexpr PacketDirection directionForPacketType(
       const std::uint8_t packetType) noexcept {
-    return packetType == 0U ? PacketDirection::Telemetry
-                            : PacketDirection::Telecommand;
+    return static_cast<PacketDirection>(ccsds_direction_for_packet_type(packetType));
   }
 
 } // namespace ccsds

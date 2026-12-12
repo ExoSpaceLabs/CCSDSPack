@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSPacket.h"
+#include "CoreHeaderFieldList.h"
 #include "CCSDSDataField.h"
 #include "CCSDSUtils.h"
 #include "PusSecondaryHeaders.h"
@@ -16,12 +17,6 @@
 #endif
 
 namespace {
-  struct ParsedPacket {
-    ccsds::Header header{};
-    std::vector<std::uint8_t> dataField{};
-    std::uint16_t receivedCRC{};
-  };
-
   struct ParsedPacketView {
     ccsds::Header header{};
     ccsds_buffer_view_t dataField{};
@@ -31,13 +26,7 @@ namespace {
 
   ccsds_primary_header_t toCoreHeader(const ccsds::Header &header) noexcept {
     return {
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
+      CCSDSPACK_CORE_HEADER_FIELDS(header)
     };
   }
 
@@ -93,89 +82,59 @@ namespace {
     };
   }
 
-  ccsds::Result<ParsedPacketView> validatePacketView(
-      const std::uint8_t *data,
-      const std::size_t size,
-      const ccsds::PacketErrorControlMode mode,
-      const ccsds::CRC16Config &crcConfig) {
-    if (size < CCSDS_PRIMARY_HEADER_SIZE) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                          "Cannot deserialize packet: truncated CCSDS primary header."};
+  // Diagnostic strings remain part of the established C++ API. The source
+  // of each decision is now the C11 parser's structured failure reason.
+  ccsds::Error packetParseError(const ccsds_status_t status,
+                                const ccsds_packet_parse_reason_t reason,
+                                const bool split) {
+    using ccsds::Error;
+    using ccsds::ErrorCode;
+    switch (reason) {
+      case CCSDS_PACKET_PARSE_HEADER_SIZE:
+        return {ErrorCode::INVALID_HEADER_DATA,
+                split ? "Cannot deserialize packet: primary header must contain exactly six bytes."
+                      : "Cannot deserialize packet: truncated CCSDS primary header."};
+      case CCSDS_PACKET_PARSE_NULL_INPUT:
+        return {ErrorCode::NULL_POINTER,
+                "Cannot deserialize packet: raw buffer pointer is null."};
+      case CCSDS_PACKET_PARSE_HEADER_INVALID:
+        return {ErrorCode::INVALID_HEADER_DATA,
+                "Cannot deserialize packet: invalid CCSDS primary header."};
+      case CCSDS_PACKET_PARSE_VERSION:
+        return {ErrorCode::INVALID_HEADER_DATA,
+                "Cannot deserialize packet: unsupported CCSDS packet version."};
+      case CCSDS_PACKET_PARSE_BODY_TRUNCATED:
+        return {ErrorCode::INVALID_DATA,
+                "Cannot deserialize packet: truncated packet body for Packet Data Length."};
+      case CCSDS_PACKET_PARSE_BODY_SIZE_MISMATCH:
+        return {ErrorCode::INVALID_DATA,
+                "Cannot deserialize packet: packet body size does not match Packet Data Length."};
+      case CCSDS_PACKET_PARSE_CRC_TRAILER_TOO_SHORT:
+        return {ErrorCode::INVALID_DATA,
+                "Cannot deserialize packet: CRC16 mode requires two packet error-control bytes."};
+      case CCSDS_PACKET_PARSE_CRC_MISMATCH:
+        return {ErrorCode::INVALID_CHECKSUM,
+                "Cannot deserialize packet: CRC16 packet error-control mismatch."};
+      case CCSDS_PACKET_PARSE_IDLE_SECONDARY_HEADER:
+        return {ErrorCode::INVALID_HEADER_DATA,
+                "Cannot deserialize Idle Packet: secondary-header flag must be zero."};
+      case CCSDS_PACKET_PARSE_IDLE_DATA_REQUIRED:
+        return {ErrorCode::INVALID_DATA,
+                "Cannot deserialize Idle Packet: mission-defined idle user data is required."};
+      case CCSDS_PACKET_PARSE_INVALID_POLICY:
+      case CCSDS_PACKET_PARSE_OK:
+        return packetViewError(status);
     }
-    if (data == nullptr) {
-      return ccsds::Error{ccsds::ErrorCode::NULL_POINTER,
-                          "Cannot deserialize packet: raw buffer pointer is null."};
-    }
+    return packetViewError(status);
+  }
 
-    ccsds_primary_header_t coreHeader{};
-    const auto headerStatus =
-      ccsds_primary_header_decode(data, size, &coreHeader);
-    if (headerStatus != CCSDS_STATUS_OK) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                          "Cannot deserialize packet: invalid CCSDS primary header."};
-    }
-    if (coreHeader.version_number != 0U) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                          "Cannot deserialize packet: unsupported CCSDS packet version."};
-    }
-
-    const auto packetSize =
-      CCSDS_PRIMARY_HEADER_SIZE + static_cast<std::size_t>(coreHeader.data_length) + 1U;
-    if (size < packetSize) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_DATA,
-                          "Cannot deserialize packet: truncated packet body for Packet Data Length."};
-    }
-
-    const auto bodySize = packetSize - CCSDS_PRIMARY_HEADER_SIZE;
-    const auto pecSize =
-      mode == ccsds::PacketErrorControlMode::CRC16 ? std::size_t{2U} : std::size_t{0U};
-    if (bodySize < pecSize) {
-      return ccsds::Error{
-        ccsds::ErrorCode::INVALID_DATA,
-        "Cannot deserialize packet: CRC16 mode requires two packet error-control bytes."
-      };
-    }
-    const auto dataFieldSize = bodySize - pecSize;
-    if (coreHeader.apid == CCSDS_IDLE_APID) {
-      if (coreHeader.secondary_header_flag != 0U) {
-        return ccsds::Error{
-          ccsds::ErrorCode::INVALID_HEADER_DATA,
-          "Cannot deserialize Idle Packet: secondary-header flag must be zero."
-        };
-      }
-      if (dataFieldSize == 0U) {
-        return ccsds::Error{
-          ccsds::ErrorCode::INVALID_DATA,
-          "Cannot deserialize Idle Packet: mission-defined idle user data is required."
-        };
-      }
-    }
-
-    const ccsds_crc16_config_t coreCrc{
-      crcConfig.polynomial,
-      crcConfig.initialValue,
-      crcConfig.finalXorValue
-    };
-    ccsds_packet_view_t view{};
-    const auto status = ccsds_packet_view_parse(
-      data,
-      size,
-      mode == ccsds::PacketErrorControlMode::CRC16
-        ? CCSDS_PACKET_ERROR_CONTROL_CRC16
-        : CCSDS_PACKET_ERROR_CONTROL_NONE,
-      &coreCrc,
-      &view);
-    if (status != CCSDS_STATUS_OK) return packetViewError(status);
-
+  // Both C11 views expose the same validated header, payload span and CRC.
+  // The span is borrowed only until the staged owning DataField is populated.
+  template <typename CoreView>
+  ccsds::Result<ParsedPacketView> adaptParsedView(const CoreView &view) {
     ParsedPacketView parsed;
     const ccsds::PrimaryHeader header{
-      view.primary_header.version_number,
-      view.primary_header.type,
-      view.primary_header.secondary_header_flag,
-      view.primary_header.apid,
-      view.primary_header.sequence_flags,
-      view.primary_header.sequence_count,
-      view.primary_header.data_length
+      CCSDSPACK_CPP_PRIMARY_FIELDS(view.primary_header)
     };
     const auto headerResult = parsed.header.setData(header);
     if (!headerResult) return headerResult.error();
@@ -185,24 +144,54 @@ namespace {
     return parsed;
   }
 
+  ccsds::Result<ParsedPacketView> validatePacketView(
+      const std::uint8_t *data,
+      const std::size_t size,
+      const ccsds::PacketErrorControlMode mode,
+      const ccsds::CRC16Config &crcConfig) {
+    const auto coreCrc = toCoreCrcConfig(crcConfig);
+    ccsds_packet_view_t view{};
+    ccsds_packet_parse_reason_t reason = CCSDS_PACKET_PARSE_OK;
+    const auto status = ccsds_packet_view_parse_ex(
+      data, size, toCoreErrorControl(mode), &coreCrc, &view, &reason);
+    if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, false);
+
+    return adaptParsedView(view);
+  }
+
+  // Callers have already checked the secondary-header offset against
+  // the validated span. Preserve the empty-vector setter contract and
+  // avoid pointer arithmetic on an empty/null span.
+  ccsds::ResultBool stageParsedApplicationData(
+      ccsds::DataField &field, const ccsds_buffer_view_t data,
+      const std::size_t offset) {
+    const auto applicationSize = data.size - offset;
+    if (applicationSize == 0U) {
+      return field.setApplicationData(std::vector<std::uint8_t>{});
+    }
+    return field.setApplicationData(data.data + offset, applicationSize);
+  }
+
   ccsds::ResultBool validatePacketForSerialization(
       const ccsds::Header &header,
       const ccsds::DataField &dataField) {
     RET_IF_ERR_MSG(header.getHeaderStatus() == ccsds::INVALID,
                    ccsds::ErrorCode::INVALID_HEADER_DATA,
                    "Cannot serialize packet: primary header is invalid.");
-    RET_IF_ERR_MSG(header.getVersionNumber() != 0U,
+    RET_IF_ERR_MSG(!ccsds_packet_version_is_supported(header.getVersionNumber()),
                    ccsds::ErrorCode::INVALID_HEADER_DATA,
                    "Cannot serialize packet: unsupported CCSDS packet version.");
 
     if (header.getAPID() == ccsds::IDLE_APID) {
-      RET_IF_ERR_MSG(header.getSecondaryHeaderFlag() != 0U,
+      RET_IF_ERR_MSG(!ccsds_packet_idle_secondary_header_is_valid(
+                       header.getAPID(), header.getSecondaryHeaderFlag()),
                      ccsds::ErrorCode::INVALID_HEADER_DATA,
                      "Cannot serialize Idle Packet: secondary-header flag must be zero.");
       RET_IF_ERR_MSG(dataField.getSecondaryHeaderFlag(),
                      ccsds::ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                      "Cannot serialize Idle Packet with a secondary header.");
-      RET_IF_ERR_MSG(dataField.getApplicationDataBytesSize() == 0U,
+      RET_IF_ERR_MSG(!ccsds_packet_idle_data_is_valid(
+                       header.getAPID(), dataField.getApplicationDataBytesSize()),
                      ccsds::ErrorCode::INVALID_DATA,
                      "Cannot serialize Idle Packet without mission-defined idle user data.");
       return true;
@@ -222,63 +211,21 @@ namespace {
     return true;
   }
 
-  ccsds::Result<ParsedPacket> validatePacketBytes(
+  ccsds::Result<ParsedPacketView> validatePacketBytes(
       const std::vector<std::uint8_t> &headerData,
       const std::vector<std::uint8_t> &packetData,
       const ccsds::PacketErrorControlMode mode,
       const ccsds::CRC16Config &crcConfig) {
-    if (headerData.size() != 6U) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                          "Cannot deserialize packet: primary header must contain exactly six bytes."};
-    }
+    const auto coreCrc = toCoreCrcConfig(crcConfig);
+    ccsds_packet_parts_view_t view{};
+    ccsds_packet_parse_reason_t reason = CCSDS_PACKET_PARSE_OK;
+    const auto status = ccsds_packet_parts_parse(
+      headerData.data(), headerData.size(),
+      packetData.data(), packetData.size(),
+      toCoreErrorControl(mode), &coreCrc, &view, &reason);
+    if (status != CCSDS_STATUS_OK) return packetParseError(status, reason, true);
 
-    ParsedPacket parsed;
-    const auto headerResult = parsed.header.deserialize(headerData);
-    if (!headerResult) return headerResult.error();
-    if (parsed.header.getVersionNumber() != 0U) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                          "Cannot deserialize packet: unsupported CCSDS packet version."};
-    }
-
-    const auto expectedDataSize = static_cast<std::size_t>(parsed.header.getDataLength()) + 1U;
-    if (packetData.size() != expectedDataSize) {
-      return ccsds::Error{ccsds::ErrorCode::INVALID_DATA,
-                          "Cannot deserialize packet: packet body size does not match Packet Data Length."};
-    }
-
-    if (mode == ccsds::PacketErrorControlMode::CRC16) {
-      if (packetData.size() < 2U) {
-        return ccsds::Error{ccsds::ErrorCode::INVALID_DATA,
-                            "Cannot deserialize packet: CRC16 mode requires two packet error-control bytes."};
-      }
-      parsed.receivedCRC = static_cast<std::uint16_t>(
-        (static_cast<std::uint16_t>(packetData[packetData.size() - 2U]) << 8U)
-        | packetData.back());
-      std::vector<std::uint8_t> crcInput = headerData;
-      crcInput.insert(crcInput.end(), packetData.begin(), packetData.end() - 2);
-      const auto expectedCRC = ccsds::crc16(crcInput, crcConfig.polynomial,
-                                            crcConfig.initialValue, crcConfig.finalXorValue);
-      if (expectedCRC != parsed.receivedCRC) {
-        return ccsds::Error{ccsds::ErrorCode::INVALID_CHECKSUM,
-                            "Cannot deserialize packet: CRC16 packet error-control mismatch."};
-      }
-      parsed.dataField.assign(packetData.begin(), packetData.end() - 2);
-    } else {
-      parsed.receivedCRC = 0U;
-      parsed.dataField = packetData;
-    }
-
-    if (parsed.header.getAPID() == ccsds::IDLE_APID) {
-      if (parsed.header.getSecondaryHeaderFlag() != 0U) {
-        return ccsds::Error{ccsds::ErrorCode::INVALID_HEADER_DATA,
-                            "Cannot deserialize Idle Packet: secondary-header flag must be zero."};
-      }
-      if (parsed.dataField.empty()) {
-        return ccsds::Error{ccsds::ErrorCode::INVALID_DATA,
-                            "Cannot deserialize Idle Packet: mission-defined idle user data is required."};
-      }
-    }
-    return parsed;
+    return adaptParsedView(view);
   }
 
 #ifndef CCSDS_MCU
@@ -322,7 +269,7 @@ ccsds::ResultBool ccsds::Packet::finalizeDataFieldParts(
   std::size_t serializedSize = 0U;
   const auto status = ccsds_packet_finalize_parts(
     &coreHeader,
-    static_cast<std::uint16_t>(m_sequenceCounter & SEQUENCE_COUNT_MASK),
+    m_primaryHeader.getSequenceCount(),
     coreDataField,
     toCoreErrorControl(getPacketErrorControlMode()),
     &coreCrc,
@@ -344,24 +291,29 @@ ccsds::ResultBool ccsds::Packet::finalizeDataFieldParts(
 }
 
 ccsds::ResultBool ccsds::Packet::update() {
+  m_wireFinalized = false;
   FORWARD_RESULT(validatePacketForSerialization(m_primaryHeader, m_dataField));
-  if (m_updateStatus || !m_enableUpdatePacket) return true;
 
-  m_dataField.update();
+  // This is explicit finalization, not a cached one-time operation. Callbacks
+  // remain opt-in to automatic mode; manual mode finalizes existing bytes only.
+  if (m_enableUpdatePacket) m_dataField.update();
   const auto secondaryHeader = m_dataField.getSecondaryHeaderBytes();
   const auto secondary = m_dataField.getSecondaryHeader();
   RET_IF_ERR_MSG(secondary && secondaryHeader.size() != secondary->getSize(),
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Secondary header serialization failed or returned an unexpected size.");
-  RET_IF_ERR_MSG(secondaryHeader.size()
-                   + m_dataField.getApplicationDataView().size
-                   > m_dataField.getDataFieldAbsoluteBytesSize(),
+  const auto application = m_dataField.getApplicationDataView();
+  const auto capacity = static_cast<std::size_t>(m_dataField.getDataFieldAbsoluteBytesSize());
+  RET_IF_ERR_MSG(secondaryHeader.size() > capacity
+                   || application.size > capacity - secondaryHeader.size(),
                  ErrorCode::INVALID_DATA,
                  "Serialized packet data field exceeds its configured capacity.");
 
-  FORWARD_RESULT(finalizeDataFieldParts(
-    secondaryHeader, m_dataField.getApplicationDataView()));
-  m_updateStatus = true;
+  // Never use cached CRC/length after callers can mutate public Header,
+  // DataField, or shared secondary-header objects without notifying Packet.
+  FORWARD_RESULT(finalizeDataFieldParts(secondaryHeader, application));
+  syncSequenceCountFromHeader();
+  m_wireFinalized = true;
   return true;
 }
 
@@ -373,6 +325,18 @@ ccsds::ResultBool ccsds::Packet::loadFromConfigFile(const std::string &configPat
 }
 
 ccsds::ResultBool ccsds::Packet::loadFromConfig(const ccsds::Config &cfg) {
+  // Stage all ordinary Packet, DataField, header, CRC and capacity mutations.
+  // This retains the registered custom-header factory and any existing
+  // mission policy while guaranteeing that validation errors leave *this
+  // unchanged. The in-place path never invokes a legacy update callback.
+  Packet staged = *this;
+  FORWARD_RESULT(staged.loadFromConfigInPlace(cfg));
+  *this = std::move(staged);
+  return true;
+}
+
+ccsds::ResultBool ccsds::Packet::loadFromConfigInPlace(const ccsds::Config &cfg) {
+  m_wireFinalized = false;
   int versionNumber{};
   int APID{};
   bool segmented{};
@@ -391,7 +355,8 @@ ccsds::ResultBool ccsds::Packet::loadFromConfig(const ccsds::Config &cfg) {
   ASSIGN_CP(segmented, cfg.get<bool>("ccsds_segmented"));
   if (hasConfiguredType) ASSIGN_CP(configuredType, cfg.get<bool>("ccsds_type"));
 
-  RET_IF_ERR_MSG(versionNumber != 0, ErrorCode::CONFIG_FILE_ERROR,
+  RET_IF_ERR_MSG(!ccsds_packet_version_is_supported(static_cast<std::uint64_t>(versionNumber)),
+                 ErrorCode::CONFIG_FILE_ERROR,
                  "Config: ccsds_version_number must be 0 for CCSDS 133.0-B-2 Space Packets");
   RET_IF_ERR_MSG(APID < 0 || APID > static_cast<int>(IDLE_APID), ErrorCode::CONFIG_FILE_ERROR,
                  "Config: ccsds_APID must be between 0 and 2047");
@@ -408,8 +373,7 @@ ccsds::ResultBool ccsds::Packet::loadFromConfig(const ccsds::Config &cfg) {
   const auto sequenceCount = static_cast<std::uint16_t>(segmented ? 1U : 0U);
   FORWARD_RESULT(m_primaryHeader.setSequenceFlags(sequenceFlag));
   FORWARD_RESULT(m_primaryHeader.setSequenceCount(sequenceCount));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (sequenceCount & SEQUENCE_COUNT_MASK);
+  syncSequenceCountFromHeader();
 
   if (cfg.isKey("data_field_size")) {
     int dataFieldSize{};
@@ -458,7 +422,6 @@ ccsds::ResultBool ccsds::Packet::loadFromConfig(const ccsds::Config &cfg) {
                    "Config: invalid Idle Packet: " + idleResult.error().message()};
     }
   }
-  m_updateStatus = false;
   return true;
 }
 #endif
@@ -496,9 +459,15 @@ std::vector<std::uint8_t> ccsds::Packet::getCRCVectorBytes() const {
           static_cast<std::uint8_t>(m_CRC16 & 0xFFU)};
 }
 
-ccsds::DataField &ccsds::Packet::getDataField() { return m_dataField; }
+ccsds::DataField &ccsds::Packet::getDataField() {
+  m_mutableStateExposed = true;
+  return m_dataField;
+}
 const ccsds::DataField &ccsds::Packet::getDataField() const { return m_dataField; }
-ccsds::Header &ccsds::Packet::getPrimaryHeader() { return m_primaryHeader; }
+ccsds::Header &ccsds::Packet::getPrimaryHeader() {
+  m_mutableStateExposed = true;
+  return m_primaryHeader;
+}
 const ccsds::Header &ccsds::Packet::getPrimaryHeader() const { return m_primaryHeader; }
 
 std::uint64_t ccsds::Packet::getPrimaryHeader64bit() {
@@ -518,6 +487,7 @@ std::vector<std::uint8_t> ccsds::Packet::getPrimaryHeaderBytes() const {
 }
 
 std::shared_ptr<ccsds::SecondaryHeaderAbstract> ccsds::Packet::getSecondaryHeader() {
+  m_mutableStateExposed = true;
   return m_dataField.getSecondaryHeader();
 }
 
@@ -552,32 +522,24 @@ std::vector<std::uint8_t> ccsds::Packet::getFullDataFieldBytes() const {
   return data;
 }
 
-ccsds::Result<std::size_t> ccsds::Packet::serialize(
-    std::uint8_t *output, const std::size_t capacity) {
+ccsds::Result<std::size_t> ccsds::Packet::serializePrepared(
+    std::uint8_t *output, const std::size_t capacity) const {
   FORWARD_RESULT(validatePacketForSerialization(m_primaryHeader, m_dataField));
-
-  const auto expectedCapacity = getSerializedSize();
   RET_IF_ERR_MSG(output == nullptr, ErrorCode::NULL_POINTER,
                  "Cannot serialize packet: output buffer pointer is null.");
-  RET_IF_ERR_MSG(capacity < expectedCapacity, ErrorCode::INVALID_DATA,
-                 "Cannot serialize packet: output buffer is too small.");
 
-  m_dataField.update();
   const auto secondaryHeader = m_dataField.getSecondaryHeaderBytes();
   const auto secondary = m_dataField.getSecondaryHeader();
   RET_IF_ERR_MSG(secondary && secondaryHeader.size() != secondary->getSize(),
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Secondary header serialization failed or returned an unexpected size.");
   const auto applicationData = m_dataField.getApplicationDataView();
-  RET_IF_ERR_MSG(secondaryHeader.size() + applicationData.size
-                   > m_dataField.getDataFieldAbsoluteBytesSize(),
+  const auto configuredCapacity =
+    static_cast<std::size_t>(m_dataField.getDataFieldAbsoluteBytesSize());
+  RET_IF_ERR_MSG(secondaryHeader.size() > configuredCapacity
+                   || applicationData.size > configuredCapacity - secondaryHeader.size(),
                  ErrorCode::INVALID_DATA,
                  "Serialized packet data field exceeds its configured capacity.");
-
-  if (!m_updateStatus && m_enableUpdatePacket) {
-    FORWARD_RESULT(finalizeDataFieldParts(secondaryHeader, applicationData));
-    m_updateStatus = true;
-  }
 
   const auto dataFieldSize = secondaryHeader.size() + applicationData.size;
   const auto packetDataFieldSize = dataFieldSize + getPacketErrorControlSize();
@@ -593,40 +555,105 @@ ccsds::Result<std::size_t> ccsds::Packet::serialize(
                  "Cannot serialize packet: Packet Data Length does not match the finalized data field.");
 
   const auto required = CCSDS_PRIMARY_HEADER_SIZE + packetDataFieldSize;
-  RET_IF_ERR_MSG(required != expectedCapacity, ErrorCode::INVALID_DATA,
-                 "Cannot serialize packet: finalized size differs from the expected size.");
+  RET_IF_ERR_MSG(capacity < required, ErrorCode::INVALID_DATA,
+                 "Cannot serialize packet: output buffer is too small.");
 
   const auto coreHeader = toCoreHeader(m_primaryHeader);
   const ccsds_packet_data_parts_t coreDataField{
-    {
-      secondaryHeader.empty() ? nullptr : secondaryHeader.data(),
-      secondaryHeader.size()
-    },
+    {secondaryHeader.empty() ? nullptr : secondaryHeader.data(), secondaryHeader.size()},
     applicationData
   };
   std::size_t written = 0U;
   const auto status = ccsds_packet_encode_parts(
-    &coreHeader,
-    coreDataField,
-    toCoreErrorControl(getPacketErrorControlMode()),
-    m_CRC16,
-    output,
-    capacity,
-    &written);
-  if (status != CCSDS_STATUS_OK) {
+    &coreHeader, coreDataField,
+    toCoreErrorControl(getPacketErrorControlMode()), m_CRC16,
+    output, capacity, &written);
+  if (status != CCSDS_STATUS_OK)
     return packetCoreError(status, "Cannot serialize packet");
-  }
   RET_IF_ERR_MSG(written != required, ErrorCode::INVALID_DATA,
                  "Cannot serialize packet: C core returned an unexpected packet size.");
   return written;
 }
 
+ccsds::ResultBool ccsds::Packet::validateManualFinalization() const {
+  // No callbacks on the shared secondary header, and no changes to *this.
+  // Manual mode preserves an already-finalized packet, not a stale CRC.
+  Packet computed = *this;
+  computed.setUpdatePacketEnable(false);
+  FORWARD_RESULT(computed.update());
+  RET_IF_ERR_MSG(
+    computed.m_primaryHeader.getDataLength() != m_primaryHeader.getDataLength(),
+    ErrorCode::INVALID_DATA,
+    "Cannot serialize packet: Packet Data Length does not match the finalized data field.");
+  RET_IF_ERR_MSG(
+    getPacketErrorControlMode() == PacketErrorControlMode::CRC16
+      && computed.m_CRC16 != m_CRC16,
+    ErrorCode::INVALID_CHECKSUM,
+    "Cannot serialize packet: packet error-control CRC16 does not match current data.");
+  return true;
+}
+
+ccsds::Result<std::size_t> ccsds::Packet::serialize(
+    std::uint8_t *output, const std::size_t capacity) {
+  RET_IF_ERR_MSG(output == nullptr, ErrorCode::NULL_POINTER,
+                 "Cannot serialize packet: output buffer pointer is null.");
+  RET_IF_ERR_MSG(capacity < getSerializedSize(), ErrorCode::INVALID_DATA,
+                 "Cannot serialize packet: output buffer is too small.");
+  if (m_enableUpdatePacket) {
+    if (!canReuseFinalization()) FORWARD_RESULT(update());
+  } else {
+    if (!canReuseFinalization()) FORWARD_RESULT(validateManualFinalization());
+  }
+  return serializePrepared(output, capacity);
+}
+
 ccsds::ResultBuffer ccsds::Packet::serialize() {
+  if (m_enableUpdatePacket) {
+    if (!canReuseFinalization()) FORWARD_RESULT(update());
+  } else {
+    if (!canReuseFinalization()) FORWARD_RESULT(validateManualFinalization());
+  }
   std::vector<std::uint8_t> packet(getSerializedSize());
-  auto written = serialize(packet.data(), packet.size());
+  const auto written = serializePrepared(packet.data(), packet.size());
   if (!written) return written.error();
   packet.resize(written.value());
   return packet;
+}
+
+ccsds::Result<std::size_t> ccsds::Packet::serializeSnapshot(
+    std::uint8_t *output, const std::size_t capacity) const {
+  Packet staged = *this;
+  staged.setUpdatePacketEnable(false);  // disables legacy mutating callbacks
+  FORWARD_RESULT(staged.update());       // recomputes local C11 header and CRC
+  return staged.serializePrepared(output, capacity);
+}
+
+ccsds::ResultBuffer ccsds::Packet::serializeSnapshot() const {
+  Packet staged = *this;
+  staged.setUpdatePacketEnable(false);
+  FORWARD_RESULT(staged.update());
+  std::vector<std::uint8_t> bytes(staged.getSerializedSize());
+  const auto written = staged.serializePrepared(bytes.data(), bytes.size());
+  if (!written) return written.error();
+  bytes.resize(written.value());
+  return bytes;
+}
+
+void ccsds::Packet::syncSequenceCountFromHeader() noexcept {
+  m_sequenceCounter = static_cast<std::uint16_t>(
+    (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
+    | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK));
+}
+
+void ccsds::Packet::commitParsedPacket(const Header &header, DataField &&dataField,
+                                      const std::uint16_t receivedCRC) {
+  m_primaryHeader = header;
+  m_dataField = std::move(dataField);
+  m_CRC16 = receivedCRC;
+  syncSequenceCountFromHeader();
+  // Never clear m_mutableStateExposed: references previously returned by
+  // this Packet can still alias its member objects after assignment.
+  m_wireFinalized = true;
 }
 
 ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
@@ -655,9 +682,8 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
   DataField parsedField = m_dataField;
   parsedField.clearContent();
   std::shared_ptr<SecondaryHeaderAbstract> secondaryHeader;
-  if (prototype->isPusHeader()) {
-    const auto &pusPrototype = static_cast<const pus::SecondaryHeader &>(*prototype);
-    auto cloneResult = parsedField.getPusSecondaryHeaderFactory().clone(pusPrototype);
+  if (const auto *pusPrototype = prototype->asPusHeader()) {
+    auto cloneResult = parsedField.getPusSecondaryHeaderFactory().clone(*pusPrototype);
     if (!cloneResult) return cloneResult.error();
     secondaryHeader = cloneResult.value();
   } else {
@@ -671,7 +697,7 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
                  "Cannot deserialize packet: failed to create secondary-header parser.");
 
   std::size_t secondaryHeaderSize = secondaryHeader->getSize();
-  if (!secondaryHeader->isPusHeader() && secondaryHeader->variableLength
+  if (!secondaryHeader->asPusHeader() && secondaryHeader->variableLength
       && customHeaderSize > 0) {
     secondaryHeaderSize = static_cast<std::size_t>(customHeaderSize);
   }
@@ -687,20 +713,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBoundedWithSecondaryHeader(
   FORWARD_RESULT(secondaryHeader->deserialize(secondaryBytes));
   FORWARD_RESULT(parsedField.setSecondaryHeader(secondaryHeader));
 
-  const auto applicationSize = parsed.dataField.size - secondaryHeaderSize;
-  if (applicationSize == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data + secondaryHeaderSize, applicationSize));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, secondaryHeaderSize));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -726,19 +741,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBounded(
 
   DataField parsedField = m_dataField;
   parsedField.clearContent();
-  if (parsed.dataField.size == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data, parsed.dataField.size));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, 0U));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -762,7 +767,7 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBounded(
 
   std::shared_ptr<SecondaryHeaderAbstract> prototype;
   const auto installed = m_dataField.getSecondaryHeader();
-  if (isPus && installed && installed->isPusHeader() && installed->getType() == headerType) {
+  if (isPus && installed && installed->asPusHeader() && installed->getType() == headerType) {
     prototype = installed;
   } else if (isPus) {
     auto createResult = m_dataField.getPusSecondaryHeaderFactory().create(headerType);
@@ -801,21 +806,9 @@ ccsds::Result<std::size_t> ccsds::Packet::deserializeBounded(
       parsed.dataField.data, static_cast<std::size_t>(headerDataSizeBytes)));
   }
 
-  const auto applicationSize =
-    parsed.dataField.size - static_cast<std::size_t>(headerDataSizeBytes);
-  if (applicationSize == 0U) {
-    FORWARD_RESULT(parsedField.setApplicationData(std::vector<std::uint8_t>{}));
-  } else {
-    FORWARD_RESULT(parsedField.setApplicationData(
-      parsed.dataField.data + headerDataSizeBytes, applicationSize));
-  }
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, headerDataSizeBytes));
 
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = true;
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return parsed.packetSize;
 }
 
@@ -865,20 +858,15 @@ ccsds::ResultBool ccsds::Packet::deserialize(const std::vector<std::uint8_t> &he
   const auto validated = validatePacketBytes(headerData, data,
                                              getPacketErrorControlMode(), m_CRC16Config);
   if (!validated) return validated.error();
-  auto parsed = validated.value();
+  const auto &parsed = validated.value();
   RET_IF_ERR_MSG(parsed.header.getSecondaryHeaderFlag() != 0U,
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Packet declares a secondary header; install a parser or use a typed/explicit-size overload.");
 
   DataField parsedField = m_dataField;
   parsedField.clearContent();
-  FORWARD_RESULT(parsedField.setApplicationData(parsed.dataField));
-  m_primaryHeader = parsed.header;
-  m_dataField = std::move(parsedField);
-  m_CRC16 = parsed.receivedCRC;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = true;
+  FORWARD_RESULT(stageParsedApplicationData(parsedField, parsed.dataField, 0U));
+  commitParsedPacket(parsed.header, std::move(parsedField), parsed.receivedCRC);
   return true;
 }
 
@@ -892,49 +880,46 @@ std::uint16_t ccsds::Packet::getFullPacketLength() const {
 }
 
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const std::uint64_t data) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.setData(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = false;
+  syncSequenceCountFromHeader();
   return true;
 }
 
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const std::vector<std::uint8_t> &data) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.deserialize(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = false;
+  syncSequenceCountFromHeader();
   return true;
 }
 
 void ccsds::Packet::setPrimaryHeader(const Header &header) {
+  m_wireFinalized = false;
   m_primaryHeader = header;
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = false;
+  syncSequenceCountFromHeader();
 }
 
 ccsds::ResultBool ccsds::Packet::setPrimaryHeader(const PrimaryHeader data) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_primaryHeader.setData(data));
-  m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK)
-                      | (m_primaryHeader.getSequenceCount() & SEQUENCE_COUNT_MASK);
-  m_updateStatus = false;
+  syncSequenceCountFromHeader();
   return true;
 }
 
 ccsds::ResultBool ccsds::Packet::setSecondaryHeader(
     const std::shared_ptr<SecondaryHeaderAbstract> &header) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setSecondaryHeader(header));
   FORWARD_RESULT(m_primaryHeader.setSecondaryHeaderFlag(header ? 1U : 0U));
   if (header && header->getDirection() != PacketDirection::Unspecified) {
     FORWARD_RESULT(m_primaryHeader.setType(packetTypeForDirection(header->getDirection())));
   }
-  m_updateStatus = false;
   return true;
 }
 
 ccsds::ResultBool ccsds::Packet::setSecondaryHeader(
     const std::vector<std::uint8_t> &data, const std::string &headerType) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setSecondaryHeader(data, headerType));
   return setSecondaryHeader(m_dataField.getSecondaryHeader());
 }
@@ -942,53 +927,56 @@ ccsds::ResultBool ccsds::Packet::setSecondaryHeader(
 ccsds::ResultBool ccsds::Packet::setSecondaryHeader(const std::uint8_t *pData,
                                                      const std::size_t sizeData,
                                                      const std::string &headerType) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setSecondaryHeader(pData, sizeData, headerType));
   return setSecondaryHeader(m_dataField.getSecondaryHeader());
 }
 
 ccsds::ResultBool ccsds::Packet::setSecondaryHeader(
     const std::vector<std::uint8_t> &data) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setSecondaryHeader(data));
   return setSecondaryHeader(m_dataField.getSecondaryHeader());
 }
 
 ccsds::ResultBool ccsds::Packet::setSecondaryHeader(const std::uint8_t *pData,
                                                      const std::size_t sizeData) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setSecondaryHeader(pData, sizeData));
   return setSecondaryHeader(m_dataField.getSecondaryHeader());
 }
 
 ccsds::ResultBool ccsds::Packet::setApplicationData(
     const std::vector<std::uint8_t> &data) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setApplicationData(data));
-  m_updateStatus = false;
   return true;
 }
 
 ccsds::ResultBool ccsds::Packet::setApplicationData(const std::uint8_t *pData,
                                                      const std::size_t sizeData) {
+  m_wireFinalized = false;
   FORWARD_RESULT(m_dataField.setApplicationData(pData, sizeData));
-  m_updateStatus = false;
   return true;
 }
 
 void ccsds::Packet::setSequenceFlags(const ESequenceFlag flags) {
+  m_wireFinalized = false;
   if (!m_primaryHeader.setSequenceFlags(flags)) return;
-  m_updateStatus = false;
 }
 
 ccsds::ResultBool ccsds::Packet::setSequenceCount(const std::uint16_t count) {
-  RET_IF_ERR_MSG(count > SEQUENCE_COUNT_MASK, ErrorCode::INVALID_HEADER_DATA,
+  m_wireFinalized = false;
+  RET_IF_ERR_MSG(!ccsds_sequence_count_is_representable(count), ErrorCode::INVALID_HEADER_DATA,
                  "Unable to set sequence count above 16383");
   FORWARD_RESULT(m_primaryHeader.setSequenceCount(count));
   m_sequenceCounter = (m_sequenceCounter & PACKET_ERROR_CONTROL_DISABLED_MASK) | count;
-  m_updateStatus = false;
   return true;
 }
 
 void ccsds::Packet::setDataFieldSize(const std::uint16_t size) {
+  m_wireFinalized = false;
   m_dataField.setDataPacketSize(size);
-  m_updateStatus = false;
 }
 
 void ccsds::Packet::setUpdatePacketEnable(const bool enable) {
@@ -997,11 +985,11 @@ void ccsds::Packet::setUpdatePacketEnable(const bool enable) {
 }
 
 void ccsds::Packet::setPacketErrorControlMode(const PacketErrorControlMode mode) {
+  m_wireFinalized = false;
   if (mode == PacketErrorControlMode::None) {
     m_sequenceCounter |= PACKET_ERROR_CONTROL_DISABLED_MASK;
     m_CRC16 = 0U;
   } else {
     m_sequenceCounter &= static_cast<std::uint16_t>(~PACKET_ERROR_CONTROL_DISABLED_MASK);
   }
-  m_updateStatus = false;
 }

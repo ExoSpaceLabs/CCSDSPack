@@ -11,10 +11,11 @@
 #include <CCSDSResult.h>
 #include <cstdint>
 #include <vector>
+#include "ccsdspack/c/primary_header.h"
 
 namespace ccsds {
   /** @brief Reserved 11-bit APID value identifying an idle Space Packet. */
-  inline constexpr std::uint16_t IDLE_APID = 0x07FFU;
+  inline constexpr std::uint16_t IDLE_APID = CCSDS_IDLE_APID;
 
   /**
    * @enum ESequenceFlag

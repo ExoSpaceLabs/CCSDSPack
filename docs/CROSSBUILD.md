@@ -2,13 +2,15 @@
 
 [Documentation index](README.md) | [Packages](PACKAGES.md) | [Structured validation](VALIDATION.md)
 
-CCSDSPack v2.1 has a C11 protocol core with an optional C++17 ownership/convenience layer and supports native hosted systems, aarch64 Linux targets, and bare-metal ARM Cortex-M consumers.
+CCSDSPack has a C11 protocol core with an optional C++17 ownership/convenience layer and supports native hosted systems, aarch64 Linux targets, and bare-metal ARM Cortex-M consumers.
 
 ## aarch64 Linux
 
 The repository provides `cmake/toolchains/aarch64-linux-gnu.cmake`.
 
 Install the cross toolchain and target runtime dependencies required by package inspection. The repository helper `install-aarch-cross-build-deps.sh` is intentionally restricted to Ubuntu 22.04 (Jammy), because it configures Jammy amd64/arm64 package sources explicitly; other host releases should use their native repository layout:
+
+> **Host configuration warning:** Running `install-aarch-cross-build-deps.sh` backs up and **replaces `/etc/apt/sources.list`**, changes APT architectures, clears cached package lists, and installs cross-build packages. Use it only on dedicated or disposable Ubuntu 22.04 package-build hosts. Do not run it on a normal/shared development workstation; install dependencies using the host's existing APT configuration instead.
 
 ```bash
 sudo dpkg --add-architecture arm64
@@ -68,16 +70,7 @@ cmake --build build-mcu -j
 
 The fixed-capacity/no-allocation guarantee applies to `ValidationReport`; Packet, Manager, PUS, and parsing internals continue to use their documented C++ containers and ownership model.
 
-## Package script
-
-`package.sh` supports:
-
-- `-p, --package-type`: `DEB`, `RPM`, `TGZ`, or `MCU`;
-- `-t, --toolchain`: CMake toolchain file;
-- `-m, --mcu-flags`: flags forwarded to the MCU library and compile/link probe;
-- `-h, --help`: usage.
-
-Artifacts are written under `packages/`.
+See [package generation](PACKAGES.md#package-generation) for script options and output paths.
 
 ## Validation boundary
 

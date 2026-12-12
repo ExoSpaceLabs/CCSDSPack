@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "exec_utils.h"
+#include "CCSDSUtils.h"
 #include <algorithm>
 #include <chrono>
 #include <cctype>
@@ -56,6 +57,63 @@ ccsds::ResultBool parseArguments(
     outArgs[key] = argv[++i];
   }
   return true;
+}
+
+int printCliError(const ccsds::Error &error) {
+  std::cerr << "[ Error " << static_cast<unsigned>(error.code()) << " ]: "
+            << error.message() << std::endl;
+  return static_cast<int>(error.code());
+}
+
+ccsds::Result<std::string> requireCliPath(
+    const std::unordered_map<std::string, std::string> &args,
+    const char *key, const char *description) {
+  const auto it = args.find(key);
+  if (it == args.end() || it->second.empty()) {
+    return ccsds::Error{static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
+                        std::string(description) + " must be specified"};
+  }
+  return it->second;
+}
+
+ccsds::ResultBool checkCliFile(const std::string &path, const char *description) {
+  RET_IF_ERR_MSG(!ccsds::fileExists(path),
+                 static_cast<ccsds::ErrorCode>(ARG_PARSE_ERROR),
+                 std::string(description) + " does not exist: " + path);
+  return true;
+}
+
+ccsds::ResultBool readCliFraming(const ccsds::Config &cfg,
+                                bool &enabled, std::uint32_t &pattern) {
+  if (cfg.isKey("sync_pattern_enable")) {
+    ASSIGN_CP(enabled, cfg.get<bool>("sync_pattern_enable"));
+  }
+  if (enabled && cfg.isKey("sync_pattern")) {
+    int encoded{};
+    ASSIGN_CP(encoded, cfg.get<int>("sync_pattern"));
+    pattern = static_cast<std::uint32_t>(encoded);
+  }
+  return true;
+}
+
+ccsds::ResultBool applyCliPecOverride(
+    const std::unordered_map<std::string, std::string> &args,
+    ccsds::PacketErrorControlMode &mode, ccsds::Packet *packet) {
+  const auto it = args.find("packet-error-control");
+  if (it == args.end()) return true;
+  ASSIGN_CP(mode, parsePacketErrorControlMode(it->second));
+  if (packet != nullptr) {
+    return applyPacketErrorControlMode(*packet, mode);
+  }
+  return true;
+}
+
+ccsds::ResultBool configureCliTemplate(
+    ccsds::Packet &packet, const ccsds::Config &cfg,
+    const std::unordered_map<std::string, std::string> &args) {
+  FORWARD_RESULT(packet.loadFromConfig(cfg));
+  auto mode = packet.getPacketErrorControlMode();
+  return applyCliPecOverride(args, mode, &packet);
 }
 
 ccsds::Result<ccsds::PacketErrorControlMode>

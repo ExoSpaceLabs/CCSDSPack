@@ -15,7 +15,7 @@ Hosted CCSDSPack configuration files use one typed entry per line:
 
 Lines beginning with `#` are comments. The parser is `ccsds::Config`; configuration parsing is excluded from `CCSDS_MCU` builds.
 
-The schema mirrors the runtime ownership model: generic packet policy configures `ccsds::Packet`, while `secondary_header_type` identifies a concrete secondary header and optional PUS keys configure only its supported fields/tailoring.
+The schema mirrors the runtime ownership model: generic packet policy configures `ccsds::Packet`, while `secondary_header_type` identifies a concrete secondary header and optional PUS keys configure only its supported fields/tailoring. `ccsds::Config` parses typed keys generically: it can retain an unknown, syntactically valid key without the Packet or CLI ever consuming it. An unrecognized key is therefore **not necessarily rejected**. Use the documented keys below.
 
 ## Value types
 
@@ -52,7 +52,9 @@ define_secondary_header:bool=false
 | `secondary_header_type` | when enabled | canonical PUS selector or registered custom type |
 | `application_data` | optional | initial application or Idle Packet data |
 
-The Secondary Header Flag is derived from the installed secondary-header object. `data_field_size` is capacity; Packet Data Length is calculated from the actual serialized content.
+The Secondary Header Flag is derived from the installed secondary-header object. `data_field_size` sets the C++ content capacity; the effective wire limit also depends on PEC mode. See the [capacity table](CCSDS_133_0_B_2_PROFILE.md#packet-data-length-and-size).
+
+`Packet::loadFromConfig()` and `Packet::loadFromConfigFile()` stage changes and only replace the live Packet after all requested values, PUS tailoring, content capacity and Idle Packet policy checks succeed. On any failure, existing packet fields, installed secondary header, application data, CRC policy and previously finalized wire state remain unchanged. Configuration loading is a hosted-only operation and does not invoke custom secondary-header update callbacks.
 
 ## PUS identity
 
@@ -102,7 +104,7 @@ PUS-C TC source ID width is fixed at two octets.
 | `pus_destination_id` | PUS-A/C TM | must fit active width |
 | `pus_time_format` | PUS-A/C TM | `none` or `cuc` |
 
-PUS-C TM destination ID width is fixed at two octets.
+PUS-C TM destination ID width is fixed at two octets. Select time tagging according to the [mission tailoring and compliance requirements](PUS_CUC_COMPLIANCE.md#normative-versus-codec-tailoring-boundary).
 
 ## CUC telemetry time
 
@@ -157,7 +159,7 @@ See [CLI.md](CLI.md) for command-line switches and parsing behavior.
 
 ## Packet error control
 
-`ccsds_packet_error_control` configures the enclosing Packet independently of the selected secondary-header type. In `crc16` mode the CCSDSPack CRC16 trailer is appended at Packet level.
+`ccsds_packet_error_control` configures the enclosing Packet independently of the selected secondary-header type. In `crc16` mode the CCSDSPack CRC16 trailer is appended at Packet level. This configuration key selects only `crc16` or `none`; custom CRC polynomial, initial register and final XOR values must be configured through `Packet::setCrcConfig()` or the relevant C11 API, not through this key.
 
 ## Idle Packets
 

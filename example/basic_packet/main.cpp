@@ -28,6 +28,14 @@ int main() {
   if (!wireResult) return fail("serialize", wireResult.error());
   const auto &wire = wireResult.value();
 
+  const std::vector<std::uint8_t> expected{
+    0x01U, 0x23U, 0xC0U, 0x2AU, 0x00U, 0x02U, 0x10U, 0x20U, 0x30U
+  };
+  if (wire != expected) {
+    std::cerr << "unexpected Space Packet encoding\n";
+    return 1;
+  }
+
   ccsds::Packet decoded;
   decoded.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
   const auto consumed = decoded.deserializeBounded(wire);

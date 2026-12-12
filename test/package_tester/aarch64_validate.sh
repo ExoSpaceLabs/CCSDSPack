@@ -15,7 +15,7 @@ EOF
 
 if [[ $# -ne 1 ]]; then usage; exit 2; fi
 case "$(uname -m)" in aarch64|arm64) ;; *) echo "ERROR: native arm64 required" >&2; exit 3 ;; esac
-for tool in sudo dpkg dpkg-deb cmake python3 ctest g++ realpath mktemp cp sed sha256sum; do
+for tool in sudo dpkg dpkg-deb cmake python3 ctest g++ realpath mktemp cp sed sha256sum readelf ldd; do
   command -v "${tool}" >/dev/null || { echo "ERROR: required command not found: ${tool}" >&2; exit 4; }
 done
 
@@ -62,7 +62,11 @@ test_resources="$(find_installed '/test_resources$')" || exit 14
 library_file="$(find_installed '/libccsdspack\.so(\.[0-9]+(\.[0-9]+){0,2})?$' || true)"
 bin_dir="$(dirname "${tester}")"
 cmake_dir="$(dirname "${cmake_config}")"
-if [[ -n "${library_file}" ]]; then export LD_LIBRARY_PATH="$(dirname "${library_file}"):${LD_LIBRARY_PATH:-}"; fi
+[[ -n "${library_file}" ]] || { echo "ERROR: installed shared library missing" >&2; exit 15; }
+unset LD_LIBRARY_PATH LD_PRELOAD
+integrity="$(dpkg -V "${package_name}")"
+[[ -z "${integrity}" ]] || { printf '%s\n' "${integrity}" >&2; exit 16; }
+bash "${script_dir}/check_linux_runtime.sh" "${bin_dir}" "$(dirname "${library_file}")"
 
 validation_work_dir="$(mktemp -d "${TMPDIR:-/tmp}/ccsdspack-aarch64-validation.XXXXXX")"
 trap 'rm -rf "${validation_work_dir}"' EXIT

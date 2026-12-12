@@ -107,6 +107,42 @@ void testGroupManagement(TestManager *tester, const std::string &description) {
            && manager.getSequenceCount() == 13U;
   });
 
+  tester->unitTest("Manager owns C11-planned segment spans and preserves literal wire bytes.", [] {
+    ccsds::Manager manager(makePacket(42U, ccsds::FIRST_SEGMENT, 0x3FFFU,
+                                      ccsds::PacketErrorControlMode::None));
+    manager.setAutoValidateEnable(false);
+    manager.setDataFieldSize(2U);
+    {
+      std::vector<std::uint8_t> source{0x11U, 0x22U, 0x33U, 0x44U, 0x55U};
+      TEST_VOID(manager.setApplicationData(source));
+      source.assign(source.size(), 0U);
+    }
+    const std::vector<std::vector<std::uint8_t>> expected{
+      {0U, 0x2AU, 0x7FU, 0xFFU, 0U, 1U, 0x11U, 0x22U},
+      {0U, 0x2AU, 0U, 0U, 0U, 1U, 0x33U, 0x44U},
+      {0U, 0x2AU, 0x80U, 1U, 0U, 0U, 0x55U}};
+    auto packets = manager.getPackets();
+    if (packets.size() != expected.size() || manager.getSequenceCount() != 2U)
+      return false;
+    for (std::size_t i = 0U; i < packets.size(); ++i) {
+      const auto encoded = packets[i].serialize();
+      if (!encoded || encoded.value() != expected[i]) return false;
+    }
+
+    // A subsequent rejected operation must not replace the committed collection
+    // or advance the sequence counter.
+    manager.setDataFieldSize(0U);
+    const auto rejected = manager.setApplicationData({0x99U});
+    if (rejected || manager.getSequenceCount() != 2U) return false;
+    packets = manager.getPackets();
+    if (packets.size() != expected.size()) return false;
+    for (std::size_t i = 0U; i < packets.size(); ++i) {
+      const auto encoded = packets[i].serialize();
+      if (!encoded || encoded.value() != expected[i]) return false;
+    }
+    return true;
+  });
+
   tester->unitTest("Manager sequence count rolls over modulo 16384.", [] {
     ccsds::Manager manager(makePacket(1, ccsds::FIRST_SEGMENT, 0x3FFFU));
     manager.setAutoValidateEnable(false);

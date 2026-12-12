@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <vector>
 #include "CCSDSPacket.h"
+#include "CCSDSConfig.h"
 #include "CCSDSResult.h"
 
 enum ErrorCodeExec : std::uint8_t {
@@ -46,6 +47,21 @@ ccsds::ResultBool parseArguments(int argc, char *argv[],
                                  std::unordered_map<std::string, std::string> &allowedMap,
                                  std::unordered_map<std::string, std::string> &outArgs,
                                  const std::set<std::string> &booleanArgs);
+
+// Internal hosted executable setup helpers (not installed library APIs).
+int printCliError(const ccsds::Error &error);
+ccsds::Result<std::string> requireCliPath(
+    const std::unordered_map<std::string, std::string> &args,
+    const char *key, const char *description);
+ccsds::ResultBool checkCliFile(const std::string &path, const char *description);
+ccsds::ResultBool readCliFraming(const ccsds::Config &cfg,
+                               bool &enabled, std::uint32_t &pattern);
+ccsds::ResultBool applyCliPecOverride(
+    const std::unordered_map<std::string, std::string> &args,
+    ccsds::PacketErrorControlMode &mode, ccsds::Packet *packet);
+ccsds::ResultBool configureCliTemplate(
+    ccsds::Packet &packet, const ccsds::Config &cfg,
+    const std::unordered_map<std::string, std::string> &args);
 
 /**
  * @brief Parses a CLI packet-error-control mode.

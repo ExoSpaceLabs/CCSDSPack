@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "ccsdspack/c/reassembly.h"
+#include "sequence_internal.h"
 #include <string.h>
 
 void ccsds_reassembly_reset(ccsds_reassembly_state_t *state,
@@ -24,7 +25,6 @@ ccsds_status_t ccsds_reassembly_accept(ccsds_reassembly_state_t *state,
     ccsds_sequence_validator_t staged_sequence;
     size_t available;
     int complete;
-    ccsds_status_t status;
 
     if (state == NULL || header == NULL
         || written_now_out == NULL || complete_out == NULL) {
@@ -53,10 +53,7 @@ ccsds_status_t ccsds_reassembly_accept(ccsds_reassembly_state_t *state,
             || !ccsds_sequence_count_valid(&staged_sequence, header->sequence_count)) {
             return CCSDS_STATUS_VALIDATION_FAILURE;
         }
-        status = ccsds_sequence_validator_accept(&staged_sequence, header);
-        if (status != CCSDS_STATUS_OK) {
-            return status;
-        }
+        ccsds_internal_sequence_commit_validated(&staged_sequence, header);
     }
 
     complete = header->sequence_flags == 3U || header->sequence_flags == 2U;

@@ -53,16 +53,15 @@ static ccsds_status_t validate_packet_data_field(
         return CCSDS_STATUS_INVALID_DATA;
     }
 
-    if (header->version_number != 0U) {
+    if (!ccsds_packet_version_is_supported(header->version_number)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
-    if (header->apid == CCSDS_IDLE_APID) {
-        if (header->secondary_header_flag != 0U) {
-            return CCSDS_STATUS_INVALID_HEADER_DATA;
-        }
-        if (data_field_size == 0U) {
-            return CCSDS_STATUS_INVALID_DATA;
-        }
+    if (!ccsds_packet_idle_secondary_header_is_valid(
+            header->apid, header->secondary_header_flag)) {
+        return CCSDS_STATUS_INVALID_HEADER_DATA;
+    }
+    if (!ccsds_packet_idle_data_is_valid(header->apid, data_field_size)) {
+        return CCSDS_STATUS_INVALID_DATA;
     }
 
     *packet_data_field_size_out = packet_data_field_size;
@@ -89,7 +88,7 @@ ccsds_status_t ccsds_packet_finalize_parts(
     if (header == NULL || crc_out == NULL || serialized_size_out == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
-    if (sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (!ccsds_sequence_count_is_representable(sequence_count)) {
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 
@@ -104,15 +103,12 @@ ccsds_status_t ccsds_packet_finalize_parts(
     if (status != CCSDS_STATUS_OK) return status;
 
     staged.data_length = (uint16_t)(packet_data_field_size - 1U);
-    status = ccsds_primary_header_validate(&staged);
-    if (status != CCSDS_STATUS_OK) return status;
-
     if (error_control == CCSDS_PACKET_ERROR_CONTROL_CRC16) {
-        config = crc_config != NULL ? *crc_config : ccsds_crc16_default_config();
-
+        // Checked encoding is the primary-header validation for this branch.
         status = ccsds_primary_header_encode(
             &staged, header_bytes, sizeof(header_bytes));
         if (status != CCSDS_STATUS_OK) return status;
+        config = crc_config != NULL ? *crc_config : ccsds_crc16_default_config();
 
         crc_state = config.initial_value;
         status = ccsds_crc16_update(
@@ -125,6 +121,9 @@ ccsds_status_t ccsds_packet_finalize_parts(
             &crc_state, data_field.second.data, data_field.second.size, config.polynomial);
         if (status != CCSDS_STATUS_OK) return status;
         crc = (uint16_t)(crc_state ^ config.final_xor_value);
+    } else {
+        status = ccsds_primary_header_validate(&staged);
+        if (status != CCSDS_STATUS_OK) return status;
     }
 
     *header = staged;
@@ -144,6 +143,7 @@ ccsds_status_t ccsds_packet_encode_parts(
     size_t pec_size;
     size_t packet_data_field_size;
     size_t required;
+    uint8_t header_bytes[CCSDS_PRIMARY_HEADER_SIZE];
     ccsds_status_t status;
 
     if (header == NULL || written_out == NULL) {
@@ -155,7 +155,11 @@ ccsds_status_t ccsds_packet_encode_parts(
     status = validate_packet_data_field(
         header, data_field, pec_size, &packet_data_field_size);
     if (status != CCSDS_STATUS_OK) return status;
-    status = ccsds_primary_header_validate(header);
+    /* Encode to local storage before writing anything to the destination.
+     * Keep invalid-header precedence over size/capacity errors, and avoid
+     * revalidating the header after moving possibly overlapping payloads.
+     */
+    status = ccsds_primary_header_encode(header, header_bytes, sizeof(header_bytes));
     if (status != CCSDS_STATUS_OK) return status;
 
     if ((size_t)header->data_length + 1U != packet_data_field_size) {
@@ -177,8 +181,7 @@ ccsds_status_t ccsds_packet_encode_parts(
                 data_field.second.size);
     }
 
-    status = ccsds_primary_header_encode(header, output, capacity);
-    if (status != CCSDS_STATUS_OK) return status;
+    memcpy(output, header_bytes, sizeof(header_bytes));
 
     if (pec_size != 0U) {
         ccsds_store_be16(

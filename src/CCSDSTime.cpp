@@ -3,14 +3,12 @@
 
 #include "CCSDSTime.h"
 #include "ccsdspack/c/cuc.h"
+#include "ccsdspack/detail/PusCoreFieldLists.h"
 
 namespace {
   ccsds_cuc_config_t toCoreConfig(const ccsds::time::CucConfiguration &configuration) {
     return {
-      static_cast<ccsds_cuc_epoch_t>(configuration.epoch),
-      static_cast<ccsds_cuc_pfield_mode_t>(configuration.pField),
-      configuration.coarseOctets,
-      configuration.fineOctets
+      CCSDSPACK_DETAIL_CUC_FIELDS(configuration)
     };
   }
 
@@ -64,10 +62,9 @@ std::size_t ccsds::time::encodedSize(const CucConfiguration &configuration) {
 ccsds::ResultBuffer ccsds::time::serialize(const CucTime &value,
                                            const CucConfiguration &configuration) {
   const auto coreConfig = toCoreConfig(configuration);
-  const auto validation = ccsds_cuc_validate(&coreConfig);
-  if (validation != CCSDS_STATUS_OK) return cucError(validation);
-
-  const ccsds_cuc_time_t coreValue{value.coarse, value.fine};
+  // The C11 encode operation validates the layout, value and output capacity.
+  // This facade only allocates the return vector and translates status.
+  const ccsds_cuc_time_t coreValue{CCSDSPACK_DETAIL_TIME_FIELDS(value)};
   std::vector<std::uint8_t> output(ccsds_cuc_encoded_size(&coreConfig));
   std::size_t written = 0U;
 
@@ -78,13 +75,36 @@ ccsds::ResultBuffer ccsds::time::serialize(const CucTime &value,
   return output;
 }
 
+ccsds::Result<std::size_t> ccsds::time::serialize(
+    const CucTime &value, const CucConfiguration &configuration,
+    std::uint8_t *output, const std::size_t capacity) {
+  const auto coreConfig = toCoreConfig(configuration);
+  const ccsds_cuc_time_t coreValue{CCSDSPACK_DETAIL_TIME_FIELDS(value)};
+  std::size_t written = 0U;
+  const auto status =
+    ccsds_cuc_encode(&coreValue, &coreConfig, output, capacity, &written);
+  if (status != CCSDS_STATUS_OK) return cucError(status);
+  return written;
+}
+
 ccsds::Result<ccsds::time::CucTime> ccsds::time::deserialize(
-    const std::vector<std::uint8_t> &data,
+    const std::uint8_t *data, const std::size_t size,
     const CucConfiguration &configuration) {
   const auto coreConfig = toCoreConfig(configuration);
   ccsds_cuc_time_t value{};
-
-  const auto status = ccsds_cuc_decode(data.data(), data.size(), &coreConfig, &value);
+  const auto status = ccsds_cuc_decode(data, size, &coreConfig, &value);
   if (status != CCSDS_STATUS_OK) return cucError(status);
-  return CucTime{value.coarse, value.fine};
+  return CucTime{CCSDSPACK_DETAIL_TIME_FIELDS(value)};
 }
+
+ccsds::Result<ccsds::time::CucTime> ccsds::time::deserialize(
+    const std::vector<std::uint8_t> &data,
+    const CucConfiguration &configuration) {
+  return deserialize(data.data(), data.size(), configuration);
+}
+
+#undef CCSDSPACK_DETAIL_CUC_FIELDS
+#undef CCSDSPACK_DETAIL_TIME_FIELDS
+#undef CCSDSPACK_DETAIL_ATC_FIELDS
+#undef CCSDSPACK_DETAIL_ATM_FIELDS
+#undef CCSDSPACK_DETAIL_CTM_FIELDS

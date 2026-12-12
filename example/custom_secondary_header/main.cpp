@@ -40,6 +40,7 @@ namespace {
 
 int main() {
   ccsds::Packet packet;
+  packet.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
   if (const auto result = packet.setPrimaryHeader(ccsds::PrimaryHeader{
         0U, 0U, 0U, 0x321U, ccsds::UNSEGMENTED, 0U, 0U}); !result) {
     return fail("setPrimaryHeader", result.error());
@@ -58,7 +59,12 @@ int main() {
   const auto wireResult = packet.serialize();
   if (!wireResult) return fail("serialize", wireResult.error());
   const auto &wire = wireResult.value();
+  const std::vector<std::uint8_t> expected{
+    0x0BU, 0x21U, 0xC0U, 0x00U, 0x00U, 0x03U, 0xA5U, 0x5AU, 0x01U, 0x02U
+  };
+  if (wire != expected) return 1;
   ccsds::Packet decoded;
+  decoded.setPacketErrorControlMode(ccsds::PacketErrorControlMode::None);
   if (const auto result = decoded.RegisterSecondaryHeader<MissionSecondaryHeader>(); !result) {
     return fail("RegisterSecondaryHeader decoder", result.error());
   }
@@ -67,7 +73,8 @@ int main() {
 
   const auto secondaryHeader = decoded.getSecondaryHeader();
   if (consumed.value() != wire.size() || !secondaryHeader
-      || secondaryHeader->serialize() != std::vector<std::uint8_t>({0xA5U, 0x5AU})) {
+      || secondaryHeader->serialize() != std::vector<std::uint8_t>({0xA5U, 0x5AU})
+      || decoded.getApplicationDataBytes() != std::vector<std::uint8_t>({0x01U, 0x02U})) {
     std::cerr << "custom secondary header did not round-trip\n";
     return 1;
   }

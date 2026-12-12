@@ -2,32 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CCSDSManager.h"
+#include "CoreHeaderFieldList.h"
 #include "CCSDSUtils.h"
-#include "PusSecondaryHeaders.h"
+#include "SecondaryHeaderContract.h"
 #include "ccsdspack/c/reassembly.h"
+#include "ccsdspack/c/primary_header.h"
 #include "ccsdspack/c/stream.h"
 #include <algorithm>
 #include <limits>
 #include <utility>
-
-namespace {
-  bool sameSecondaryContract(const ccsds::Packet &lhs,
-                             const ccsds::Packet &rhs) noexcept {
-    const auto lhsHeader = lhs.getSecondaryHeader();
-    const auto rhsHeader = rhs.getSecondaryHeader();
-    if (static_cast<bool>(lhsHeader) != static_cast<bool>(rhsHeader)) return false;
-    if (!lhsHeader) return true;
-    if (lhsHeader->getType() != rhsHeader->getType()
-        || lhsHeader->getDirection() != rhsHeader->getDirection()
-        || lhsHeader->isPusHeader() != rhsHeader->isPusHeader()) {
-      return false;
-    }
-    if (!lhsHeader->isPusHeader()) return true;
-    return ccsds::pus::sameTailoring(
-      static_cast<const ccsds::pus::SecondaryHeader &>(*lhsHeader),
-      static_cast<const ccsds::pus::SecondaryHeader &>(*rhsHeader));
-  }
-}
 
 void ccsds::Manager::setSyncPattern(const std::uint32_t syncPattern) { m_syncPattern = syncPattern; }
 std::uint32_t ccsds::Manager::getSyncPattern() const { return m_syncPattern; }
@@ -36,11 +19,12 @@ bool ccsds::Manager::getSyncPatternEnable() const { return m_syncPattEnable; }
 
 std::uint16_t ccsds::Manager::packetIdentifier(const Packet &packet) {
   const auto &header = packet.getPrimaryHeader();
-  return static_cast<std::uint16_t>(
-    (static_cast<std::uint16_t>(header.getVersionNumber()) << 13U)
-    | (static_cast<std::uint16_t>(header.getType()) << 12U)
-    | (static_cast<std::uint16_t>(header.getSecondaryHeaderFlag()) << 11U)
-    | header.getAPID());
+  // Header stores only width-validated logical fields; a rejected setter
+  // marks its status INVALID without replacing those fields. Preserve
+  // identifier binding independently of sequence fields and object status.
+  return ccsds_primary_header_packet_id_word(
+    header.getVersionNumber(), header.getType(),
+    header.getSecondaryHeaderFlag(), header.getAPID());
 }
 
 bool ccsds::Manager::hasIdentifierBinding() const {
@@ -61,7 +45,7 @@ ccsds::ResultBool ccsds::Manager::validatePacketIdentifier(const Packet &packet)
   RET_IF_ERR_MSG(packet.getPacketErrorControlMode() != bound.getPacketErrorControlMode(),
                  ErrorCode::INVALID_DATA,
                  "Packet error-control mode does not match the Manager template");
-  RET_IF_ERR_MSG(!sameSecondaryContract(packet, bound),
+  RET_IF_ERR_MSG(!detail::sameSecondaryContract(packet, bound),
                  ErrorCode::INVALID_SECONDARY_HEADER_DATA,
                  "Secondary-header type or tailoring does not match the Manager template");
   return true;
@@ -132,7 +116,7 @@ void ccsds::Manager::setAutoSequenceCountEnable(const bool enable) {
 }
 
 ccsds::ResultBool ccsds::Manager::setSequenceCount(const std::uint16_t count) {
-  RET_IF_ERR_MSG(count > CCSDS_SEQUENCE_COUNT_MAX, ErrorCode::INVALID_HEADER_DATA,
+  RET_IF_ERR_MSG(!ccsds_sequence_count_is_representable(count), ErrorCode::INVALID_HEADER_DATA,
                  "Unable to set Manager sequence count above 16383");
   if (m_templateIsSet) FORWARD_RESULT(m_templatePacket.setSequenceCount(count));
   m_sequenceCount = (m_sequenceCount & AUTO_SEQUENCE_DISABLED_MASK) | count;
@@ -171,12 +155,11 @@ ccsds::ResultBool ccsds::Manager::setApplicationData(const std::vector<std::uint
                    "Cannot plan CCSDS application-data segment");
 
     Packet packet = m_templatePacket;
-    const std::vector<std::uint8_t> chunk(
-      data.begin() + static_cast<std::ptrdiff_t>(plan.offset),
-      data.begin() + static_cast<std::ptrdiff_t>(plan.offset + plan.size));
     packet.setSequenceFlags(static_cast<ESequenceFlag>(plan.sequence_flags));
     FORWARD_RESULT(packet.setSequenceCount(plan.sequence_count));
-    FORWARD_RESULT(packet.setApplicationData(chunk));
+    // The successful C11 plan bounds a non-empty range inside data.
+    // Packet's owning setter copies it directly; no temporary chunk vector.
+    FORWARD_RESULT(packet.setApplicationData(data.data() + plan.offset, plan.size));
     packet.setUpdatePacketEnable(m_updateEnable);
     generated.push_back(std::move(packet));
   }
@@ -196,22 +179,26 @@ void ccsds::Manager::setAutoUpdateEnable(const bool enable) {
 void ccsds::Manager::setAutoValidateEnable(const bool enable) { m_validateEnable = enable; }
 
 ccsds::ResultBuffer ccsds::Manager::getPacketTemplate() {
-  auto packet = m_templatePacket;
-  packet.setUpdatePacketEnable(true);
-  return packet.serialize();
+  return m_templatePacket.serializeSnapshot();
 }
 
 ccsds::ResultBuffer ccsds::Manager::getPacketBufferAtIndex(const std::uint16_t index) {
+  return getPacketBufferAt(static_cast<std::size_t>(index));
+}
+
+ccsds::ResultBuffer ccsds::Manager::getPacketBufferAt(const std::size_t index) {
   RET_IF_ERR_MSG(index >= m_packets.size(), ErrorCode::INVALID_DATA,
                  "Cannot get packet, index is out of bounds");
+  // The validation copy must never call a mutating custom-header callback:
+  // Packet copies share SecondaryHeaderAbstract through std::shared_ptr.
   auto packet = m_packets[index];
+  packet.setUpdatePacketEnable(false);
   if (m_validateEnable) {
-    const auto updateResult = packet.update();
-    if (!updateResult) return updateResult.error();
-    RET_IF_ERR_MSG(!m_validator.validate(packet), ErrorCode::VALIDATION_FAILURE,
+    FORWARD_RESULT(packet.update());  // C11 finalization on the local packet only
+    RET_IF_ERR_MSG(!m_validator.validateStateless(packet), ErrorCode::VALIDATION_FAILURE,
                    "Validation failure for packet at index " + std::to_string(index));
   }
-  return packet.serialize();
+  return packet.serializeSnapshot();
 }
 
 ccsds::ResultBuffer ccsds::Manager::getPacketsBuffer() const {
@@ -231,7 +218,7 @@ ccsds::ResultBuffer ccsds::Manager::getPacketsBuffer() const {
 
   std::vector<std::uint8_t> buffer(totalSize);
   std::size_t offset = 0U;
-  for (auto packet : m_packets) {
+  for (const auto &packet : m_packets) {
     std::size_t prefixWritten = 0U;
     const auto prefixStatus = ccsds_packet_stream_write_prefix(
       m_syncPattEnable ? 1 : 0,
@@ -243,7 +230,7 @@ ccsds::ResultBuffer ccsds::Manager::getPacketsBuffer() const {
                    "Cannot serialize packet stream synchronization prefix.");
     offset += prefixWritten;
 
-    const auto written = packet.serialize(
+    const auto written = packet.serializeSnapshot(
       buffer.data() + offset, buffer.size() - offset);
     if (!written) return written.error();
     offset += written.value();
@@ -274,19 +261,13 @@ ccsds::ResultBuffer ccsds::Manager::getApplicationDataBuffer() {
   for (std::size_t index = 0U; index < m_packets.size(); ++index) {
     const auto &packet = m_packets[index];
     if (m_validateEnable) {
-      RET_IF_ERR_MSG(!m_validator.validate(packet), ErrorCode::VALIDATION_FAILURE,
+      RET_IF_ERR_MSG(!m_validator.validateStateless(packet), ErrorCode::VALIDATION_FAILURE,
                      "Validation failure for packet at index " + std::to_string(index));
     }
 
     const auto &header = packet.getPrimaryHeader();
     const ccsds_primary_header_t coreHeader{
-      header.getVersionNumber(),
-      header.getType(),
-      header.getSecondaryHeaderFlag(),
-      header.getAPID(),
-      header.getSequenceFlags(),
-      header.getSequenceCount(),
-      header.getDataLength()
+      CCSDSPACK_CORE_HEADER_FIELDS(header)
     };
     const auto applicationData = packet.getDataField().getApplicationDataView();
     std::size_t writtenNow = 0U;
@@ -308,12 +289,24 @@ ccsds::ResultBuffer ccsds::Manager::getApplicationDataBuffer() {
 }
 
 ccsds::ResultBuffer ccsds::Manager::getApplicationDataBufferAtIndex(const std::uint16_t index) {
+  return getApplicationDataBufferAt(static_cast<std::size_t>(index));
+}
+
+ccsds::ResultBuffer ccsds::Manager::getApplicationDataBufferAt(const std::size_t index) {
   RET_IF_ERR_MSG(index >= m_packets.size(), ErrorCode::INVALID_DATA,
                  "Cannot get Application data, index is out of bounds");
   return m_packets[index].getApplicationDataBytes();
 }
 
-std::uint16_t ccsds::Manager::getTotalPackets() const { return static_cast<std::uint16_t>(m_packets.size()); }
+std::uint16_t ccsds::Manager::getTotalPackets() const {
+  const auto total = getTotalPacketsSize();
+  return total > static_cast<std::size_t>(UINT16_MAX)
+    ? UINT16_MAX : static_cast<std::uint16_t>(total);
+}
+
+std::size_t ccsds::Manager::getTotalPacketsSize() const noexcept {
+  return m_packets.size();
+}
 std::vector<ccsds::Packet> ccsds::Manager::getPackets() { return m_packets; }
 std::vector<ccsds::Packet> ccsds::Manager::getPackets() const { return m_packets; }
 

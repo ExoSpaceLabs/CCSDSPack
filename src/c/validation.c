@@ -3,6 +3,7 @@
 
 #include "ccsdspack/c/validation.h"
 #include "ccsdspack/c/pus.h"
+#include "sequence_internal.h"
 
 void ccsds_validation_report_reset(ccsds_validation_report_t *report) {
     size_t index;
@@ -27,6 +28,9 @@ ccsds_status_t ccsds_validation_report_set(ccsds_validation_report_t *report,
         return CCSDS_STATUS_INVALID_DATA;
     }
 
+    if (report->size > CCSDS_VALIDATION_REPORT_CAPACITY) {
+        return CCSDS_STATUS_INVALID_DATA;
+    }
     for (index = 0U; index < report->size; ++index) {
         if (report->checks[index].code == code) {
             report->checks[index].passed =
@@ -47,7 +51,7 @@ ccsds_status_t ccsds_validation_report_set(ccsds_validation_report_t *report,
 
 int ccsds_validation_report_valid(const ccsds_validation_report_t *report) {
     size_t index;
-    if (report == NULL) {
+    if (report == NULL || report->size > CCSDS_VALIDATION_REPORT_CAPACITY) {
         return 0;
     }
     for (index = 0U; index < report->size; ++index) {
@@ -58,38 +62,37 @@ int ccsds_validation_report_valid(const ccsds_validation_report_t *report) {
     return 1;
 }
 
+/* A missing code is neither passed nor failed. The first matching entry
+ * retains the existing semantics, even for caller-populated reports.
+ * Limit the scan to the actual storage for malformed public report sizes.
+ */
+static const ccsds_validation_check_t *find_check(
+    const ccsds_validation_report_t *report,
+    const ccsds_validation_code_t code) {
+    size_t index;
+    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) return NULL;
+    for (index = 0U; index < report->size
+                     && index < CCSDS_VALIDATION_REPORT_CAPACITY; ++index) {
+        if (report->checks[index].code == code) return &report->checks[index];
+    }
+    return NULL;
+}
+
 int ccsds_validation_report_contains(const ccsds_validation_report_t *report,
                                      const ccsds_validation_code_t code) {
-    size_t index;
-    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) {
-        return 0;
-    }
-    for (index = 0U; index < report->size; ++index) {
-        if (report->checks[index].code == code) {
-            return 1;
-        }
-    }
-    return 0;
+    return find_check(report, code) != NULL;
 }
 
 int ccsds_validation_report_passed(const ccsds_validation_report_t *report,
                                    const ccsds_validation_code_t code) {
-    size_t index;
-    if (report == NULL || code >= CCSDS_VALIDATION_CODE_COUNT) {
-        return 0;
-    }
-    for (index = 0U; index < report->size; ++index) {
-        if (report->checks[index].code == code) {
-            return report->checks[index].passed != 0U;
-        }
-    }
-    return 0;
+    const ccsds_validation_check_t *check = find_check(report, code);
+    return check != NULL && check->passed != 0U;
 }
 
 int ccsds_validation_report_failed(const ccsds_validation_report_t *report,
                                    const ccsds_validation_code_t code) {
-    return ccsds_validation_report_contains(report, code)
-        && !ccsds_validation_report_passed(report, code);
+    const ccsds_validation_check_t *check = find_check(report, code);
+    return check != NULL && check->passed == 0U;
 }
 
 const char *ccsds_validation_code_name(const ccsds_validation_code_t code) {
@@ -163,7 +166,7 @@ int ccsds_sequence_flags_valid(const ccsds_sequence_validator_t *validator,
 
 int ccsds_sequence_count_valid(const ccsds_sequence_validator_t *validator,
                                const uint16_t sequence_count) {
-    if (validator == NULL || sequence_count > CCSDS_SEQUENCE_COUNT_MAX) {
+    if (validator == NULL || !ccsds_sequence_count_is_representable(sequence_count)) {
         return 0;
     }
     return !ccsds_sequence_validator_initialized(validator)
@@ -172,9 +175,6 @@ int ccsds_sequence_count_valid(const ccsds_sequence_validator_t *validator,
 
 ccsds_status_t ccsds_sequence_validator_accept(ccsds_sequence_validator_t *validator,
                                                const ccsds_primary_header_t *header) {
-    uint16_t state;
-    uint16_t next;
-
     if (validator == NULL || header == NULL) {
         return CCSDS_STATUS_NULL_POINTER;
     }
@@ -182,12 +182,7 @@ ccsds_status_t ccsds_sequence_validator_accept(ccsds_sequence_validator_t *valid
         return CCSDS_STATUS_INVALID_HEADER_DATA;
     }
 
-    next = (uint16_t)((header->sequence_count + 1U) & CCSDS_SEQUENCE_COUNT_MASK);
-    state = (uint16_t)(CCSDS_SEQUENCE_INITIALIZED_MASK | next);
-    if (header->sequence_flags == 1U || header->sequence_flags == 0U) {
-        state = (uint16_t)(state | CCSDS_SEQUENCE_OPEN_MASK);
-    }
-    validator->state = state;
+    ccsds_internal_sequence_commit_validated(validator, header);
     return CCSDS_STATUS_OK;
 }
 
@@ -196,15 +191,6 @@ static ccsds_status_t set_check(ccsds_validation_report_t *report,
                                 const ccsds_validation_code_t code,
                                 const int passed) {
     return ccsds_validation_report_set(report, code, passed);
-}
-
-static int direction_valid(const uint8_t direction) {
-    return direction == CCSDS_PACKET_DIRECTION_TELEMETRY
-        || direction == CCSDS_PACKET_DIRECTION_TELECOMMAND;
-}
-
-static uint8_t packet_type_for_direction(const uint8_t direction) {
-    return direction == CCSDS_PACKET_DIRECTION_TELECOMMAND ? 1U : 0U;
 }
 
 ccsds_status_t ccsds_validate_packet_coherence(
@@ -217,7 +203,8 @@ ccsds_status_t ccsds_validate_packet_coherence(
     int primary_valid;
     int sequence_flags_valid;
 
-    if (input == NULL || sequence == NULL || report == NULL) {
+    if (input == NULL || report == NULL
+        || (sequence == NULL && validate_sequence_count != 0)) {
         return CCSDS_STATUS_NULL_POINTER;
     }
 
@@ -230,7 +217,7 @@ ccsds_status_t ccsds_validate_packet_coherence(
     }
 
     status = set_check(report, CCSDS_VALIDATION_PACKET_VERSION,
-                       input->header.version_number == 0U);
+                       ccsds_packet_version_is_supported(input->header.version_number));
     if (status != CCSDS_STATUS_OK) return status;
 
     packet_data_field_size =
@@ -262,17 +249,21 @@ ccsds_status_t ccsds_validate_packet_coherence(
         status = set_check(
             report,
             CCSDS_VALIDATION_SECONDARY_HEADER_DIRECTION,
-            direction_valid(input->secondary_direction)
+            ccsds_packet_direction_is_concrete(input->secondary_direction)
             && input->header.type
-                 == packet_type_for_direction(input->secondary_direction));
+                 == ccsds_packet_type_for_direction(input->secondary_direction));
         if (status != CCSDS_STATUS_OK) return status;
     }
 
-    sequence_flags_valid = ccsds_sequence_flags_valid(
-        sequence, input->header.sequence_flags);
-    status = set_check(report, CCSDS_VALIDATION_SEQUENCE_FLAGS,
-                       sequence_flags_valid);
-    if (status != CCSDS_STATUS_OK) return status;
+    /* Stateless packet inspection omits sequence checks altogether.
+       Ordered stream ingestion passes a non-NULL sequence validator. */
+    if (sequence != NULL) {
+        sequence_flags_valid = ccsds_sequence_flags_valid(
+            sequence, input->header.sequence_flags);
+        status = set_check(report, CCSDS_VALIDATION_SEQUENCE_FLAGS,
+                           sequence_flags_valid);
+        if (status != CCSDS_STATUS_OK) return status;
+    }
 
     if (validate_sequence_count != 0) {
         status = set_check(
@@ -301,7 +292,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
     if (status != CCSDS_STATUS_OK) return status;
 
     revision_valid = input->revision == 1U || input->revision == 2U;
-    direction_is_valid = direction_valid(input->direction);
+    direction_is_valid = ccsds_packet_direction_is_concrete(input->direction);
 
     status = set_check(report, CCSDS_VALIDATION_PUS_REVISION, revision_valid);
     if (status != CCSDS_STATUS_OK) return status;
@@ -310,7 +301,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
     status = set_check(
         report, CCSDS_VALIDATION_PUS_PACKET_TYPE,
         direction_is_valid
-        && input->packet_type == packet_type_for_direction(input->direction));
+        && input->packet_type == ccsds_packet_type_for_direction(input->direction));
     if (status != CCSDS_STATUS_OK) return status;
     status = set_check(report, CCSDS_VALIDATION_PUS_TAILORING,
                        input->tailoring_valid != 0U);
@@ -346,7 +337,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
 
     if (input->direction == CCSDS_PACKET_DIRECTION_TELECOMMAND) {
         status = set_check(report, CCSDS_VALIDATION_PUS_ACKNOWLEDGEMENT,
-                           input->acknowledgement_flags <= 0x0FU);
+                           ccsds_pus_acknowledgement_flags_is_valid(input->acknowledgement_flags));
         if (status != CCSDS_STATUS_OK) return status;
         return set_check(
             report, CCSDS_VALIDATION_PUS_SOURCE_ID,
@@ -376,7 +367,7 @@ ccsds_status_t ccsds_validate_pus_coherence(
         if (input->revision == 2U) {
             return set_check(
                 report, CCSDS_VALIDATION_PUS_TIME_REFERENCE_STATUS,
-                input->time_reference_status <= 0x0FU);
+                ccsds_pus_time_reference_status_is_valid(input->time_reference_status));
         }
     }
 

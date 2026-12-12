@@ -12,6 +12,21 @@
 extern "C" {
 #endif
 
+/** @brief Supported basic CUC width limits, shared with hosted configuration. */
+#define CCSDS_CUC_COARSE_OCTETS_MIN 1U
+#define CCSDS_CUC_COARSE_OCTETS_MAX 4U
+#define CCSDS_CUC_FINE_OCTETS_MAX   3U
+
+/** @brief Maximum unsigned counter value representable in the given octets.
+ * Zero octets represent only zero; widths of eight or more saturate at
+ * UINT64_MAX. This is a numeric bound, not a CUC layout validator.
+ */
+static inline uint64_t ccsds_cuc_maximum_for_octets(const uint8_t octets) {
+    if (octets == 0U) return UINT64_C(0);
+    if (octets >= 8U) return UINT64_MAX;
+    return (UINT64_C(1) << ((uint64_t)octets * UINT64_C(8))) - UINT64_C(1);
+}
+
 /** @brief Epoch metadata for the supported basic numeric CUC profile. */
 typedef enum ccsds_cuc_epoch {
     CCSDS_CUC_EPOCH_UNSPECIFIED = 0,

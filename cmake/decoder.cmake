@@ -28,20 +28,7 @@ set_target_properties(${DECODER_EXEC} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${BINARY_OUTPUT_DIR}          # Specifies where the executable is placed
 )
 
-# Platform-specific RPATH settings
-if(UNIX)
-    # Linux or macOS
-    set_target_properties(${DECODER_EXEC} PROPERTIES
-            BUILD_RPATH "/usr/local/lib:${LIBRARY_OUTPUT_DIR}:${CMAKE_BINARY_DIR}/lib"  # During build time, look in these paths for libraries
-            INSTALL_RPATH "/usr/local/lib:${LIBRARY_OUTPUT_DIR}:${CMAKE_BINARY_DIR}/lib" # After installation, look in these paths for libraries
-    )
-elseif(WIN32)
-    # Windows doesn't use RPATH. DLLs are usually placed in the same directory as the EXE or specified in PATH.
-    set_target_properties(${DECODER_EXEC} PROPERTIES
-            # No need to set RPATH on Windows
-            RUNTIME_OUTPUT_DIRECTORY ${BINARY_OUTPUT_DIR}  # Ensure DLL is next to the executable
-    )
-endif()
+ccsdspack_set_tool_install_rpath(${DECODER_EXEC})
 
 install(TARGETS ${DECODER_EXEC}
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}   # .dll / executables on Windows

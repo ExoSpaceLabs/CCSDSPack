@@ -35,6 +35,9 @@ jobs:
 
       - name: Check arm64 validation VERSION source (host-safe)
         run: |
+          bash -n test/package_tester/run_aarch64_validation.sh
+          bash -n test/package_tester/aarch64_validate.sh
+          bash -n test/package_tester/check_linux_runtime.sh
           version="$(bash test/package_tester/read_source_version.sh)"
           test "$version" = "$(tr -d '[:space:]' < VERSION)"
           grep -Fq 'read_source_version.sh' test/package_tester/run_aarch64_validation.sh
@@ -56,7 +59,7 @@ jobs:
 
       - name: Run C11 core tests
         run: |
-          ctest --test-dir build --output-on-failure -R '^ccsdspack_c_core$'
+          ctest --test-dir build --output-on-failure -R '^ccsdspack_c_(core|stream_receiver|packet_parts)$'
 
       - name: Build and run C11 core without a C++ compiler
         run: |
@@ -118,6 +121,12 @@ jobs:
         run: |
           cmake --install build --prefix "$PWD/build/install"
 
+      - name: Verify installed runtime paths without environment overrides
+        run: |
+          library="$(find build/install -name libccsdspack.so -print -quit)"
+          test -n "$library"
+          bash test/package_tester/check_linux_runtime.sh build/install/bin "$(dirname "$library")"
+
       - name: Configure installed C11 core consumer
         run: |
           CC=gcc CXX=/bin/false cmake -S test/package_tester/c_core \
@@ -159,26 +168,23 @@ jobs:
           cmake --build build --target \
             CCSDSPack_packet_benchmark \
             CCSDSPack_packet_serialize_benchmark \
-            CCSDSPack_protocol_benchmark -- -j
+            CCSDSPack_protocol_benchmark \
+            CCSDSPack_cuc_path_benchmark -- -j
 
       - name: Run performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
         shell: bash
         run: |
           set -o pipefail
+          version="$(bash test/package_tester/read_source_version.sh)"
           ./build/bin/CCSDSPack_packet_benchmark \
             | tee packet-performance-baseline.csv
-          ./build/bin/CCSDSPack_packet_serialize_benchmark v2.1 \
+          ./build/bin/CCSDSPack_packet_serialize_benchmark "v$version" \
             | tee packet-serialization-performance.csv
-          ./build/bin/CCSDSPack_protocol_benchmark v2.1 \
+          ./build/bin/CCSDSPack_protocol_benchmark "v$version" \
             | tee protocol-performance-current.csv
-
-      - name: Run matched v2.0 vs v2.1 protocol characterization (26.04 only)
-        if: matrix.os == 'ubuntu-26.04'
-        run: |
-          bash test/performance/run_matched_v2_0_vs_v2_1.sh \
-            --candidate "${{ github.event.pull_request.head.sha || github.sha }}" \
-            --output-dir "$PWD/build/matched-performance"
+          ./build/bin/CCSDSPack_cuc_path_benchmark \
+            | tee cuc-path-profile.csv
 
       - name: Upload performance baselines (26.04 only)
         if: matrix.os == 'ubuntu-26.04'
@@ -189,10 +195,7 @@ jobs:
             packet-performance-baseline.csv
             packet-serialization-performance.csv
             protocol-performance-current.csv
-            build/matched-performance/metadata.txt
-            build/matched-performance/protocol-v2.0.csv
-            build/matched-performance/protocol-v2.1.csv
-            build/matched-performance/protocol-comparison.csv
+            cuc-path-profile.csv
           if-no-files-found: error
           retention-days: 30
 
@@ -208,22 +211,62 @@ jobs:
         if: matrix.os == 'ubuntu-22.04'
         shell: bash
         run: |
-          set +e
-          {
+          set -euo pipefail
+          (
+            version="$(bash test/package_tester/read_source_version.sh)"
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              test "$GITHUB_REF_NAME" = "v$version"
+            fi
             mkdir -p build packages
+            native="packages/ccsdspack-v${version}-Linux-x86_64.deb"
+            mcu="packages/ccsdspack-v${version}-Generic-arm.tar.gz"
+            arm64="packages/ccsdspack-v${version}-Linux-arm64.deb"
+            # Do not let stale files satisfy this run's package gates.
+            rm -f -- "$native" "$mcu" "$arm64"
+
             rm -rf bin/* build/*
             ./package.sh -p DEB
+            test -s "$native"
 
             rm -rf bin/* build/*
             ./package.sh -t cmake/toolchains/arm-none-eabi.cmake -p MCU -m "-fno-exceptions -fno-rtti -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard"
+            test -s "$mcu"
 
             rm -rf bin/* build/*
             ./package.sh -t cmake/toolchains/aarch64-linux-gnu.cmake -p DEB
+            test -s "$arm64"
 
-            ls -la packages
-          } 2>&1 | tee packaging.log
-          status=${PIPESTATUS[0]}
-          exit "$status"
+            for deb in "$native" "$arm64"; do
+              test "$(dpkg-deb -f "$deb" Package)" = ccsdspack
+              test "$(dpkg-deb -f "$deb" Version)" = "$version"
+            done
+            test "$(dpkg-deb -f "$native" Architecture)" = amd64
+            test "$(dpkg-deb -f "$arm64" Architecture)" = arm64
+            tar -tzf "$mcu" > /dev/null
+            sha256sum "$native" "$arm64" "$mcu"
+            printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+            echo "CCSDSPACK_RELEASE_PACKAGE_SET:PASS"
+          ) 2>&1 | tee packaging.log
+
+      - name: Verify and execute relocated native DEB without loader overrides
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          set -euo pipefail
+          unset LD_LIBRARY_PATH LD_PRELOAD
+          package="$(find packages -maxdepth 1 -name 'ccsdspack-v*-Linux-x86_64.deb' -print -quit)"
+          test -n "$package"
+          root="$(mktemp -d)"
+          trap 'rm -rf "$root"' EXIT
+          dpkg-deb -x "$package" "$root"
+          library="$(find "$root" -name libccsdspack.so -print -quit)"
+          tester="$(find "$root" -name CCSDSPack_tester -type f -print -quit)"
+          test -n "$library" && test -n "$tester"
+          bindir="$(dirname "$tester")"
+          bash test/package_tester/check_linux_runtime.sh "$bindir" "$(dirname "$library")"
+          mkdir "$root/run"
+          cp -R "$bindir/test_resources" "$root/run/"
+          (cd "$root/run" && "$tester")
+          python3 test/cli_integration.py --bin-dir "$bindir" --resources "$PWD/test/test_resources"
 
       - name: Cross-build standalone H755 DAS validation firmware (22.04 only)
         if: matrix.os == 'ubuntu-22.04'
@@ -281,7 +324,11 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
-          files: packages/ccsdspack*
+          fail_on_unmatched_files: true
+          files: |
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Linux-x86_64.deb
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Linux-arm64.deb
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Generic-arm.tar.gz
 
       - name: Log in to GHCR
         if: matrix.os == 'ubuntu-22.04' && startsWith(github.ref, 'refs/tags/v')
