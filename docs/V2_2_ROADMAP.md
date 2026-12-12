@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) | [Architecture](ARCHITECTURE.md) | [Architecture audit](V2_2_ARCHITECTURE_AUDIT.md) | [Performance](PERFORMANCE.md)
 
-The released baseline is v2.1.0. v2.2 development and qualification take place on `develop` under the [release workflow](../CONTRIBUTING.md). The proposed candidate metadata uses `VERSION=2.2.0`. The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records the approval, exact source and execution evidence for the next gates.
+The released baseline is v2.1.0. v2.2 development and qualification take place on `develop` under the [release workflow](../CONTRIBUTING.md). The frozen candidate uses `VERSION=2.2.0`; its replacement implementation SHA is `58826e2b8e750e238eb77dfd33536551a2d8d762`. The [release tracker #251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) records the approval, exact source and execution evidence for the next gates.
 
 ## Integrated development status
 
@@ -27,15 +27,18 @@ Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/run
 
 - [x] Integrate documentation reconciliation and example verification under #246/#250.
 - [x] Verify final integrated CI and close #246.
-- [ ] Approve the prepared v2.2.0 metadata and exact candidate; freeze its source identity on `develop`.
-- [ ] Complete hosted CI and matched performance/compliance review for that candidate.
-- [ ] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the frozen implementation; capture package, library, firmware and execution evidence. Reassess accepted hosted timing costs against target requirements.
+- [x] Approve the v2.2.0 metadata and freeze the replacement candidate after #255.
+- [x] Complete integrated hosted CI for the replacement candidate.
+- [x] Review exact-source repeated matched performance and documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)); accepted measured hosted tradeoffs, 4/4 extracted examples and versioned Doxygen. Final evidence-only PR review remains required.
+- [x] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the same replacement frozen source; capture package, library, firmware and execution evidence. No mission-specific timing budget supplied.
 - [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
 - [ ] Verify final main CI, immutable tagging and tagged publication.
 
-The [hardware record](V2_HARDWARE_VALIDATION.md) preserves the v2.1 qualification baseline. Target validation is the last qualification stage before promotion. Release authorization, target execution and publication remain pending.
+The [hardware record](V2_HARDWARE_VALIDATION.md) records both successful v2.2.0 physical runs and preserves the v2.1 baseline via archive links. Runtime path defect #254 was corrected by #255 and verified on Pi 5. Integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688815) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688929) passed. Final review, promotion authorization and publication remain pending.
 
 ## Future scope
+
+- Build/tooling cleanup: scope C++-only MCU flags to C++ compilation and review the nonblocking OpenOCD examination diagnostics recorded during H755 qualification. Do not disturb the current freeze for these findings alone.
 
 - Optional C11 packet-processing context: review against concrete EXN OBC consumer requirements.
 - CFDP (#39–#41) and Python bindings (#37): independent future work packages.
