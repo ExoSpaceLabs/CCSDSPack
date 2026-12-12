@@ -37,7 +37,7 @@ done
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "${script_dir}/../.." && pwd)"
 
-for tool in git uname cmake cpack gcc g++ python3 dpkg dpkg-deb sha256sum find sed realpath tee; do
+for tool in git uname cmake cpack ctest gcc g++ python3 dpkg dpkg-deb sha256sum find sed realpath tee; do
   command -v "${tool}" >/dev/null || {
     echo "ERROR: required command not found: ${tool}" >&2
     exit 3
@@ -141,6 +141,23 @@ echo "CCSDSPACK_PACKAGE_NAME:${package_name}"
 echo "CCSDSPACK_PACKAGE_VERSION:${package_version}"
 echo "CCSDSPACK_PACKAGE_ARCH:${package_arch}"
 echo "CCSDSPACK_PACKAGE_SHA256:${package_sha256}"
+
+echo
+echo "Running native C11 regression suites..."
+ctest --test-dir "${repo_root}/build" --output-on-failure -R '^ccsdspack_c_(core|stream_receiver|packet_parts)
+bash "${script_dir}/aarch64_validate.sh" "${package_path}"
+
+echo
+echo "=== CCSDSPack native arm64 validation summary ==="
+echo "BOARD:${board_model:-unknown}"
+echo "ARCH:$(uname -m)"
+echo "CCSDSPACK_SOURCE_SHA:${source_sha}"
+echo "CCSDSPACK_PACKAGE_VERSION:${package_version}"
+echo "CCSDSPACK_PACKAGE_ARCH:${package_arch}"
+echo "CCSDSPACK_PACKAGE_SHA256:${package_sha256}"
+echo "VALIDATION_LOG:${log_path}"
+echo "CCSDSPACK_AARCH64_RUNNER:PASS"
+
 
 echo
 echo "Running installed-package and acceptance validation..."
