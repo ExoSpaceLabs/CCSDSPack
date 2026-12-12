@@ -9,7 +9,7 @@ Release approved on 12 December 2026 following hosted regression, matched perfor
 - Bounded numeric CUC interfaces, stateless validation and full-width Manager count/index APIs.
 - Transactional PUS TM codecs, Packet finalization, raw buffer setters and configuration paths.
 - Verified installed-package examples, including exact wire vectors, validated segmentation and sequence rollover; versioned public API reference.
-- Relocatable hosted install runtime paths and explicit installed library isolation checks; native Raspberry Pi qualification includes all three C11 regression suites.
+- Relocatable hosted install runtime paths and explicit installed library isolation checks; native Raspberry Pi qualification includes all three C11 regression suites. Release CI requires the complete fresh versioned package set and checks package identities before upload.
 
 See the [changelog](https://github.com/ExoSpaceLabs/CCSDSPack/blob/v2.2.0/CHANGELOG.md) for detailed changes and the [documentation index](https://github.com/ExoSpaceLabs/CCSDSPack/blob/v2.2.0/docs/README.md) for application guidance. The [compliance statement](https://github.com/ExoSpaceLabs/CCSDSPack/blob/v2.2.0/COMPLIANCE.md) defines the implemented standards subsets.
 
