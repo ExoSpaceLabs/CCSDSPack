@@ -33,3 +33,7 @@ All snapshot links use commit `e48bd05c372f25c14585021ba6812e344d5affb0` except 
 - [Repeated matched qualification workflow](https://github.com/ExoSpaceLabs/CCSDSPack/blob/97efe21bcf3413978600d7d19f67ee6e1ebb5214/.github/workflows/release-wide-performance.yml)
 
 The maintained architecture diagrams use Mermaid. The matched runner is retained in the current repository; see [performance qualification](../PERFORMANCE.md#reproducing-matched-qualification). Historical workflow runs and evidence remain associated with their original commits.
+
+## Superseded diagrams
+
+The old draw.io architecture and packet illustrations are preserved at the immutable [architecture source](https://github.com/ExoSpaceLabs/CCSDSPack/blob/57f74cd7346dfcc91121c19444d1edf75a9391af/docs/imgs/CCSDSPack_architecture.drawio), [architecture PNG](https://github.com/ExoSpaceLabs/CCSDSPack/blob/57f74cd7346dfcc91121c19444d1edf75a9391af/docs/imgs/CCSDSPack_architecture.drawio.png), [packet source](https://github.com/ExoSpaceLabs/CCSDSPack/blob/57f74cd7346dfcc91121c19444d1edf75a9391af/docs/imgs/ccsdsPacket.drawio), and [packet PNG](https://github.com/ExoSpaceLabs/CCSDSPack/blob/57f74cd7346dfcc91121c19444d1edf75a9391af/docs/imgs/ccsdsPacket.drawio.png). These historical assets are not current API or wire guidance. See the [maintained architecture](../ARCHITECTURE.md) and [Space Packet profile](../CCSDS_133_0_B_2_PROFILE.md).
