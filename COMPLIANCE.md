@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Baseline and scope
 
-The v2.2.0 candidate implements the following documented profiles, retaining the normative scope of v2.1.0. Qualification status is tracked in the [roadmap](docs/V2_2_ROADMAP.md).
+The v2.2.0 implementation provides the following documented profiles, retaining the normative scope of v2.1.0. Qualification status is tracked in the [roadmap](docs/V2_2_ROADMAP.md).
 
 | Standard | Supported scope | Requirement and evidence reference |
 | --- | --- | --- |
