@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: bash docker/build_docker.sh <release-tag> (e.g. v2.1.0)" >&2
+  echo "Usage: bash docker/build_docker.sh <release-tag> (e.g. v2.2.0)" >&2
 }
 
 if [[ $# -ne 1 || ! "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
