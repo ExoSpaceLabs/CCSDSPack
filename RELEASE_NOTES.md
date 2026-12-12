@@ -1,6 +1,6 @@
 # CCSDSPack v2.2.0
 
-Release candidate preparation. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
+Release candidate: hosted regression and physical target acceptance completed. Final evidence reconciliation and publication remain pending. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
 
 ## Highlights
 
@@ -9,6 +9,7 @@ Release candidate preparation. The [qualification tracker](https://github.com/Ex
 - Bounded numeric CUC interfaces, stateless validation and full-width Manager count/index APIs.
 - Transactional PUS TM codecs, Packet finalization, raw buffer setters and configuration paths.
 - Verified installed-package examples, including exact wire vectors, validated segmentation and sequence rollover; versioned public API reference.
+- Relocatable hosted install runtime paths and explicit installed library isolation checks; native Raspberry Pi qualification includes all three C11 regression suites.
 
 See the [changelog](CHANGELOG.md) for detailed changes and the [documentation index](docs/README.md) for application guidance. The [compliance statement](COMPLIANCE.md) defines the implemented standards subsets.
 
@@ -16,7 +17,7 @@ See the [changelog](CHANGELOG.md) for detailed changes and the [documentation in
 
 The pre-freeze implementation completed integrated hosted CI and independent fixed/negative tests. The [matched performance disposition](docs/PERFORMANCE.md) records 15 paired observations per scenario and baseline, allocation results and explicitly accepted hosted timing tradeoffs. Candidate-specific evidence must be attributed to the approved source/build identity.
 
-Native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q validation will use the approved frozen candidate and the [exact-source procedures](docs/V2_HARDWARE_VALIDATION.md). Target and release acceptance remain pending.
+The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed [both physical campaigns](docs/V2_HARDWARE_VALIDATION.md) on 12 December 2026: native Pi 5 (C11 3/3, C++ 190/190, installed package integrity/runtime isolation, CLI and shared acceptance) and NUCLEO-H755ZI-Q Cortex-M7 (eight sections, verified flash, target PASS). Linux, Windows and robustness CI passed on the same candidate; the final repeat of matched hosted measurements and documentation verification is tracked in #251. No new normative scope or target timing guarantee is claimed.
 
 ## Release and publication evidence
 
