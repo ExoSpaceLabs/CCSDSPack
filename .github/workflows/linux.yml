@@ -211,22 +211,42 @@ jobs:
         if: matrix.os == 'ubuntu-22.04'
         shell: bash
         run: |
-          set +e
-          {
+          set -euo pipefail
+          (
+            version="$(bash test/package_tester/read_source_version.sh)"
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+              test "$GITHUB_REF_NAME" = "v$version"
+            fi
             mkdir -p build packages
+            native="packages/ccsdspack-v${version}-Linux-x86_64.deb"
+            mcu="packages/ccsdspack-v${version}-Generic-arm.tar.gz"
+            arm64="packages/ccsdspack-v${version}-Linux-arm64.deb"
+            # Do not let stale files satisfy this run's package gates.
+            rm -f -- "$native" "$mcu" "$arm64"
+
             rm -rf bin/* build/*
             ./package.sh -p DEB
+            test -s "$native"
 
             rm -rf bin/* build/*
             ./package.sh -t cmake/toolchains/arm-none-eabi.cmake -p MCU -m "-fno-exceptions -fno-rtti -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard"
+            test -s "$mcu"
 
             rm -rf bin/* build/*
             ./package.sh -t cmake/toolchains/aarch64-linux-gnu.cmake -p DEB
+            test -s "$arm64"
 
-            ls -la packages
-          } 2>&1 | tee packaging.log
-          status=${PIPESTATUS[0]}
-          exit "$status"
+            for deb in "$native" "$arm64"; do
+              test "$(dpkg-deb -f "$deb" Package)" = ccsdspack
+              test "$(dpkg-deb -f "$deb" Version)" = "$version"
+            done
+            test "$(dpkg-deb -f "$native" Architecture)" = amd64
+            test "$(dpkg-deb -f "$arm64" Architecture)" = arm64
+            tar -tzf "$mcu" > /dev/null
+            sha256sum "$native" "$arm64" "$mcu"
+            printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+            echo "CCSDSPACK_RELEASE_PACKAGE_SET:PASS"
+          ) 2>&1 | tee packaging.log
 
       - name: Verify and execute relocated native DEB without loader overrides
         if: matrix.os == 'ubuntu-22.04'
@@ -304,7 +324,11 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           body_path: RELEASE_NOTES.md
-          files: packages/ccsdspack*
+          fail_on_unmatched_files: true
+          files: |
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Linux-x86_64.deb
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Linux-arm64.deb
+            packages/ccsdspack-v${{ steps.packaging.outputs.version }}-Generic-arm.tar.gz
 
       - name: Log in to GHCR
         if: matrix.os == 'ubuntu-22.04' && startsWith(github.ref, 'refs/tags/v')
