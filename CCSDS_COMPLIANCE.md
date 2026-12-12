@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 CCSDS 133.0-B-2 Issue 2 (June 2020), including Editorial Change 2 (September 2024), defines the normative Space Packet PDU baseline. The [compliance statement](COMPLIANCE.md) defines the release claim; the [PDU profile](docs/CCSDS_133_0_B_2_PROFILE.md) specifies the implemented field and capacity contracts.
 
-The matrix describes the v2.2 development implementation against the same normative baseline as v2.1.0. Evidence added in v2.2 is identified as such. The replacement v2.2.0 candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed [both physical target campaigns](docs/V2_HARDWARE_VALIDATION.md); the supported claim boundary is unchanged. Earlier physical results apply to their own recorded source.
+The matrix describes the qualified v2.2.0 implementation against the same normative baseline as v2.1.0. Evidence added in v2.2 is identified as such. The replacement v2.2.0 candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed [both physical target campaigns](docs/V2_HARDWARE_VALIDATION.md); the supported claim boundary is unchanged. Earlier physical results apply to their own recorded source.
 
 ## Traceability status
 
