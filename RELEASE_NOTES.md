@@ -1,6 +1,6 @@
 # CCSDSPack v2.2.0
 
-Release candidate: hosted regression and physical target acceptance completed. Final evidence review, release approval and publication remain pending. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
+Release approved on 12 December 2026 following hosted regression, matched performance review and physical target acceptance. Promotion and publication remain subject to final CI gates. The [qualification tracker](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [roadmap](docs/V2_2_ROADMAP.md) track approval and execution of the release gates. Published releases are available in the [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
 
 ## Highlights
 
@@ -21,4 +21,4 @@ The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed [bot
 
 ## Release and publication evidence
 
-Candidate promotion, tagging and publication are pending. The [v2.1.0 publication record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) retains the prior release's independently verified package and registry identities. The v2.2.0 record will identify its qualified source, final CI and published artifact digests after release.
+Release approval was recorded on 12 December 2026. Promotion, tagging and publication remain subject to the final CI gates. The [v2.1.0 publication record](https://github.com/ExoSpaceLabs/CCSDSPack/blob/b37cfd876aee7ae03fa488be0c786cd8d836bd3f/RELEASE_NOTES.md#release-and-publication-evidence) retains the prior release's independently verified package and registry identities. The v2.2.0 record will identify its qualified source, final CI and published artifact digests after release.
