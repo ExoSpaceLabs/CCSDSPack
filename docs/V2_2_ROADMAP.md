@@ -31,10 +31,11 @@ Final integration: [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/run
 - [x] Complete integrated hosted CI for the replacement candidate.
 - [x] Review exact-source repeated matched performance and documentation evidence ([run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665)); accepted measured hosted tradeoffs, 4/4 extracted examples and versioned Doxygen. Final evidence-only PR review remains required.
 - [x] Qualify native Raspberry Pi 5 and physical NUCLEO-H755ZI-Q Cortex-M7 on the same replacement frozen source; capture package, library, firmware and execution evidence. No mission-specific timing budget supplied.
-- [ ] Review the final evidence diff and promote through the approved `develop -> main` PR.
+- [x] Review the final evidence-only diff and obtain release promotion authorization.
+- [ ] Promote through the approved `develop -> main` PR after final metadata CI.
 - [ ] Verify final main CI, immutable tagging and tagged publication.
 
-The [hardware record](V2_HARDWARE_VALIDATION.md) records both successful v2.2.0 physical runs and preserves the v2.1 baseline via archive links. Runtime path defect #254 was corrected by #255 and verified on Pi 5. Integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688815) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688929) passed. Final review, promotion authorization and publication remain pending.
+The [hardware record](V2_HARDWARE_VALIDATION.md) records both successful v2.2.0 physical runs and preserves the v2.1 baseline via archive links. Runtime path defect #254 was corrected by #255 and verified on Pi 5. Integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688840), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688815) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48998688929) passed. The evidence-only PR #256 was integrated at `f8a0c825919a016d20560daed5659f844599a6e3`; integrated [Linux](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478417), [Windows](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478360) and [robustness](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49007478348) passed. Release promotion authorized on 12 December 2026, conditional on remaining CI. Publication remains pending.
 
 ## Future scope
 
