@@ -28,7 +28,7 @@ source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 
 ### Qualification
 
-The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Both physical platforms passed on the replacement frozen candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`; see the [hardware record](docs/V2_HARDWARE_VALIDATION.md). Final matched hosted performance review is accepted. Release approval was given on 12 December 2026; publication remains gated by final promotion and same-SHA main CI.
+The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Both physical platforms passed on the replacement frozen candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`; see the [hardware record](docs/V2_HARDWARE_VALIDATION.md). Final matched hosted performance review is accepted. Release approval was given on 12 December 2026. For actual publication status and artifact identities, see the [release record](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251) and [release catalogue](https://github.com/ExoSpaceLabs/CCSDSPack/releases).
 
 ## [2.1.0] - 2026-10-25
 
