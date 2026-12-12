@@ -158,4 +158,87 @@ Allocation improvements remain 148→130 and 22,792→18,696 B/op.
 
 ## Replacement candidate reconciliation (2026-12-12)
 
-The original frozen revision `de569e066622ef65d3caf38199c5ebb38f124b9e` completed [exact-source qualification run 48544313711](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48544313711). Its repeated hosted disposition and raw artifact identities are preserved in [#251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251). The later #255 correction changed hosted runtime paths and validation tooling, not src/inc or benchmark sources. The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed both physical functional campaigns, including a C11 DSO hash identical to the preceding Pi build, and the MCU archive matching the preceding hosted cross-build. These are not timing measurements. A final matched rerun using the same two baselines, benchmark sources and three campaigns is underway in [run 49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665); results require review before release acceptance. No target WCET or mission-specific timing budget is asserted.
+The original frozen revision `de569e066622ef65d3caf38199c5ebb38f124b9e` completed [exact-source qualification run 48544313711](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/48544313711). Its repeated hosted disposition and raw artifact identities are preserved in [#251](https://github.com/ExoSpaceLabs/CCSDSPack/issues/251). The later #255 correction changed hosted runtime paths and validation tooling, not src/inc or benchmark sources. The replacement candidate `58826e2b8e750e238eb77dfd33536551a2d8d762` passed both physical functional campaigns, including a C11 DSO hash identical to the preceding Pi build, and the MCU archive matching the preceding hosted cross-build. These are not timing measurements. The final matched rerun [49004025665](https://github.com/ExoSpaceLabs/CCSDSPack/actions/runs/49004025665) completed on 12 December 2026, using isolated harness commit `9718c917a61a274e2f620c2df232e0e530789dd0`. All three performance jobs and the exact-source documentation job passed. The source and benchmark identities were checked, including the unchanged benchmark SHA-256 `b1d79048d1b12f0faa4d13061d8b5bbf58eff828e48f9d25cc2a06c0ea0565d5`.
+
+| Campaign | Ubuntu 26.04 CPU | Job ID | C++ artifact | Direct C artifact |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Intel Xeon 6975P-C | 150727233205 | 16629162402 | 16629481756 |
+| 2 | AMD EPYC 9V45 | 150727233200 | 16629725917 | 16629925157 |
+| 3 | AMD EPYC 9V45 | 150727233173 | 16629273467 | 16629338152 |
+
+Jobs 2 and 3 reported the same hostname; job 1 reported a different host.
+These are three independently scheduled jobs, not three independently
+verified physical machines. g++ 15.2.0, CMake 4.5.1. Same baselines
+(release `92a345e71a6f85c07683126d9789973a4cf76937`, incremental
+`f8b00a7481c23bae9e8773ba70795514d2c4266a`), five pairs per
+campaign and scenario; 840 paired observations. C++ CPU0 brackets,
+direct C alternating-order unpinned pairs. Below, negative percentages
+mean reduced latency. Pooled medians are from the individual 15 pairs,
+not the median of campaign medians. Direct C pairs were reconstructed
+from the ten alternating baseline/candidate measurements per scenario
+per job; C++ paired percentages from the emitted comparison records.
+Raw CSV artifacts retained for 30 days; this record uses job logs, not
+independent artifact downloads.
+
+| C++ operation/variant | Pooled vs release | Pooled vs incremental | Release pair range (%) | Allocations/op vs release |
+| --- | ---: | ---: | --- | ---: |
+| CRC16 64 | -0.23% | -0.09% | -4.65 to +1.53 | 0 → 0 |
+| CRC16 1024 | +0.11% | +0.02% | -0.72 to +6.03 | 0 → 0 |
+| CRC16 32768 | -0.16% | -0.03% | -2.24 to +12.97 | 0 → 0 |
+| CUC decode explicit 4/2 | +3.03% | 0.00% | -11.70 to +5.60 | 0 → 0 |
+| CUC encode explicit 4/2 | -3.59% | -0.50% | -14.54 to +4.02 | 1 → 1 |
+| Manager reassembly | -3.39% | -0.32% | -9.19 to +10.71 | 1 → 1 |
+| Manager segmentation | -3.96% | -8.36% | -15.73 to -2.84 | 148 → 130 |
+| Manager stream load | +2.24% | -0.08% | -2.08 to +3.91 | 396 → 396 |
+| Split CRC16 1024 | -0.80% | -0.74% | -1.36 to -0.19 | 7 → 3 |
+| Split CRC16 64 | -5.80% | -7.78% | -9.35 to -4.07 | 7 → 3 |
+| Split none 1024 | -27.57% | -30.19% | -30.56 to -19.27 | 5 → 3 |
+| Split none 64 | -20.02% | -30.75% | -29.18 to -5.12 | 5 → 3 |
+| PUS-A TC decode | -16.63% | +0.07% | -26.91 to -4.30 | 0 → 0 |
+| PUS-A TM decode timestamp | -12.14% | -0.30% | -25.04 to -1.45 | 0 → 0 |
+| PUS-C TC decode | -0.62% | -0.81% | -3.55 to +5.14 | 0 → 0 |
+| PUS-C TM decode timestamp | -7.35% | -0.78% | -16.10 to +0.87 | 0 → 0 |
+| PUS-A TC encode | -11.53% | -0.31% | -13.30 to -7.53 | 1 → 1 |
+| PUS-A TM encode timestamp | -7.67% | +0.30% | -13.24 to +1.56 | 1 → 1 |
+| PUS-C TC encode | +1.00% | +0.24% | -3.78 to +5.33 | 1 → 1 |
+| PUS-C TM encode timestamp | +0.84% | +0.22% | -5.08 to +5.41 | 1 → 1 |
+| Validator | -1.11% | -0.02% | -4.11 to +8.64 | 6 → 2 |
+
+| Direct C operation | Pooled vs release | Release pair range (%) |
+| --- | ---: | --- |
+| pus_a_tc_encode | -38.14% | -46.61 to -28.63 |
+| pus_a_tc_decode | -51.90% | -56.98 to -43.46 |
+| pus_a_tm_encode | +0.78% | -4.55 to +7.14 |
+| pus_a_tm_decode | -6.08% | -9.93 to +1.70 |
+| pus_c_tm_encode | -6.49% | -11.29 to -1.44 |
+| pus_c_tm_decode | -4.41% | -13.30 to +1.78 |
+| finalize_none | -6.92% | -19.24 to -1.43 |
+| finalize_crc16 | -3.65% | -4.49 to -2.20 |
+| encode_none | -1.45% | -12.20 to +8.45 |
+| encode_crc16 | -6.37% | -13.52 to +4.99 |
+| reassembly_checked_1 | -12.24% | -17.67 to -4.86 |
+| reassembly_checked_256 | -9.92% | -14.85 to -4.07 |
+| reassembly_unchecked_1 | +2.29% | -2.97 to +17.41 |
+| reassembly_unchecked_256 | +4.99% | -3.60 to +17.90 |
+
+**Final engineering disposition:** accept the measured hosted tradeoffs
+under the existing qualification scope. No measured C++ allocation or
+allocated-byte regression against either baseline; direct C does not
+instrument allocations. Segmentation saves 4096 B/op (22792 → 18696)
+and 18 allocations/op; all 15 release pairs improve, though one
+incremental pair regresses +27.82%. Split paths retain ownership,
+transactionality and fewer copies; Validator 800 → 10 B/op.
+Reassembly timing varies by host: release medians +3.61/-4.70/-6.63%,
+not a universal gain. Unchecked direct C reassembly still has a bounded
+cost, with absolute differences of median latency across jobs of
++1.358/-0.036/-0.183 ns (1-byte), +1.262/+0.021/-0.082 ns (256-byte).
+Checked mode improves. CUC decode +3.03% and stream load +2.24% remain
+small hosted costs; C++ PUS-C encode medians +1.00%/+0.84% and direct
+PUS-A TM encode +0.78% retained. Host noise is visible (CUC encode
+release A/A drift up to 36.19%, segmentation 21.32%, PUS-A TM decode
+20.46%); individual outliers are not discarded. Retain the prior safety
+and validation decisions without speculative optimization. This is
+not proof of target timing budgets, WCET, bit reproducibility or new
+normative conformance. No mission-specific hard timing budget was
+supplied. Both physical functional campaigns passed independently.
+No new physical campaign is indicated for evidence-only edits.
