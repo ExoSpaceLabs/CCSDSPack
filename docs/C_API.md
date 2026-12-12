@@ -10,7 +10,7 @@ The optional C++17 Packet/Manager layer owns its objects and may allocate.
 ## Use from C
 
 ```cmake
-find_package(CCSDSPack 2.1 CONFIG REQUIRED)
+find_package(CCSDSPack 2.2 CONFIG REQUIRED)
 target_link_libraries(my_c_app PRIVATE ccsdspack::c)
 ```
 
