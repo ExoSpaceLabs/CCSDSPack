@@ -24,10 +24,11 @@ source/configuration mapping is maintained in `docs/MIGRATION_V1_TO_V2.md`.
 - Hardened PUS TM encode/decode, raw DataField setters, Packet finalization and hosted configuration transactionality.
 - Clarified owning C++ capacity limits, callback-free snapshots and legacy saturated count accessors.
 - Reconciled user guides, mission configuration, release evidence and documentation navigation.
+- Corrected absolute hosted install runtime paths so installed tools resolve their packaged C/C++ libraries; added runtime-isolation, relocated DEB and native C11 acceptance gates (#254/#255).
 
 ### Qualification
 
-The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Candidate qualification and publication are pending. Record the release date only after approval.
+The [roadmap](docs/V2_2_ROADMAP.md) records hosted acceptance and remaining release gates. [Performance evidence](docs/PERFORMANCE.md) contains the repeated matched results and bounded timing tradeoffs. Both physical platforms passed on the replacement frozen candidate `58826e2b8e750e238eb77dfd33536551a2d8d762`; see the [hardware record](docs/V2_HARDWARE_VALIDATION.md). Final matched performance review, release approval and publication remain pending. Record the release date only after approval.
 
 ## [2.1.0] - 2026-10-25
 
