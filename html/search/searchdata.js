@@ -8,9 +8,9 @@ var indexSectionsWithContent =
   5: "abcdefhimoprstvw",
   6: "cr",
   7: "cefprv",
-  8: "acefilnopstuv",
+  8: "acefilnpstuv",
   9: "pv",
-  10: "acfrv"
+  10: "acfr"
 };
 
 var indexSectionNames =

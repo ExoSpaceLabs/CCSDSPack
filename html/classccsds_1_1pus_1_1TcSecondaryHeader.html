@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -47,6 +51,23 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('classccsds_1_1pus_1_1TcSecondaryHeader.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -68,11 +89,6 @@ $(function() {
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="namespaceccsds.html">ccsds</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus.html">pus</a></li><li class="navelem"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html">TcSecondaryHeader</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
@@ -88,19 +104,21 @@ $(function() {
 <div class="dynheader">
 Inheritance diagram for ccsds::pus::TcSecondaryHeader:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader__inherit__graph.svg" width="318" height="271"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader__inherit__graph.svg" width="246" height="271"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
 Collaboration diagram for ccsds::pus::TcSecondaryHeader:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader__coll__graph.svg" width="246" height="183"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a4b6a30301ff1489a00b126be5df97c9b" id="r_a4b6a30301ff1489a00b126be5df97c9b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a4b6a30301ff1489a00b126be5df97c9b">getDirection</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
 <tr class="memdesc:a4b6a30301ff1489a00b126be5df97c9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a header-declared packet direction, or Unspecified for direction-neutral headers.  <br /></td></tr>
 <tr class="separator:a4b6a30301ff1489a00b126be5df97c9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad40bf7b1d9fb3910aaf08fc9b62f13a7" id="r_ad40bf7b1d9fb3910aaf08fc9b62f13a7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html">TcSecondaryHeader</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad40bf7b1d9fb3910aaf08fc9b62f13a7">asTc</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">final</a></td></tr>
+<tr class="separator:ad40bf7b1d9fb3910aaf08fc9b62f13a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad3fa8019e76f308c1eeb78ee561b811f" id="r_ad3fa8019e76f308c1eeb78ee561b811f"><td class="memItemLeft" align="right" valign="top">std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad3fa8019e76f308c1eeb78ee561b811f">getAcknowledgementFlags</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a></td></tr>
 <tr class="separator:ad3fa8019e76f308c1eeb78ee561b811f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a51a406bfb2c04093f3be37a64e3ded98" id="r_a51a406bfb2c04093f3be37a64e3ded98"><td class="memItemLeft" align="right" valign="top">std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a51a406bfb2c04093f3be37a64e3ded98">getServiceType</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a></td></tr>
@@ -111,27 +129,35 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:ab3b9f85828ae43c572b9d7017f9fe309"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae8afc619ff4ab0a6be56a172cf65492c" id="r_ae8afc619ff4ab0a6be56a172cf65492c"><td class="memItemLeft" align="right" valign="top">std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ae8afc619ff4ab0a6be56a172cf65492c">getSourceIdOctets</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a></td></tr>
 <tr class="separator:ae8afc619ff4ab0a6be56a172cf65492c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7ec7194f3fa769092a08cfd2e66d0403" id="r_a7ec7194f3fa769092a08cfd2e66d0403"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a7ec7194f3fa769092a08cfd2e66d0403">setAcknowledgementFlags</a> (std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">flags</a>)</td></tr>
-<tr class="separator:a7ec7194f3fa769092a08cfd2e66d0403"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a67835daf5109420cf46ebc52aaba971e" id="r_a67835daf5109420cf46ebc52aaba971e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a67835daf5109420cf46ebc52aaba971e">setAcknowledgementFlags</a> (std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">flags</a>)</td></tr>
+<tr class="separator:a67835daf5109420cf46ebc52aaba971e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5685b553f116128f38936b7e62152d0c" id="r_a5685b553f116128f38936b7e62152d0c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a5685b553f116128f38936b7e62152d0c">setServiceType</a> (std::uint8_t value)</td></tr>
 <tr class="separator:a5685b553f116128f38936b7e62152d0c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2879223fd9b6c48444044172168f672b" id="r_a2879223fd9b6c48444044172168f672b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a2879223fd9b6c48444044172168f672b">setServiceSubtype</a> (std::uint8_t value)</td></tr>
 <tr class="separator:a2879223fd9b6c48444044172168f672b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a44d35bb09f5aa0830bbcb63a095279b4" id="r_a44d35bb09f5aa0830bbcb63a095279b4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a44d35bb09f5aa0830bbcb63a095279b4">setSourceId</a> (std::uint32_t value)</td></tr>
-<tr class="separator:a44d35bb09f5aa0830bbcb63a095279b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3b4b5131d3439c61859857236069eb88" id="r_a3b4b5131d3439c61859857236069eb88"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a3b4b5131d3439c61859857236069eb88">loadFromConfig</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1Config.html">ccsds::Config</a> &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>) <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
-<tr class="separator:a3b4b5131d3439c61859857236069eb88"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9ce1ff4408e0c33fd35d4c7b5650e4b5" id="r_a9ce1ff4408e0c33fd35d4c7b5650e4b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a9ce1ff4408e0c33fd35d4c7b5650e4b5">setSourceId</a> (std::uint32_t value)</td></tr>
+<tr class="separator:a9ce1ff4408e0c33fd35d4c7b5650e4b5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5cb0c6c6ac9e65eacde155e02d4fb788" id="r_a5cb0c6c6ac9e65eacde155e02d4fb788"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a5cb0c6c6ac9e65eacde155e02d4fb788">loadFromConfig</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1Config.html">ccsds::Config</a> &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>) <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
+<tr class="separator:a5cb0c6c6ac9e65eacde155e02d4fb788"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classccsds_1_1pus_1_1SecondaryHeader')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html">ccsds::pus::SecondaryHeader</a></td></tr>
 <tr class="memitem:a815152d627367f030412dded5825dfa1 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a815152d627367f030412dded5825dfa1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">virtual</a> <a class="el" href="namespaceccsds_1_1pus.html#a66bccaa171255540f9e548ea3417e443">Revision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a815152d627367f030412dded5825dfa1">getRevision</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a>=0</td></tr>
 <tr class="separator:a815152d627367f030412dded5825dfa1 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a665fb74eef029c8ee506c5d27668e4bb inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a665fb74eef029c8ee506c5d27668e4bb"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a665fb74eef029c8ee506c5d27668e4bb">getType</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
 <tr class="separator:a665fb74eef029c8ee506c5d27668e4bb inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a234c84c51ea66878dfbf02f9c23b9f6b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a234c84c51ea66878dfbf02f9c23b9f6b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a234c84c51ea66878dfbf02f9c23b9f6b">isPusHeader</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
-<tr class="memdesc:a234c84c51ea66878dfbf02f9c23b9f6b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">Identifies standards-defined PUS codecs without requiring RTTI.  <br /></td></tr>
+<tr class="memdesc:a234c84c51ea66878dfbf02f9c23b9f6b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">Legacy classifier, never a sufficient proof for a C++ downcast.  <br /></td></tr>
 <tr class="separator:a234c84c51ea66878dfbf02f9c23b9f6b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a213f59272abe657f76e17ca08ad69724 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a213f59272abe657f76e17ca08ad69724"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html">SecondaryHeader</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a213f59272abe657f76e17ca08ad69724">asPusHeader</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">final</a></td></tr>
+<tr class="memdesc:a213f59272abe657f76e17ca08ad69724 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a typed PUS view without RTTI; null for custom headers.  <br /></td></tr>
+<tr class="separator:a213f59272abe657f76e17ca08ad69724 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a865cee14748c262e56c0eb46aa00974b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a865cee14748c262e56c0eb46aa00974b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">virtual</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1pus_1_1TmSecondaryHeader.html">TmSecondaryHeader</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a865cee14748c262e56c0eb46aa00974b">asTm</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a></td></tr>
+<tr class="separator:a865cee14748c262e56c0eb46aa00974b inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad8f117b4d5ca73a0c4231370f8e0f912 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_ad8f117b4d5ca73a0c4231370f8e0f912"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">virtual</a> std::shared_ptr&lt; <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html">ccsds::SecondaryHeaderAbstract</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#ad8f117b4d5ca73a0c4231370f8e0f912">clonePus</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a></td></tr>
+<tr class="memdesc:ad8f117b4d5ca73a0c4231370f8e0f912 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">RTTI-free clone only for supported concrete PUS codecs.  <br /></td></tr>
+<tr class="separator:ad8f117b4d5ca73a0c4231370f8e0f912 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a14e08b50e0e71cfa883b95bd2f29fe7a inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a14e08b50e0e71cfa883b95bd2f29fe7a"><td class="memItemLeft" align="right" valign="top">std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a14e08b50e0e71cfa883b95bd2f29fe7a">getSecondaryHeaderSpareOctets</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">noexcept</a></td></tr>
 <tr class="separator:a14e08b50e0e71cfa883b95bd2f29fe7a inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a752cfc65d3692cd8518d14c7c2498609 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a752cfc65d3692cd8518d14c7c2498609"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a752cfc65d3692cd8518d14c7c2498609">update</a> (<a class="el" href="classccsds_1_1DataField.html">DataField</a> *dataField) <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
+<tr class="memitem:a752cfc65d3692cd8518d14c7c2498609 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a752cfc65d3692cd8518d14c7c2498609"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a752cfc65d3692cd8518d14c7c2498609">update</a> (<a class="el" href="classccsds_1_1DataField.html">DataField</a> *<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">dataField</a>) <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">override</a></td></tr>
 <tr class="separator:a752cfc65d3692cd8518d14c7c2498609 inherit pub_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pub_methods_classccsds_1_1SecondaryHeaderAbstract"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classccsds_1_1SecondaryHeaderAbstract')"><img src="closed.png" alt="-"/>&#160;Public Member Functions inherited from <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html">ccsds::SecondaryHeaderAbstract</a></td></tr>
 <tr class="memitem:a4516ee5e3a526e7d921afd3ef335a63a inherit pub_methods_classccsds_1_1SecondaryHeaderAbstract" id="r_a4516ee5e3a526e7d921afd3ef335a63a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">virtual</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a4516ee5e3a526e7d921afd3ef335a63a">~SecondaryHeaderAbstract</a> ()=<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">default</a></td></tr>
@@ -157,9 +183,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a6a60e811fa70945c4ae9328fff2ec26e" id="r_a6a60e811fa70945c4ae9328fff2ec26e"><td class="memItemLeft" align="right" valign="top">std::uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a6a60e811fa70945c4ae9328fff2ec26e">tcSize</a> () <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a></td></tr>
 <tr class="separator:a6a60e811fa70945c4ae9328fff2ec26e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab2ad1ebad20790e51d5d5463f9767de2" id="r_ab2ad1ebad20790e51d5d5463f9767de2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab2ad1ebad20790e51d5d5463f9767de2">appendTcBody</a> (std::vector&lt; std::uint8_t &gt; &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>) <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a></td></tr>
+<tr class="memdesc:ab2ad1ebad20790e51d5d5463f9767de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append TC body; invalid identifier tailoring/value leaves bytes unchanged.  <br /></td></tr>
 <tr class="separator:ab2ad1ebad20790e51d5d5463f9767de2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa76673d04fc1f160cbb299f52d9f7549" id="r_aa76673d04fc1f160cbb299f52d9f7549"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#aa76673d04fc1f160cbb299f52d9f7549">parseTcBody</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::vector&lt; std::uint8_t &gt; &amp;data, std::size_t offset)</td></tr>
-<tr class="separator:aa76673d04fc1f160cbb299f52d9f7549"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae309b28f62c34dc5da963d9b9ff19bc4" id="r_ae309b28f62c34dc5da963d9b9ff19bc4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ae309b28f62c34dc5da963d9b9ff19bc4">parseTcBody</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::vector&lt; std::uint8_t &gt; &amp;data, std::size_t offset)</td></tr>
+<tr class="separator:ae309b28f62c34dc5da963d9b9ff19bc4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_methods_classccsds_1_1pus_1_1SecondaryHeader"><td colspan="2" onclick="javascript:toggleInherit('pro_methods_classccsds_1_1pus_1_1SecondaryHeader')"><img src="closed.png" alt="-"/>&#160;Protected Member Functions inherited from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html">ccsds::pus::SecondaryHeader</a></td></tr>
 <tr class="memitem:acf1fe6a251398031bd9490aec01e3b30 inherit pro_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_acf1fe6a251398031bd9490aec01e3b30"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#acf1fe6a251398031bd9490aec01e3b30">SecondaryHeader</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">spareOctets</a>=0U)</td></tr>
 <tr class="separator:acf1fe6a251398031bd9490aec01e3b30 inherit pro_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -190,15 +217,14 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:a9dfbdc378fbf382e85fcae2122a3e5b3 inherit pub_attribs_classccsds_1_1SecondaryHeaderAbstract" id="r_a9dfbdc378fbf382e85fcae2122a3e5b3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a9dfbdc378fbf382e85fcae2122a3e5b3">variableLength</a> {<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">false</a>}</td></tr>
 <tr class="separator:a9dfbdc378fbf382e85fcae2122a3e5b3 inherit pub_attribs_classccsds_1_1SecondaryHeaderAbstract"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td colspan="2" onclick="javascript:toggleInherit('pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader')"><img src="closed.png" alt="-"/>&#160;Static Protected Member Functions inherited from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html">ccsds::pus::SecondaryHeader</a></td></tr>
-<tr class="memitem:a21135c5b837d09e5bdbd9c871c90e4e3 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a21135c5b837d09e5bdbd9c871c90e4e3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">static</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a21135c5b837d09e5bdbd9c871c90e4e3">appendIdentifier</a> (std::vector&lt; std::uint8_t &gt; &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>, std::uint32_t value, std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">octets</a>)</td></tr>
-<tr class="separator:a21135c5b837d09e5bdbd9c871c90e4e3 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abdfca1c822b127fa48e654d731a13db3 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_abdfca1c822b127fa48e654d731a13db3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">static</a> std::uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#abdfca1c822b127fa48e654d731a13db3">readIdentifier</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::vector&lt; std::uint8_t &gt; &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>, std::size_t offset, std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">octets</a>)</td></tr>
-<tr class="separator:abdfca1c822b127fa48e654d731a13db3 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3b3fb97e0a3d8f1881640df84e6d8d62 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_a3b3fb97e0a3d8f1881640df84e6d8d62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">static</a> <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a3b3fb97e0a3d8f1881640df84e6d8d62">appendIdentifier</a> (std::vector&lt; std::uint8_t &gt; &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>, std::uint32_t value, std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">octets</a>)</td></tr>
+<tr class="memdesc:a3b3fb97e0a3d8f1881640df84e6d8d62 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append a representable PUS identifier via the C11 byte primitive.  <br /></td></tr>
+<tr class="separator:a3b3fb97e0a3d8f1881640df84e6d8d62 inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acc1725acef6bb8bb7821ab505752512b inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader" id="r_acc1725acef6bb8bb7821ab505752512b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">static</a> std::uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#acc1725acef6bb8bb7821ab505752512b">readIdentifier</a> (<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::vector&lt; std::uint8_t &gt; &amp;<a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>, std::size_t offset, std::uint8_t <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">octets</a>)</td></tr>
+<tr class="memdesc:acc1725acef6bb8bb7821ab505752512b inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a bounded PUS identifier via the C11 byte primitive.  <br /></td></tr>
+<tr class="separator:acc1725acef6bb8bb7821ab505752512b inherit pro_static_methods_classccsds_1_1pus_1_1SecondaryHeader"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00045">45</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab2ee7c558bb693d46363eac4d80cf84d" name="ab2ee7c558bb693d46363eac4d80cf84d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab2ee7c558bb693d46363eac4d80cf84d">&#9670;&#160;</a></span>TcSecondaryHeader()</h2>
 
@@ -257,18 +283,6 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00148">148</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  152</span>  : <a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#acf1fe6a251398031bd9490aec01e3b30">SecondaryHeader</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">spareOctets</a>), <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>(sourceIdOctets),</div>
-<div class="line"><span class="lineno">  153</span>    <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a93266eb5c70858f8c7c10f904dd94029">m_acknowledgementFlags</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">acknowledgementFlags</a>), <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceType</a>),</div>
-<div class="line"><span class="lineno">  154</span>    <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceSubtype</a>), <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">m_sourceId</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">sourceId</a>) {}</div>
-<div class="ttc" id="aclassccsds_1_1SecondaryHeaderAbstract_html_a1b520782a4b8edf28cd4f064538ff62f"><div class="ttname"><a href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">ccsds::SecondaryHeaderAbstract::deserialize</a></div><div class="ttdeci">virtual ResultBool deserialize(const std::vector&lt; std::uint8_t &gt; &amp;data)=0</div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_acf1fe6a251398031bd9490aec01e3b30"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#acf1fe6a251398031bd9490aec01e3b30">ccsds::pus::SecondaryHeader::SecondaryHeader</a></div><div class="ttdeci">SecondaryHeader(const std::uint8_t spareOctets=0U)</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00034">PusSecondaryHeaders.h:34</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a15b4326befb20fc5837115b1cc4fa6e8"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">ccsds::pus::TcSecondaryHeader::m_sourceIdOctets</a></div><div class="ttdeci">std::uint8_t m_sourceIdOctets</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00068">PusSecondaryHeaders.h:68</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a57dfa01b504a7d7ba6da52c987b9731e"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">ccsds::pus::TcSecondaryHeader::m_serviceSubtype</a></div><div class="ttdeci">std::uint8_t m_serviceSubtype</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00071">PusSecondaryHeaders.h:71</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a93266eb5c70858f8c7c10f904dd94029"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a93266eb5c70858f8c7c10f904dd94029">ccsds::pus::TcSecondaryHeader::m_acknowledgementFlags</a></div><div class="ttdeci">std::uint8_t m_acknowledgementFlags</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00069">PusSecondaryHeaders.h:69</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_ab42d3eb1b57d583f6bf0420168030af5"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">ccsds::pus::TcSecondaryHeader::m_sourceId</a></div><div class="ttdeci">std::uint32_t m_sourceId</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00072">PusSecondaryHeaders.h:72</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_ad00e564a78336a239b541bd02253bddd"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">ccsds::pus::TcSecondaryHeader::m_serviceType</a></div><div class="ttdeci">std::uint8_t m_serviceType</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00070">PusSecondaryHeaders.h:70</a></div></div>
-</div><!-- fragment -->
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
@@ -296,16 +310,36 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00213">213</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  213</span>                                                                               {</div>
-<div class="line"><span class="lineno">  214</span>  <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>.push_back(<a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a>);</div>
-<div class="line"><span class="lineno">  215</span>  <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>.push_back(<a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a>);</div>
-<div class="line"><span class="lineno">  216</span>  <a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#a21135c5b837d09e5bdbd9c871c90e4e3">appendIdentifier</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>, <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">m_sourceId</a>, <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>);</div>
-<div class="line"><span class="lineno">  217</span>  <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>.insert(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">bytes</a>.end(), <a class="code hl_variable" href="classccsds_1_1pus_1_1SecondaryHeader.html#a82b0cb60c40a1a0f9baa6dd3ede32987">m_secondaryHeaderSpareOctets</a>, 0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>);</div>
-<div class="line"><span class="lineno">  218</span>}</div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_a21135c5b837d09e5bdbd9c871c90e4e3"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#a21135c5b837d09e5bdbd9c871c90e4e3">ccsds::pus::SecondaryHeader::appendIdentifier</a></div><div class="ttdeci">static void appendIdentifier(std::vector&lt; std::uint8_t &gt; &amp;bytes, std::uint32_t value, std::uint8_t octets)</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00119">PusSecondaryHeaders.cpp:119</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_a82b0cb60c40a1a0f9baa6dd3ede32987"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#a82b0cb60c40a1a0f9baa6dd3ede32987">ccsds::pus::SecondaryHeader::m_secondaryHeaderSpareOctets</a></div><div class="ttdeci">std::uint8_t m_secondaryHeaderSpareOctets</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00042">PusSecondaryHeaders.h:42</a></div></div>
-</div><!-- fragment -->
+<p>Append TC body; invalid identifier tailoring/value leaves bytes unchanged. </p>
+<p>The legacy void signature is retained. Validate identifierFits first when the derived codec must explicitly report a failed append. </p>
+
+</div>
+</div>
+<a id="ad40bf7b1d9fb3910aaf08fc9b62f13a7" name="ad40bf7b1d9fb3910aaf08fc9b62f13a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad40bf7b1d9fb3910aaf08fc9b62f13a7">&#9670;&#160;</a></span>asTc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html">TcSecondaryHeader</a> * ccsds::pus::TcSecondaryHeader::asTc </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">final</span><span class="mlabel">virtual</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a47414ac8f22d6565590420ad11a8f6b2">ccsds::pus::SecondaryHeader</a>.</p>
+
 </div>
 </div>
 <a id="ad3fa8019e76f308c1eeb78ee561b811f" name="ad3fa8019e76f308c1eeb78ee561b811f"></a>
@@ -330,14 +364,6 @@ Additional Inherited Members</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00049">49</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   49</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a93266eb5c70858f8c7c10f904dd94029">m_acknowledgementFlags</a>; }</div>
-</div><!-- fragment --><div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader_ad3fa8019e76f308c1eeb78ee561b811f_icgraph.svg" width="572" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
 
 </div>
 </div>
@@ -368,10 +394,6 @@ Here is the caller graph for this function:</div>
 
 <p>Reimplemented from <a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#aa6aebd3402c64b849ff050c2aab136c2">ccsds::SecondaryHeaderAbstract</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00048">48</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   48</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a89f4a60b9c8e7ea623f6187b35a257de">Direction</a>; }</div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a89f4a60b9c8e7ea623f6187b35a257de"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a89f4a60b9c8e7ea623f6187b35a257de">ccsds::pus::TcSecondaryHeader::Direction</a></div><div class="ttdeci">static constexpr PacketDirection Direction</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8h_source.html#l00047">PusSecondaryHeaders.h:47</a></div></div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a0771c0b8ec3cc90d10a3e0c739394d8a" name="a0771c0b8ec3cc90d10a3e0c739394d8a"></a>
@@ -397,9 +419,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00051">51</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   51</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a>; }</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a51a406bfb2c04093f3be37a64e3ded98" name="a51a406bfb2c04093f3be37a64e3ded98"></a>
@@ -425,9 +444,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00050">50</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   50</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a>; }</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="ab3b9f85828ae43c572b9d7017f9fe309" name="ab3b9f85828ae43c572b9d7017f9fe309"></a>
@@ -453,9 +469,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00052">52</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   52</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">m_sourceId</a>; }</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="ae8afc619ff4ab0a6be56a172cf65492c" name="ae8afc619ff4ab0a6be56a172cf65492c"></a>
@@ -481,18 +494,10 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00053">53</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   53</span>{ <span class="keywordflow">return</span> <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>; }</div>
-</div><!-- fragment --><div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader_ae8afc619ff4ab0a6be56a172cf65492c_icgraph.svg" width="472" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
 </div>
 </div>
-<a id="a3b4b5131d3439c61859857236069eb88" name="a3b4b5131d3439c61859857236069eb88"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b4b5131d3439c61859857236069eb88">&#9670;&#160;</a></span>loadFromConfig()</h2>
+<a id="a5cb0c6c6ac9e65eacde155e02d4fb788" name="a5cb0c6c6ac9e65eacde155e02d4fb788"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5cb0c6c6ac9e65eacde155e02d4fb788">&#9670;&#160;</a></span>loadFromConfig()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -501,7 +506,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ccsds::ResultBool</a> ccsds::pus::TcSecondaryHeader::loadFromConfig </td>
+          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a> ccsds::pus::TcSecondaryHeader::loadFromConfig </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> <a class="el" href="classccsds_1_1Config.html">ccsds::Config</a> &amp;&#160;</td>
           <td class="paramname"><em>config</em></td><td>)</td>
@@ -515,61 +520,12 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Reimplemented from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#ad58034577a155cc39876860cd525705f">ccsds::pus::SecondaryHeader</a>.</p>
-
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00173">173</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  174</span>                               {</div>
-<div class="line"><span class="lineno">  175</span>  <a class="code hl_define" href="CCSDSResult_8h.html#abd6d95012d1c65577f532086f613234f">FORWARD_RESULT</a>(<a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#ad58034577a155cc39876860cd525705f">SecondaryHeader::loadFromConfig</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>));</div>
-<div class="line"><span class="lineno">  176</span> </div>
-<div class="line"><span class="lineno">  177</span>  <span class="keywordflow">if</span> (<a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#a815152d627367f030412dded5825dfa1">getRevision</a>() == <a class="code hl_enumvalue" href="namespaceccsds_1_1pus.html#a66bccaa171255540f9e548ea3417e443a7fc56270e7a70fa81a5935b72eacbe29">Revision::A</a>) {</div>
-<div class="line"><span class="lineno">  178</span>    std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>{};</div>
-<div class="line"><span class="lineno">  179</span>    <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">optionalUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_source_id_octets&quot;</span>, 4U, <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>));</div>
-<div class="line"><span class="lineno">  180</span>    <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(!<a class="code hl_function" href="namespaceccsds_1_1pus.html#a95f60fbaf0db5c7a94b44688400d1646">validIdentifierWidth</a>(<span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>)),</div>
-<div class="line"><span class="lineno">  181</span>                   <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a1db624e7970484c22eed07eeea7ace83">ErrorCode::CONFIG_FILE_ERROR</a>,</div>
-<div class="line"><span class="lineno">  182</span>                   <span class="stringliteral">&quot;Config: pus_source_id_octets must be 0, 1, 2, or 4.&quot;</span>);</div>
-<div class="line"><span class="lineno">  183</span>    <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a> = <span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>);</div>
-<div class="line"><span class="lineno">  184</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>.isKey(<span class="stringliteral">&quot;pus_source_id_octets&quot;</span>)) {</div>
-<div class="line"><span class="lineno">  185</span>    std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>{};</div>
-<div class="line"><span class="lineno">  186</span>    <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">requiredUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_source_id_octets&quot;</span>, 4U));</div>
-<div class="line"><span class="lineno">  187</span>    <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">width</a> != 2U, <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a1db624e7970484c22eed07eeea7ace83">ErrorCode::CONFIG_FILE_ERROR</a>,</div>
-<div class="line"><span class="lineno">  188</span>                   <span class="stringliteral">&quot;Config: PUS-C TC source ID is fixed at two octets.&quot;</span>);</div>
-<div class="line"><span class="lineno">  189</span>  }</div>
-<div class="line"><span class="lineno">  190</span> </div>
-<div class="line"><span class="lineno">  191</span>  std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceType</a>{};</div>
-<div class="line"><span class="lineno">  192</span>  std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceSubtype</a>{};</div>
-<div class="line"><span class="lineno">  193</span>  std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">acknowledgementFlags</a>{};</div>
-<div class="line"><span class="lineno">  194</span>  std::uint64_t <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">sourceId</a>{};</div>
-<div class="line"><span class="lineno">  195</span>  <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceType</a>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">requiredUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_service_type&quot;</span>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">UINT8_MAX</a>));</div>
-<div class="line"><span class="lineno">  196</span>  <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceSubtype</a>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">requiredUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_service_subtype&quot;</span>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">UINT8_MAX</a>));</div>
-<div class="line"><span class="lineno">  197</span>  <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">acknowledgementFlags</a>,</div>
-<div class="line"><span class="lineno">  198</span>            <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">requiredUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_acknowledgement_flags&quot;</span>, 0x0FU));</div>
-<div class="line"><span class="lineno">  199</span>  <a class="code hl_define" href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">sourceId</a>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">requiredUnsigned</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">config</a>, <span class="stringliteral">&quot;pus_source_id&quot;</span>, <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">UINT32_MAX</a>));</div>
-<div class="line"><span class="lineno">  200</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a> = <span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceType</a>);</div>
-<div class="line"><span class="lineno">  201</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a> = <span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">serviceSubtype</a>);</div>
-<div class="line"><span class="lineno">  202</span>  <a class="code hl_define" href="CCSDSResult_8h.html#abd6d95012d1c65577f532086f613234f">FORWARD_RESULT</a>(<a class="code hl_function" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a7ec7194f3fa769092a08cfd2e66d0403">setAcknowledgementFlags</a>(<span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">acknowledgementFlags</a>)));</div>
-<div class="line"><span class="lineno">  203</span>  <a class="code hl_define" href="CCSDSResult_8h.html#abd6d95012d1c65577f532086f613234f">FORWARD_RESULT</a>(<a class="code hl_function" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a44d35bb09f5aa0830bbcb63a095279b4">setSourceId</a>(<span class="keyword">static_cast&lt;</span>std::uint32_t<span class="keyword">&gt;</span>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">sourceId</a>)));</div>
-<div class="line"><span class="lineno">  204</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  205</span>}</div>
-<div class="ttc" id="aCCSDSResult_8h_html_a2dbef8b65051930c2ac6f12be962ee9e"><div class="ttname"><a href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a></div><div class="ttdeci">#define RET_IF_ERR_MSG(condition, errorCode, message)</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00089">CCSDSResult.h:89</a></div></div>
-<div class="ttc" id="aCCSDSResult_8h_html_abd6d95012d1c65577f532086f613234f"><div class="ttname"><a href="CCSDSResult_8h.html#abd6d95012d1c65577f532086f613234f">FORWARD_RESULT</a></div><div class="ttdeci">#define FORWARD_RESULT(result)</div><div class="ttdoc">Propagates only the Error so the caller may return a different Result&lt;T&gt;.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00129">CCSDSResult.h:129</a></div></div>
-<div class="ttc" id="aCCSDSResult_8h_html_ac05d018e9e1b63588289c6b033246e4b"><div class="ttname"><a href="CCSDSResult_8h.html#ac05d018e9e1b63588289c6b033246e4b">ASSIGN_CP</a></div><div class="ttdeci">#define ASSIGN_CP(var, result)</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00103">CCSDSResult.h:103</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_a815152d627367f030412dded5825dfa1"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#a815152d627367f030412dded5825dfa1">ccsds::pus::SecondaryHeader::getRevision</a></div><div class="ttdeci">virtual Revision getRevision() const noexcept=0</div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_ad58034577a155cc39876860cd525705f"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#ad58034577a155cc39876860cd525705f">ccsds::pus::SecondaryHeader::loadFromConfig</a></div><div class="ttdeci">ResultBool loadFromConfig(const ccsds::Config &amp;config) override</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00097">PusSecondaryHeaders.cpp:97</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a44d35bb09f5aa0830bbcb63a095279b4"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a44d35bb09f5aa0830bbcb63a095279b4">ccsds::pus::TcSecondaryHeader::setSourceId</a></div><div class="ttdeci">ResultBool setSourceId(std::uint32_t value)</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00164">PusSecondaryHeaders.cpp:164</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a7ec7194f3fa769092a08cfd2e66d0403"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a7ec7194f3fa769092a08cfd2e66d0403">ccsds::pus::TcSecondaryHeader::setAcknowledgementFlags</a></div><div class="ttdeci">ResultBool setAcknowledgementFlags(std::uint8_t flags)</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00156">PusSecondaryHeaders.cpp:156</a></div></div>
-<div class="ttc" id="anamespaceccsds_1_1pus_html_a66bccaa171255540f9e548ea3417e443a7fc56270e7a70fa81a5935b72eacbe29"><div class="ttname"><a href="namespaceccsds_1_1pus.html#a66bccaa171255540f9e548ea3417e443a7fc56270e7a70fa81a5935b72eacbe29">ccsds::pus::Revision::A</a></div><div class="ttdeci">@ A</div></div>
-<div class="ttc" id="anamespaceccsds_1_1pus_html_a95f60fbaf0db5c7a94b44688400d1646"><div class="ttname"><a href="namespaceccsds_1_1pus.html#a95f60fbaf0db5c7a94b44688400d1646">ccsds::pus::validIdentifierWidth</a></div><div class="ttdeci">bool validIdentifierWidth(const std::uint8_t width) noexcept</div><div class="ttdef"><b>Definition</b> <a href="PusTailoring_8h_source.html#l00069">PusTailoring.h:69</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240a1db624e7970484c22eed07eeea7ace83"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a1db624e7970484c22eed07eeea7ace83">ccsds::CONFIG_FILE_ERROR</a></div><div class="ttdeci">@ CONFIG_FILE_ERROR</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00036">CCSDSResult.h:35</a></div></div>
-</div><!-- fragment --><div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader_a3b4b5131d3439c61859857236069eb88_cgraph.svg" width="100%" height="437"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
+<p>Reimplemented from <a class="el" href="classccsds_1_1pus_1_1SecondaryHeader.html#a36edb13d207c8537f9a6f25e91a8463f">ccsds::pus::SecondaryHeader</a>.</p>
 
 </div>
 </div>
-<a id="aa76673d04fc1f160cbb299f52d9f7549" name="aa76673d04fc1f160cbb299f52d9f7549"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa76673d04fc1f160cbb299f52d9f7549">&#9670;&#160;</a></span>parseTcBody()</h2>
+<a id="ae309b28f62c34dc5da963d9b9ff19bc4" name="ae309b28f62c34dc5da963d9b9ff19bc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae309b28f62c34dc5da963d9b9ff19bc4">&#9670;&#160;</a></span>parseTcBody()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -578,7 +534,7 @@ Here is the call graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ccsds::ResultBool</a> ccsds::pus::TcSecondaryHeader::parseTcBody </td>
+          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a> ccsds::pus::TcSecondaryHeader::parseTcBody </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">const</a> std::vector&lt; std::uint8_t &gt; &amp;&#160;</td>
           <td class="paramname"><em>data</em>, </td>
@@ -602,33 +558,16 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00220">220</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  221</span>                                                               {</div>
-<div class="line"><span class="lineno">  222</span>  <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(data.size() != <a class="code hl_function" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a6a60e811fa70945c4ae9328fff2ec26e">tcSize</a>(), <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31">ErrorCode::INVALID_SECONDARY_HEADER_DATA</a>,</div>
-<div class="line"><span class="lineno">  223</span>                 <span class="stringliteral">&quot;PUS TC secondary-header size does not match its tailoring.&quot;</span>);</div>
-<div class="line"><span class="lineno">  224</span>  <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(!<a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#a6fcb09fcf5ee2c12fe0e32456213fabf">trailingSpareIsZero</a>(data), <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31">ErrorCode::INVALID_SECONDARY_HEADER_DATA</a>,</div>
-<div class="line"><span class="lineno">  225</span>                 <span class="stringliteral">&quot;PUS TC secondary-header spare octets must be zero.&quot;</span>);</div>
-<div class="line"><span class="lineno">  226</span>  <span class="keyword">const</span> <span class="keyword">auto</span> <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">source</a> = <a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#abdfca1c822b127fa48e654d731a13db3">readIdentifier</a>(data, offset + 2U, <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>);</div>
-<div class="line"><span class="lineno">  227</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a> = data[offset];</div>
-<div class="line"><span class="lineno">  228</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a> = data[offset + 1U];</div>
-<div class="line"><span class="lineno">  229</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">m_sourceId</a> = <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">source</a>;</div>
-<div class="line"><span class="lineno">  230</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  231</span>}</div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_a6fcb09fcf5ee2c12fe0e32456213fabf"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#a6fcb09fcf5ee2c12fe0e32456213fabf">ccsds::pus::SecondaryHeader::trailingSpareIsZero</a></div><div class="ttdeci">bool trailingSpareIsZero(const std::vector&lt; std::uint8_t &gt; &amp;bytes) const</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00138">PusSecondaryHeaders.cpp:138</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_abdfca1c822b127fa48e654d731a13db3"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#abdfca1c822b127fa48e654d731a13db3">ccsds::pus::SecondaryHeader::readIdentifier</a></div><div class="ttdeci">static std::uint32_t readIdentifier(const std::vector&lt; std::uint8_t &gt; &amp;bytes, std::size_t offset, std::uint8_t octets)</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00128">PusSecondaryHeaders.cpp:128</a></div></div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1TcSecondaryHeader_html_a6a60e811fa70945c4ae9328fff2ec26e"><div class="ttname"><a href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a6a60e811fa70945c4ae9328fff2ec26e">ccsds::pus::TcSecondaryHeader::tcSize</a></div><div class="ttdeci">std::uint16_t tcSize() const</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00208">PusSecondaryHeaders.cpp:208</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31">ccsds::INVALID_SECONDARY_HEADER_DATA</a></div><div class="ttdeci">@ INVALID_SECONDARY_HEADER_DATA</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00027">CCSDSResult.h:27</a></div></div>
-</div><!-- fragment -->
 </div>
 </div>
-<a id="a7ec7194f3fa769092a08cfd2e66d0403" name="a7ec7194f3fa769092a08cfd2e66d0403"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ec7194f3fa769092a08cfd2e66d0403">&#9670;&#160;</a></span>setAcknowledgementFlags()</h2>
+<a id="a67835daf5109420cf46ebc52aaba971e" name="a67835daf5109420cf46ebc52aaba971e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a67835daf5109420cf46ebc52aaba971e">&#9670;&#160;</a></span>setAcknowledgementFlags()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ccsds::ResultBool</a> ccsds::pus::TcSecondaryHeader::setAcknowledgementFlags </td>
+          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a> ccsds::pus::TcSecondaryHeader::setAcknowledgementFlags </td>
           <td>(</td>
           <td class="paramtype">std::uint8_t&#160;</td>
           <td class="paramname"><em>flags</em></td><td>)</td>
@@ -637,14 +576,6 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00156">156</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  157</span>                            {</div>
-<div class="line"><span class="lineno">  158</span>  <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">flags</a> &gt; 0x0FU, <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31">ErrorCode::INVALID_SECONDARY_HEADER_DATA</a>,</div>
-<div class="line"><span class="lineno">  159</span>                 <span class="stringliteral">&quot;PUS acknowledgement flags exceed four bits.&quot;</span>);</div>
-<div class="line"><span class="lineno">  160</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a93266eb5c70858f8c7c10f904dd94029">m_acknowledgementFlags</a> = <a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">flags</a>;</div>
-<div class="line"><span class="lineno">  161</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  162</span>}</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a2879223fd9b6c48444044172168f672b" name="a2879223fd9b6c48444044172168f672b"></a>
@@ -671,9 +602,6 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00056">56</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   56</span>{ <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a57dfa01b504a7d7ba6da52c987b9731e">m_serviceSubtype</a> = value; }</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a5685b553f116128f38936b7e62152d0c" name="a5685b553f116128f38936b7e62152d0c"></a>
@@ -700,19 +628,16 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00055">55</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   55</span>{ <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ad00e564a78336a239b541bd02253bddd">m_serviceType</a> = value; }</div>
-</div><!-- fragment -->
 </div>
 </div>
-<a id="a44d35bb09f5aa0830bbcb63a095279b4" name="a44d35bb09f5aa0830bbcb63a095279b4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44d35bb09f5aa0830bbcb63a095279b4">&#9670;&#160;</a></span>setSourceId()</h2>
+<a id="a9ce1ff4408e0c33fd35d4c7b5650e4b5" name="a9ce1ff4408e0c33fd35d4c7b5650e4b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ce1ff4408e0c33fd35d4c7b5650e4b5">&#9670;&#160;</a></span>setSourceId()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ccsds::ResultBool</a> ccsds::pus::TcSecondaryHeader::setSourceId </td>
+          <td class="memname"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a> ccsds::pus::TcSecondaryHeader::setSourceId </td>
           <td>(</td>
           <td class="paramtype">std::uint32_t&#160;</td>
           <td class="paramname"><em>value</em></td><td>)</td>
@@ -721,16 +646,6 @@ Here is the call graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00164">164</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  164</span>                                                                              {</div>
-<div class="line"><span class="lineno">  165</span>  <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(!<a class="code hl_function" href="classccsds_1_1pus_1_1SecondaryHeader.html#a8621fe130b952507a3839956fb76e675">identifierFits</a>(value, <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a>),</div>
-<div class="line"><span class="lineno">  166</span>                 <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a3e84f64d2509508ec3b70dfc37894e31">ErrorCode::INVALID_SECONDARY_HEADER_DATA</a>,</div>
-<div class="line"><span class="lineno">  167</span>                 <span class="stringliteral">&quot;PUS source ID does not fit the configured width.&quot;</span>);</div>
-<div class="line"><span class="lineno">  168</span>  <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#ab42d3eb1b57d583f6bf0420168030af5">m_sourceId</a> = value;</div>
-<div class="line"><span class="lineno">  169</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  170</span>}</div>
-<div class="ttc" id="aclassccsds_1_1pus_1_1SecondaryHeader_html_a8621fe130b952507a3839956fb76e675"><div class="ttname"><a href="classccsds_1_1pus_1_1SecondaryHeader.html#a8621fe130b952507a3839956fb76e675">ccsds::pus::SecondaryHeader::identifierFits</a></div><div class="ttdeci">bool identifierFits(std::uint32_t value, std::uint8_t octets) const</div><div class="ttdef"><b>Definition</b> <a href="PusSecondaryHeaders_8cpp_source.html#l00112">PusSecondaryHeaders.cpp:112</a></div></div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a6a60e811fa70945c4ae9328fff2ec26e" name="a6a60e811fa70945c4ae9328fff2ec26e"></a>
@@ -756,17 +671,6 @@ Here is the call graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8cpp_source.html#l00208">208</a> of file <a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  208</span>                                                    {</div>
-<div class="line"><span class="lineno">  209</span>  <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>std::uint16_t<span class="keyword">&gt;</span>(3U + <a class="code hl_variable" href="classccsds_1_1pus_1_1TcSecondaryHeader.html#a15b4326befb20fc5837115b1cc4fa6e8">m_sourceIdOctets</a></div>
-<div class="line"><span class="lineno">  210</span>                                    + <a class="code hl_variable" href="classccsds_1_1pus_1_1SecondaryHeader.html#a82b0cb60c40a1a0f9baa6dd3ede32987">m_secondaryHeaderSpareOctets</a>);</div>
-<div class="line"><span class="lineno">  211</span>}</div>
-</div><!-- fragment --><div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classccsds_1_1pus_1_1TcSecondaryHeader_a6a60e811fa70945c4ae9328fff2ec26e_icgraph.svg" width="426" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
@@ -790,8 +694,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00047">47</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-
 </div>
 </div>
 <a id="a93266eb5c70858f8c7c10f904dd94029" name="a93266eb5c70858f8c7c10f904dd94029"></a>
@@ -814,9 +716,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00069">69</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   69</span>{0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a57dfa01b504a7d7ba6da52c987b9731e" name="a57dfa01b504a7d7ba6da52c987b9731e"></a>
@@ -839,9 +738,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00071">71</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   71</span>{0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="ad00e564a78336a239b541bd02253bddd" name="ad00e564a78336a239b541bd02253bddd"></a>
@@ -864,9 +760,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00070">70</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   70</span>{0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="ab42d3eb1b57d583f6bf0420168030af5" name="ab42d3eb1b57d583f6bf0420168030af5"></a>
@@ -889,9 +782,6 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00072">72</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   72</span>{0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a15b4326befb20fc5837115b1cc4fa6e8" name="a15b4326befb20fc5837115b1cc4fa6e8"></a>
@@ -914,19 +804,19 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusSecondaryHeaders_8h_source.html#l00068">68</a> of file <a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   68</span>{0<a class="code hl_function" href="classccsds_1_1SecondaryHeaderAbstract.html#a1b520782a4b8edf28cd4f064538ff62f">U</a>};</div>
-</div><!-- fragment -->
 </div>
 </div>
-<hr/>The documentation for this class was generated from the following files:<ul>
+<hr/>The documentation for this class was generated from the following file:<ul>
 <li>inc/<a class="el" href="PusSecondaryHeaders_8h_source.html">PusSecondaryHeaders.h</a></li>
-<li>src/<a class="el" href="PusSecondaryHeaders_8cpp_source.html">PusSecondaryHeaders.cpp</a></li>
 </ul>
 </div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="namespaceccsds.html">ccsds</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus.html">pus</a></li><li class="navelem"><a class="el" href="classccsds_1_1pus_1_1TcSecondaryHeader.html">TcSecondaryHeader</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

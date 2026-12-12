@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -47,6 +51,23 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('classccsds_1_1Validator.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -68,11 +89,6 @@ $(function() {
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="namespaceccsds.html">ccsds</a></li><li class="navelem"><a class="el" href="classccsds_1_1Validator.html">Validator</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="headertitle"><div class="title">ccsds::Validator Member List</div></div>
 </div><!--header-->
@@ -80,26 +96,22 @@ $(function() {
 
 <p>This is the complete list of members for <a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a>, including all inherited members.</p>
 <table class="directory">
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a7a92fac0f9574cd4cfe0442644be2e89">acceptSequence</a>(const Header &amp;header) noexcept</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a28f0372a784fe6f15b0a4c0a642012cc">clear</a>()</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a72c452f8e272c0f76d719a6539e1843f">configure</a>(bool validatePacketCoherence, bool validateSequenceCount, bool validateAgainstTemplate)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#af620e10937526421083fe61a944c5a17">getReport</a>() const noexcept</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a7b115eae247dc99a2e9c897900b1701b">m_report</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a7cacb31bc3a2b17a461e7a164099e221">m_sequenceState</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a53e22a64bc8879fdff4fc9126fe50614">m_templatePacket</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a132e967693b5d860194acd22b4b21840">m_validateAgainstTemplate</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a758c680af8750ecc7416fbc3ba587b3c">m_validatePacketCoherence</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a62d9cc52b9913ff0767c2fce716d46af">m_validateSequenceCount</a></td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">private</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#ad60527e8d37a9309785838b5b9d92201">setCheck</a>(ValidationCode code, bool passed) noexcept</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span><span class="mlabel">private</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a28f0372a784fe6f15b0a4c0a642012cc">clear</a>()</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a72c452f8e272c0f76d719a6539e1843f">configure</a>(bool validatePacketCoherence, bool validateSequenceCount, bool validateAgainstTemplate)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#af620e10937526421083fe61a944c5a17">getReport</a>() const noexcept</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a789b1c07803e84da44ed2830f33a3620">setTemplatePacket</a>(const Packet &amp;templatePacket)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#acf8ff508437a8472f83313e023a4f799">validate</a>(const Packet &amp;packet)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#af92183f218cd68cdce1a600a8920b122">Validator</a>()=default</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a7b0c55c12671c643f571d63f70f7ff2b">Validator</a>(const Packet &amp;templatePacket)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span><span class="mlabel">explicit</span></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a0f30a9dc31aacec6fcab8f496fe2c1f2">~Validator</a>()=default</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#ad8078d60111ed7c4fa2b5eb76df59d8b">validate</a>(const Packet &amp;packet)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a568048c170f966eb791d6f3812b9416e">validateStateless</a>(const Packet &amp;packet) const</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#af92183f218cd68cdce1a600a8920b122">Validator</a>()=default</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a7b0c55c12671c643f571d63f70f7ff2b">Validator</a>(const Packet &amp;templatePacket)</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"><span class="mlabel">inline</span><span class="mlabel">explicit</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classccsds_1_1Validator.html#a0f30a9dc31aacec6fcab8f496fe2c1f2">~Validator</a>()=default</td><td class="entry"><a class="el" href="classccsds_1_1Validator.html">ccsds::Validator</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

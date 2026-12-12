@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -47,6 +51,23 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('CCSDSResult_8h.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -68,11 +89,6 @@ $(function() {
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
@@ -173,8 +189,6 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Defines non-throwing result/error types and propagation helpers used by CCSDSPack. </p>
-
-<p class="definition">Definition in file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a8baa7ae334e4ab2a33b6bf5d22776d3c" name="a8baa7ae334e4ab2a33b6bf5d22776d3c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8baa7ae334e4ab2a33b6bf5d22776d3c">&#9670;&#160;</a></span>ASSERT_SUCCESS</h2>
@@ -195,12 +209,6 @@ Functions</h2></td></tr>
 <div class="line">    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
 <div class="line">    if (!_res.has_value()) return;             \</div>
 <div class="line">} while (0)</div>
-</div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00120">120</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  121</span>   {                                           \</div>
-<div class="line"><span class="lineno">  122</span>    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
-<div class="line"><span class="lineno">  123</span>    if (!_res.has_value()) return;             \</div>
-<div class="line"><span class="lineno">  124</span>} while (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -235,13 +243,6 @@ Functions</h2></td></tr>
 <div class="line">    var = _res.value();                        \</div>
 <div class="line">} <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00103">103</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  104</span>   {                                           \</div>
-<div class="line"><span class="lineno">  105</span>    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
-<div class="line"><span class="lineno">  106</span>    if (!_res) <span class="keywordflow">return</span> _res.error();            \</div>
-<div class="line"><span class="lineno">  107</span>    var = _res.value();                        \</div>
-<div class="line"><span class="lineno">  108</span>} <span class="keywordflow">while</span> (0)</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a71690321b9fcdd733b7a50ad1263f772" name="a71690321b9fcdd733b7a50ad1263f772"></a>
@@ -274,13 +275,6 @@ Functions</h2></td></tr>
 <div class="line">    if (!_res) <span class="keywordflow">return</span> _res.error();            \</div>
 <div class="line">    var = std::move(_res.value());             \</div>
 <div class="line">} <span class="keywordflow">while</span> (0)</div>
-</div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00096">96</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   97</span>   {                                           \</div>
-<div class="line"><span class="lineno">   98</span>    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
-<div class="line"><span class="lineno">   99</span>    if (!_res) <span class="keywordflow">return</span> _res.error();            \</div>
-<div class="line"><span class="lineno">  100</span>    var = std::move(_res.value());             \</div>
-<div class="line"><span class="lineno">  101</span>} <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -318,16 +312,6 @@ Functions</h2></td></tr>
 <div class="line">    }                                          \</div>
 <div class="line">} <span class="keywordflow">while</span> (0)</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00110">110</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  111</span>   {                                           \</div>
-<div class="line"><span class="lineno">  112</span>    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
-<div class="line"><span class="lineno">  113</span>    if (!_res) {                               \</div>
-<div class="line"><span class="lineno">  114</span>        printf(<span class="stringliteral">&quot;[ Error ]: Code [%u]: %s\n&quot;</span>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">unsigned</span><span class="keyword">&gt;</span>(_res.error().code()), _res.error().message().c_str()); \</div>
-<div class="line"><span class="lineno">  115</span>    } <span class="keywordflow">else</span> {                                   \</div>
-<div class="line"><span class="lineno">  116</span>        var = std::move(_res.value());         \</div>
-<div class="line"><span class="lineno">  117</span>    }                                          \</div>
-<div class="line"><span class="lineno">  118</span>} <span class="keywordflow">while</span> (0)</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="abd6d95012d1c65577f532086f613234f" name="abd6d95012d1c65577f532086f613234f"></a>
@@ -352,12 +336,6 @@ Functions</h2></td></tr>
 </div><!-- fragment -->
 <p>Propagates only the Error so the caller may return a different Result&lt;T&gt;. </p>
 
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00129">129</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  130</span>   {                                           \</div>
-<div class="line"><span class="lineno">  131</span>    <span class="keyword">auto</span>&amp;&amp; _res = (result);                    \</div>
-<div class="line"><span class="lineno">  132</span>    if (!_res.has_value()) return _res.error();\</div>
-<div class="line"><span class="lineno">  133</span>} while (0)</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a2dbef8b65051930c2ac6f12be962ee9e" name="a2dbef8b65051930c2ac6f12be962ee9e"></a>
@@ -396,14 +374,7 @@ Functions</h2></td></tr>
 <div class="line">        <span class="keywordflow">return</span> <a class="code hl_class" href="classccsds_1_1Error.html">ccsds::Error</a>{errorCode,message};          \</div>
 <div class="line">    }                                                    \</div>
 <div class="line">} <span class="keywordflow">while</span> (0)</div>
-<div class="ttc" id="aclassccsds_1_1Error_html"><div class="ttname"><a href="classccsds_1_1Error.html">ccsds::Error</a></div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00058">CCSDSResult.h:58</a></div></div>
-</div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00089">89</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   90</span>   {                                                     \</div>
-<div class="line"><span class="lineno">   91</span>    if (condition) {                                     \</div>
-<div class="line"><span class="lineno">   92</span>        <span class="keywordflow">return</span> <a class="code hl_class" href="classccsds_1_1Error.html">ccsds::Error</a>{errorCode,message};          \</div>
-<div class="line"><span class="lineno">   93</span>    }                                                    \</div>
-<div class="line"><span class="lineno">   94</span>} <span class="keywordflow">while</span> (0)</div>
+<div class="ttc" id="aclassccsds_1_1Error_html"><div class="ttname"><a href="classccsds_1_1Error.html">ccsds::Error</a></div><div class="ttdef"><b>Definition</b> CCSDSResult.h:58</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -433,15 +404,16 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="CCSDSResult_8h_source.html#l00086">86</a> of file <a class="el" href="CCSDSResult_8h_source.html">CCSDSResult.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   87</span>   { <span class="keywordflow">if</span> (condition) <span class="keywordflow">return</span> errorCode; } <span class="keywordflow">while</span> (0)</div>
-</div><!-- fragment -->
 </div>
 </div>
 </div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li><li class="navelem"><a class="el" href="CCSDSResult_8h.html">CCSDSResult.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

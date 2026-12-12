@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -52,6 +56,23 @@ $(function() {
 $(document).ready(function() { init_codefold(0); });
 /* @license-end */
 </script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('CCSDSConfig_8h_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -73,11 +94,6 @@ $(document).ready(function() { init_codefold(0); });
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="headertitle"><div class="title">CCSDSConfig.h</div></div>
 </div><!--header-->
@@ -103,13 +119,13 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="classccsds_1_1Config.html#a5be9f0e85805011421971ef401347261">   35</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="classccsds_1_1Config.html#a5be9f0e85805011421971ef401347261">ConfigValue</a> = std::variant&lt;std::string, int, std::uint64_t, float, bool,</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>                                     std::vector&lt;std::uint8_t&gt;&gt;;</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <a class="code hl_class" href="classccsds_1_1Result.html">ResultBool</a> <a class="code hl_function" href="classccsds_1_1Config.html#a6f3e475a7201bee9da581cff8a28b22d">load</a>(<span class="keyword">const</span> std::string &amp;filename);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classccsds_1_1Config.html#adc22e51942ab5eca43982f06efbb091e">   43</a></span>    <a class="code hl_class" href="classccsds_1_1Result.html">ResultBool</a> <a class="code hl_function" href="classccsds_1_1Config.html#adc22e51942ab5eca43982f06efbb091e">load</a>(<span class="keyword">const</span> std::string &amp;filename);</div>
 <div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keyword">template</span>&lt;<span class="keyword">typename</span> T&gt;</div>
 <div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classccsds_1_1Config.html#a3a968cd67b38c53fd04bf9c0a982d591">   52</a></span>    <a class="code hl_class" href="classccsds_1_1Result.html">Result&lt;T&gt;</a> <a class="code hl_function" href="classccsds_1_1Config.html#a3a968cd67b38c53fd04bf9c0a982d591">get</a>(<span class="keyword">const</span> std::string&amp; key)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>      <span class="keyword">auto</span> it = <a class="code hl_variable" href="classccsds_1_1Config.html#a9410e53096d27f8a18177a00cd24285d">values</a>.find(key);</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>      <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(it == <a class="code hl_variable" href="classccsds_1_1Config.html#a9410e53096d27f8a18177a00cd24285d">values</a>.end(), <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a">ErrorCode::NO_DATA</a>,</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>      <span class="keyword">auto</span> it = values.find(key);</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>      <a class="code hl_define" href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a>(it == values.end(), <a class="code hl_enumvalue" href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a">ErrorCode::NO_DATA</a>,</div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>                     <span class="stringliteral">&quot;Config: No data found for key: &quot;</span> + key);</div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>      <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span>* p = std::get_if&lt;T&gt;(&amp;it-&gt;second)) {</div>
@@ -120,38 +136,39 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    }</div>
 </div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classccsds_1_1Config.html#a4792083d6a109cb5dcc20badf69821a3">isKey</a>(<span class="keyword">const</span> std::string&amp; key) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno"><a class="line" href="classccsds_1_1Config.html#a4792083d6a109cb5dcc20badf69821a3">   69</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classccsds_1_1Config.html#a4792083d6a109cb5dcc20badf69821a3">isKey</a>(<span class="keyword">const</span> std::string&amp; key) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno"><a class="line" href="classccsds_1_1Config.html#a9410e53096d27f8a18177a00cd24285d">   72</a></span>    std::unordered_map&lt;std::string, ConfigValue&gt; <a class="code hl_variable" href="classccsds_1_1Config.html#a9410e53096d27f8a18177a00cd24285d">values</a>; </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    std::unordered_map&lt;std::string, ConfigValue&gt; values; </div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keyword">static</span> std::tuple&lt;std::string, std::string, std::string&gt; <a class="code hl_function" href="classccsds_1_1Config.html#af7969d823ea03ca0fa75da721f91f327">parseLine</a>(<span class="keyword">const</span> std::string&amp; line);</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    <span class="keyword">static</span> std::tuple&lt;std::string, std::string, std::string&gt; parseLine(<span class="keyword">const</span> std::string&amp; line);</div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keyword">static</span> <a class="code hl_class" href="classccsds_1_1Result.html">ResultBuffer</a> <a class="code hl_function" href="classccsds_1_1Config.html#adad989efb9684e77cdac68eded30e2b5">parseBytes</a>(<span class="keyword">const</span> std::string &amp;valueStr);</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keyword">static</span> <a class="code hl_class" href="classccsds_1_1Result.html">ResultBuffer</a> parseBytes(<span class="keyword">const</span> std::string &amp;valueStr);</div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  };</div>
 </div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>} <span class="comment">// namespace ccsds</span></div>
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#endif </span><span class="comment">// CCSDS_CONFIG_H</span></div>
 <div class="ttc" id="aCCSDSResult_8h_html"><div class="ttname"><a href="CCSDSResult_8h.html">CCSDSResult.h</a></div><div class="ttdoc">Defines non-throwing result/error types and propagation helpers used by CCSDSPack.</div></div>
-<div class="ttc" id="aCCSDSResult_8h_html_a2dbef8b65051930c2ac6f12be962ee9e"><div class="ttname"><a href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a></div><div class="ttdeci">#define RET_IF_ERR_MSG(condition, errorCode, message)</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00089">CCSDSResult.h:89</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html"><div class="ttname"><a href="classccsds_1_1Config.html">ccsds::Config</a></div><div class="ttdoc">Parses and stores typed values from the CCSDSPack configuration format.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8h_source.html#l00032">CCSDSConfig.h:32</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_a3a968cd67b38c53fd04bf9c0a982d591"><div class="ttname"><a href="classccsds_1_1Config.html#a3a968cd67b38c53fd04bf9c0a982d591">ccsds::Config::get</a></div><div class="ttdeci">Result&lt; T &gt; get(const std::string &amp;key) const</div><div class="ttdoc">Retrieves a value by exact key and requested type.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8h_source.html#l00052">CCSDSConfig.h:52</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_a4792083d6a109cb5dcc20badf69821a3"><div class="ttname"><a href="classccsds_1_1Config.html#a4792083d6a109cb5dcc20badf69821a3">ccsds::Config::isKey</a></div><div class="ttdeci">bool isKey(const std::string &amp;key) const</div><div class="ttdoc">Tests whether a key exists, regardless of its stored type.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8cpp_source.html#l00094">CCSDSConfig.cpp:94</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_a5be9f0e85805011421971ef401347261"><div class="ttname"><a href="classccsds_1_1Config.html#a5be9f0e85805011421971ef401347261">ccsds::Config::ConfigValue</a></div><div class="ttdeci">std::variant&lt; std::string, int, std::uint64_t, float, bool, std::vector&lt; std::uint8_t &gt; &gt; ConfigValue</div><div class="ttdoc">Variant containing every value type supported by the parser.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8h_source.html#l00035">CCSDSConfig.h:36</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_a6f3e475a7201bee9da581cff8a28b22d"><div class="ttname"><a href="classccsds_1_1Config.html#a6f3e475a7201bee9da581cff8a28b22d">ccsds::Config::load</a></div><div class="ttdeci">ResultBool load(const std::string &amp;filename)</div><div class="ttdoc">Loads and replaces configuration values from a file.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8cpp_source.html#l00018">CCSDSConfig.cpp:18</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_a9410e53096d27f8a18177a00cd24285d"><div class="ttname"><a href="classccsds_1_1Config.html#a9410e53096d27f8a18177a00cd24285d">ccsds::Config::values</a></div><div class="ttdeci">std::unordered_map&lt; std::string, ConfigValue &gt; values</div><div class="ttdoc">Parsed values indexed by key.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8h_source.html#l00072">CCSDSConfig.h:72</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_adad989efb9684e77cdac68eded30e2b5"><div class="ttname"><a href="classccsds_1_1Config.html#adad989efb9684e77cdac68eded30e2b5">ccsds::Config::parseBytes</a></div><div class="ttdeci">static ResultBuffer parseBytes(const std::string &amp;valueStr)</div><div class="ttdoc">Parses a bracketed comma-separated byte vector.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8cpp_source.html#l00119">CCSDSConfig.cpp:119</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Config_html_af7969d823ea03ca0fa75da721f91f327"><div class="ttname"><a href="classccsds_1_1Config.html#af7969d823ea03ca0fa75da721f91f327">ccsds::Config::parseLine</a></div><div class="ttdeci">static std::tuple&lt; std::string, std::string, std::string &gt; parseLine(const std::string &amp;line)</div><div class="ttdoc">Splits one configuration line into key, type, and raw value fields.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSConfig_8cpp_source.html#l00101">CCSDSConfig.cpp:101</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Error_html"><div class="ttname"><a href="classccsds_1_1Error.html">ccsds::Error</a></div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00058">CCSDSResult.h:58</a></div></div>
-<div class="ttc" id="aclassccsds_1_1Result_html"><div class="ttname"><a href="classccsds_1_1Result.html">ccsds::Result</a></div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00070">CCSDSResult.h:70</a></div></div>
-<div class="ttc" id="anamespaceccsds_html"><div class="ttname"><a href="namespaceccsds.html">ccsds</a></div><div class="ttdef"><b>Definition</b> <a href="CCSDSBuffer_8h_source.html#l00027">CCSDSBuffer.h:27</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240a7af61afcea5424b9ead9e904a4ce0509"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a7af61afcea5424b9ead9e904a4ce0509">ccsds::INVALID_DATA</a></div><div class="ttdeci">@ INVALID_DATA</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00025">CCSDSResult.h:25</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a">ccsds::NO_DATA</a></div><div class="ttdeci">@ NO_DATA</div><div class="ttdef"><b>Definition</b> <a href="CCSDSResult_8h_source.html#l00024">CCSDSResult.h:24</a></div></div>
+<div class="ttc" id="aCCSDSResult_8h_html_a2dbef8b65051930c2ac6f12be962ee9e"><div class="ttname"><a href="CCSDSResult_8h.html#a2dbef8b65051930c2ac6f12be962ee9e">RET_IF_ERR_MSG</a></div><div class="ttdeci">#define RET_IF_ERR_MSG(condition, errorCode, message)</div><div class="ttdef"><b>Definition</b> CCSDSResult.h:89</div></div>
+<div class="ttc" id="aclassccsds_1_1Config_html"><div class="ttname"><a href="classccsds_1_1Config.html">ccsds::Config</a></div><div class="ttdoc">Parses and stores typed values from the CCSDSPack configuration format.</div><div class="ttdef"><b>Definition</b> CCSDSConfig.h:32</div></div>
+<div class="ttc" id="aclassccsds_1_1Config_html_a3a968cd67b38c53fd04bf9c0a982d591"><div class="ttname"><a href="classccsds_1_1Config.html#a3a968cd67b38c53fd04bf9c0a982d591">ccsds::Config::get</a></div><div class="ttdeci">Result&lt; T &gt; get(const std::string &amp;key) const</div><div class="ttdoc">Retrieves a value by exact key and requested type.</div><div class="ttdef"><b>Definition</b> CCSDSConfig.h:52</div></div>
+<div class="ttc" id="aclassccsds_1_1Config_html_a4792083d6a109cb5dcc20badf69821a3"><div class="ttname"><a href="classccsds_1_1Config.html#a4792083d6a109cb5dcc20badf69821a3">ccsds::Config::isKey</a></div><div class="ttdeci">bool isKey(const std::string &amp;key) const</div><div class="ttdoc">Tests whether a key exists, regardless of its stored type.</div></div>
+<div class="ttc" id="aclassccsds_1_1Config_html_a5be9f0e85805011421971ef401347261"><div class="ttname"><a href="classccsds_1_1Config.html#a5be9f0e85805011421971ef401347261">ccsds::Config::ConfigValue</a></div><div class="ttdeci">std::variant&lt; std::string, int, std::uint64_t, float, bool, std::vector&lt; std::uint8_t &gt; &gt; ConfigValue</div><div class="ttdoc">Variant containing every value type supported by the parser.</div><div class="ttdef"><b>Definition</b> CCSDSConfig.h:36</div></div>
+<div class="ttc" id="aclassccsds_1_1Config_html_adc22e51942ab5eca43982f06efbb091e"><div class="ttname"><a href="classccsds_1_1Config.html#adc22e51942ab5eca43982f06efbb091e">ccsds::Config::load</a></div><div class="ttdeci">ResultBool load(const std::string &amp;filename)</div><div class="ttdoc">Loads and replaces configuration values from a file.</div></div>
+<div class="ttc" id="aclassccsds_1_1Error_html"><div class="ttname"><a href="classccsds_1_1Error.html">ccsds::Error</a></div><div class="ttdef"><b>Definition</b> CCSDSResult.h:58</div></div>
+<div class="ttc" id="aclassccsds_1_1Result_html"><div class="ttname"><a href="classccsds_1_1Result.html">ccsds::Result</a></div><div class="ttdef"><b>Definition</b> CCSDSResult.h:70</div></div>
+<div class="ttc" id="anamespaceccsds_html"><div class="ttname"><a href="namespaceccsds.html">ccsds</a></div><div class="ttdef"><b>Definition</b> CCSDSBuffer.h:27</div></div>
+<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240a7af61afcea5424b9ead9e904a4ce0509"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240a7af61afcea5424b9ead9e904a4ce0509">ccsds::INVALID_DATA</a></div><div class="ttdeci">@ INVALID_DATA</div><div class="ttdef"><b>Definition</b> CCSDSResult.h:25</div></div>
+<div class="ttc" id="anamespaceccsds_html_a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a"><div class="ttname"><a href="namespaceccsds.html#a425001da953127ea96fdf8d2e869c240af6484e0924a67991dc1bdbbdd3cb680a">ccsds::NO_DATA</a></div><div class="ttdeci">@ NO_DATA</div><div class="ttdef"><b>Definition</b> CCSDSResult.h:24</div></div>
 </div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li><li class="navelem"><a class="el" href="CCSDSConfig_8h.html">CCSDSConfig.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

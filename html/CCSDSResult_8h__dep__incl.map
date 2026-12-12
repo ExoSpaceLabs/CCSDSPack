@@ -1,105 +1,60 @@
 <map id="inc/CCSDSResult.h" name="inc/CCSDSResult.h">
-<area shape="rect" id="Node000001" title="Defines non&#45;throwing result/error types and propagation helpers used by CCSDSPack." alt="" coords="1266,5,1409,31"/>
-<area shape="rect" id="Node000002" href="$CCSDSBuffer_8h.html" title="Raw pointer&#45;plus&#45;size adapters for Packet and Manager APIs." alt="" coords="588,695,727,720"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1253,21,1061,25,948,33,835,45,732,64,647,91,614,107,590,126,575,147,569,171,569,335,572,390,580,445,605,551,633,638,655,693,650,695,628,640,600,552,575,446,567,390,564,335,564,170,570,145,586,122,611,103,645,86,730,59,834,40,947,27,1061,20,1252,16"/>
-<area shape="rect" id="Node000003" href="$CCSDSPack_8h.html" title="Convenience umbrella header for the public C++17 CCSDSPack API." alt="" coords="911,768,1041,793"/>
-<area shape="poly" id="edge61_Node000001_Node000003" title=" " alt="" coords="1423,16,1545,18,1685,27,1752,34,1813,45,1864,59,1901,76,1942,111,1969,148,1984,187,1988,228,1985,273,1977,321,1955,427,1937,492,1914,546,1884,590,1848,625,1804,654,1754,679,1630,723,1579,734,1512,745,1349,761,1042,780,1041,774,1348,756,1512,740,1578,729,1629,717,1752,674,1802,650,1844,621,1880,586,1909,543,1932,491,1949,426,1972,320,1980,272,1983,228,1978,188,1964,150,1939,115,1899,81,1863,64,1812,50,1752,40,1684,32,1544,24,1422,21"/>
-<area shape="rect" id="Node000007" href="$CCSDSConfig_8h.html" title="Defines the host&#45;only parser for CCSDSPack key:type=value configuration files." alt="" coords="1746,79,1889,104"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="1423,29,1746,77,1746,82,1422,34"/>
-<area shape="rect" id="Node000008" href="$CCSDSSecondaryHeaderAbstract_8h.html" title="Defines the extension interface and raw&#45;buffer implementation for packet secondary headers." alt="" coords="1235,152,1439,192"/>
-<area shape="poly" id="edge63_Node000001_Node000008" title=" " alt="" coords="1340,44,1340,152,1335,152,1335,44"/>
-<area shape="rect" id="Node000009" href="$CCSDSDataField_8h.html" title="Defines storage and secondary&#45;header handling for a CCSDS packet data field." alt="" coords="1464,401,1627,427"/>
-<area shape="poly" id="edge55_Node000001_Node000009" title=" " alt="" coords="1360,39,1405,88,1453,150,1503,227,1520,264,1536,313,1545,361,1548,401,1543,401,1540,362,1531,314,1515,266,1498,230,1448,154,1401,92,1356,42"/>
-<area shape="rect" id="Node000010" href="$CCSDSPacket_8h.html" title="CCSDS 133.0&#45;B&#45;2 Space Packet container, parsing, and packet&#45;level error control." alt="" coords="634,475,777,500"/>
-<area shape="poly" id="edge62_Node000001_Node000010" title=" " alt="" coords="1252,22,1072,29,968,37,863,51,768,70,691,96,661,112,639,129,625,149,620,171,620,335,622,356,628,377,648,416,673,449,695,473,691,476,669,453,644,419,623,379,617,357,615,335,615,170,620,147,635,126,658,107,689,91,767,65,863,45,967,32,1072,24,1252,17"/>
-<area shape="rect" id="Node000011" href="$CCSDSManager_8h.html" title=" " alt="" coords="305,621,463,647"/>
-<area shape="poly" id="edge60_Node000001_Node000011" title=" " alt="" coords="1253,24,975,36,801,47,624,62,459,81,322,106,269,120,229,136,204,153,198,162,196,171,196,488,200,514,211,537,227,556,248,574,296,601,343,619,341,624,294,606,245,578,224,560,206,539,195,516,191,489,191,170,193,160,200,150,227,132,268,115,321,101,458,76,623,57,801,42,975,31,1252,19"/>
-<area shape="rect" id="Node000018" href="$exec__utils_8h.html" title=" " alt="" coords="1732,768,1855,793"/>
-<area shape="poly" id="edge71_Node000001_Node000018" title=" " alt="" coords="1422,16,1609,22,1719,29,1828,42,1928,61,2010,88,2042,105,2067,124,2082,146,2088,170,2088,636,2081,671,2063,701,2037,724,2003,743,1966,757,1928,767,1855,778,1854,773,1927,762,1965,752,2001,738,2033,720,2059,697,2076,669,2083,635,2083,171,2078,148,2063,128,2040,109,2008,93,1927,67,1827,48,1718,35,1609,27,1422,21"/>
-<area shape="rect" id="Node000028" href="$CCSDSHeader_8h.html" title="Defines CCSDS Space Packet primary&#45;header fields, validation, and serialization." alt="" coords="383,401,529,427"/>
-<area shape="poly" id="edge56_Node000001_Node000028" title=" " alt="" coords="1252,24,1069,31,851,42,656,58,588,69,549,81,522,99,504,117,493,140,489,171,489,254,486,297,479,340,462,402,457,401,474,338,481,297,484,254,484,171,488,138,499,114,519,95,547,76,587,64,656,53,850,36,1069,25,1252,19"/>
-<area shape="rect" id="Node000030" href="$CCSDSTime_8h.html" title="Defines numeric CCSDS Unsegmented Time Code support." alt="" coords="1519,79,1654,104"/>
-<area shape="poly" id="edge64_Node000001_Node000030" title=" " alt="" coords="1391,32,1547,76,1546,81,1390,37"/>
-<area shape="rect" id="Node000031" href="$PusTailoring_8h.html" title=" " alt="" coords="1070,159,1205,185"/>
-<area shape="poly" id="edge70_Node000001_Node000031" title=" " alt="" coords="1313,41,1154,161,1151,157,1310,37"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="722,720,925,765,924,770,721,726"/>
-<area shape="rect" id="Node000004" href="$exec__decoder_8cpp.html" title="Command&#45;line decoder for CCSDS Space Packet streams." alt="" coords="1040,841,1200,867"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1012,797,1098,839,1095,844,1010,802"/>
-<area shape="rect" id="Node000005" href="$exec__encoder_8cpp.html" title="Command&#45;line encoder for CCSDS Space Packet streams." alt="" coords="1296,841,1456,867"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1054,793,1312,839,1311,844,1053,798"/>
-<area shape="rect" id="Node000006" href="$exec__validator_8cpp.html" title="Command&#45;line validator for CCSDS Space Packet streams." alt="" coords="1517,841,1683,867"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="1055,788,1517,841,1516,846,1055,794"/>
-<area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="1859,108,1886,126,1910,150,1926,176,1933,198,1936,251,1936,416,1933,436,1925,458,1894,504,1850,551,1797,597,1738,639,1680,676,1627,705,1583,723,1537,734,1476,744,1326,760,1042,779,1041,774,1325,755,1475,739,1536,729,1582,717,1625,700,1678,671,1735,635,1793,593,1846,547,1890,500,1920,456,1928,435,1931,415,1931,251,1928,199,1921,178,1906,154,1883,130,1856,113"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="1735,109,1440,157,1439,151,1734,104"/>
-<area shape="rect" id="Node000014" href="$CCSDSPacket_8cpp.html" title=" " alt="" coords="1549,768,1707,793"/>
-<area shape="poly" id="edge54_Node000007_Node000014" title=" " alt="" coords="1882,106,1920,124,1954,150,2001,212,2016,241,2026,270,2036,333,2037,413,2037,636,2035,649,2027,662,2001,685,1963,705,1915,723,1808,751,1706,771,1705,765,1807,746,1914,718,1961,700,1998,680,2023,658,2030,647,2032,635,2032,413,2031,334,2021,271,2011,243,1997,215,1950,154,1918,128,1880,111"/>
-<area shape="rect" id="Node000027" href="$CCSDSConfig_8cpp.html" title=" " alt="" coords="1739,159,1896,185"/>
-<area shape="poly" id="edge53_Node000007_Node000027" title=" " alt="" coords="1820,118,1820,159,1815,159,1815,118"/>
-<area shape="poly" id="edge37_Node000008_Node000003" title=" " alt="" coords="1364,201,1399,251,1415,281,1427,313,1436,360,1436,399,1432,437,1429,486,1429,636,1426,651,1417,665,1385,691,1339,712,1282,731,1155,758,1042,775,1041,770,1154,753,1280,725,1337,707,1383,686,1413,662,1421,649,1424,635,1424,486,1427,437,1431,398,1431,361,1421,314,1410,283,1394,254,1360,204"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="1409,196,1442,214,1471,238,1502,280,1524,327,1538,369,1546,400,1540,402,1533,371,1519,329,1497,283,1467,242,1439,218,1406,200"/>
-<area shape="rect" id="Node000021" href="$CCSDSSecondaryHeaderFactory_8h.html" title=" " alt="" coords="1590,313,1794,353"/>
-<area shape="poly" id="edge38_Node000008_Node000021" title=" " alt="" coords="1409,194,1521,238,1598,275,1662,311,1659,316,1595,280,1519,242,1407,199"/>
-<area shape="rect" id="Node000022" href="$PusSecondaryHeaders_8h.html" title="Defines standards&#45;oriented PUS&#45;A and PUS&#45;C TC/TM secondary headers." alt="" coords="1028,240,1231,265"/>
-<area shape="poly" id="edge42_Node000008_Node000022" title=" " alt="" coords="1276,199,1161,242,1159,237,1274,194"/>
-<area shape="poly" id="edge10_Node000009_Node000003" title=" " alt="" coords="1530,439,1497,492,1485,525,1480,560,1480,635,1479,662,1476,684,1466,703,1447,722,1416,739,1373,752,1264,770,1144,779,1042,782,1042,776,1144,773,1263,764,1372,747,1414,734,1444,718,1462,700,1471,683,1474,662,1475,635,1475,559,1480,524,1492,490,1525,436"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="1450,426,777,483,777,477,1450,421"/>
-<area shape="poly" id="edge36_Node000009_Node000014" title=" " alt="" coords="1549,440,1556,500,1573,581,1594,659,1627,767,1622,769,1589,660,1568,582,1551,500,1544,441"/>
-<area shape="rect" id="Node000020" href="$CCSDSDataField_8cpp.html" title=" " alt="" coords="1565,475,1744,500"/>
-<area shape="poly" id="edge35_Node000009_Node000020" title=" " alt="" coords="1576,432,1638,472,1635,477,1573,436"/>
-<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="702,514,663,695,657,694,697,513"/>
-<area shape="poly" id="edge23_Node000010_Node000003" title=" " alt="" coords="711,513,719,557,735,612,760,669,777,695,798,718,823,737,852,752,911,769,909,774,850,756,820,742,794,722,773,698,755,672,730,614,714,559,706,514"/>
-<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="621,499,450,521,379,535,355,543,343,550,339,558,338,566,344,586,357,604,372,619,369,623,353,607,339,588,332,567,334,556,339,546,353,538,378,530,449,516,620,494"/>
-<area shape="rect" id="Node000012" href="$CCSDSUtils_8h.html" title="Declares CRC, diagnostic formatting, and binary file helper functions." alt="" coords="281,695,412,720"/>
-<area shape="poly" id="edge24_Node000010_Node000012" title=" " alt="" coords="620,496,541,503,457,514,382,529,353,539,332,550,308,571,294,592,289,617,296,646,312,672,333,692,329,696,308,675,291,648,284,617,289,590,304,567,329,546,351,534,381,524,456,508,540,497,620,491"/>
-<area shape="poly" id="edge34_Node000010_Node000014" title=" " alt="" coords="750,502,949,571,1320,686,1589,765,1588,771,1319,691,947,576,749,507"/>
-<area shape="rect" id="Node000017" href="$CCSDSValidator_8h.html" title=" " alt="" coords="354,548,513,573"/>
-<area shape="poly" id="edge25_Node000010_Node000017" title=" " alt="" coords="649,506,478,550,477,545,648,501"/>
-<area shape="poly" id="edge29_Node000010_Node000018" title=" " alt="" coords="764,501,1077,581,1497,692,1755,765,1754,771,1495,697,1076,586,763,506"/>
-<area shape="poly" id="edge14_Node000011_Node000002" title=" " alt="" coords="442,648,614,692,612,697,440,653"/>
-<area shape="poly" id="edge15_Node000011_Node000003" title=" " alt="" coords="404,656,438,689,460,705,482,718,517,729,564,739,681,756,910,774,910,779,680,761,563,745,516,734,480,722,457,709,435,693,401,660"/>
-<area shape="poly" id="edge16_Node000011_Node000012" title=" " alt="" coords="374,660,355,696,350,693,369,658"/>
-<area shape="rect" id="Node000013" href="$CCSDSManager_8cpp.html" title=" " alt="" coords="203,768,375,793"/>
-<area shape="poly" id="edge22_Node000011_Node000013" title=" " alt="" coords="326,654,295,671,272,696,266,714,269,733,284,766,279,769,264,734,261,713,267,693,292,667,323,650"/>
-<area shape="poly" id="edge17_Node000012_Node000003" title=" " alt="" coords="426,717,431,717,911,770,910,775,430,723,425,722"/>
-<area shape="poly" id="edge18_Node000012_Node000013" title=" " alt="" coords="331,732,301,770,297,766,327,729"/>
-<area shape="poly" id="edge19_Node000012_Node000014" title=" " alt="" coords="426,710,1549,772,1548,778,426,716"/>
-<area shape="rect" id="Node000015" href="$CCSDSUtils_8cpp.html" title=" " alt="" coords="400,768,547,793"/>
-<area shape="poly" id="edge20_Node000012_Node000015" title=" " alt="" coords="380,724,454,765,451,770,378,729"/>
-<area shape="rect" id="Node000016" href="$CCSDSValidator_8cpp.html" title=" " alt="" coords="5,768,179,793"/>
-<area shape="poly" id="edge21_Node000012_Node000016" title=" " alt="" coords="293,726,134,770,133,765,292,721"/>
-<area shape="poly" id="edge27_Node000017_Node000003" title=" " alt="" coords="452,583,477,620,492,650,500,675,511,697,533,718,562,731,602,743,704,760,814,770,910,775,910,780,814,775,703,765,601,748,560,736,531,722,507,700,495,677,487,652,472,623,448,586"/>
-<area shape="poly" id="edge26_Node000017_Node000011" title=" " alt="" coords="420,586,394,623,390,620,415,583"/>
-<area shape="poly" id="edge28_Node000017_Node000016" title=" " alt="" coords="388,581,342,600,295,624,237,662,183,703,106,770,103,766,179,699,234,657,292,619,340,595,386,576"/>
-<area shape="poly" id="edge30_Node000018_Node000004" title=" " alt="" coords="1719,796,1429,828,1200,849,1200,843,1428,822,1718,791"/>
-<area shape="poly" id="edge31_Node000018_Node000005" title=" " alt="" coords="1719,797,1443,844,1443,839,1718,792"/>
-<area shape="poly" id="edge33_Node000018_Node000006" title=" " alt="" coords="1751,800,1633,844,1631,839,1749,795"/>
-<area shape="rect" id="Node000019" href="$exec__utils_8cpp.html" title=" " alt="" coords="1725,841,1862,867"/>
-<area shape="poly" id="edge32_Node000018_Node000019" title=" " alt="" coords="1796,807,1796,841,1791,841,1791,807"/>
-<area shape="poly" id="edge40_Node000021_Node000003" title=" " alt="" coords="1720,362,1740,391,1758,426,1766,464,1765,483,1758,501,1732,549,1706,588,1677,618,1646,643,1612,664,1573,683,1477,723,1441,734,1392,744,1274,760,1042,779,1041,773,1273,755,1392,739,1439,729,1475,717,1571,678,1609,659,1643,639,1674,614,1702,584,1728,546,1754,499,1759,482,1761,464,1753,428,1736,394,1716,365"/>
-<area shape="poly" id="edge39_Node000021_Node000009" title=" " alt="" coords="1646,362,1568,404,1566,399,1644,357"/>
-<area shape="poly" id="edge41_Node000021_Node000020" title=" " alt="" coords="1687,368,1660,475,1655,474,1681,366"/>
-<area shape="poly" id="edge43_Node000022_Node000003" title=" " alt="" coords="1015,258,935,264,855,274,788,291,763,302,746,315,741,324,740,332,746,352,760,376,777,392,817,415,836,426,852,440,864,460,868,486,868,635,871,657,878,677,902,714,932,744,960,766,957,770,929,748,898,718,873,680,865,658,863,635,863,486,859,461,848,444,833,431,814,420,774,396,755,379,742,354,735,332,736,322,742,312,760,297,786,286,854,268,934,258,1014,253"/>
-<area shape="poly" id="edge48_Node000022_Node000013" title=" " alt="" coords="1014,263,769,282,481,313,350,333,243,357,202,370,171,384,152,398,145,413,145,635,149,659,158,680,172,700,189,717,228,746,264,766,262,770,225,750,185,721,167,703,153,683,144,660,140,636,140,412,148,395,168,379,200,365,242,352,349,328,481,307,768,276,1014,258"/>
-<area shape="poly" id="edge49_Node000022_Node000014" title=" " alt="" coords="1244,253,1404,258,1580,268,1728,285,1779,297,1807,311,1828,340,1841,371,1847,404,1846,438,1840,472,1829,507,1796,575,1754,639,1710,695,1642,770,1638,766,1706,692,1750,636,1791,572,1824,505,1835,471,1841,437,1841,404,1836,373,1824,343,1804,315,1777,302,1727,290,1579,274,1404,263,1244,258"/>
-<area shape="poly" id="edge50_Node000022_Node000016" title=" " alt="" coords="1014,258,830,262,612,272,408,289,324,301,261,316,199,330,146,343,125,352,109,366,98,385,95,413,95,635,95,768,89,768,89,635,89,412,93,384,105,363,122,348,144,338,198,325,259,311,323,296,407,284,612,267,830,257,1014,253"/>
-<area shape="rect" id="Node000023" href="$PusSecondaryHeaderFactory_8h.html" title=" " alt="" coords="756,321,996,346"/>
-<area shape="poly" id="edge44_Node000022_Node000023" title=" " alt="" coords="1080,272,914,323,912,318,1079,267"/>
-<area shape="rect" id="Node000025" href="$PusSecondaryHeaders_8cpp.html" title=" " alt="" coords="1021,321,1238,346"/>
-<area shape="poly" id="edge51_Node000022_Node000025" title=" " alt="" coords="1132,279,1132,320,1127,320,1127,279"/>
-<area shape="rect" id="Node000026" href="$PusTailoring_8cpp.html" title=" " alt="" coords="1262,321,1413,346"/>
-<area shape="poly" id="edge52_Node000022_Node000026" title=" " alt="" coords="1173,268,1308,318,1306,323,1171,273"/>
-<area shape="poly" id="edge46_Node000023_Node000003" title=" " alt="" coords="901,354,923,379,945,410,962,446,969,486,969,635,972,711,977,768,972,768,967,711,964,635,964,486,957,448,941,413,919,382,897,358"/>
-<area shape="poly" id="edge45_Node000023_Node000009" title=" " alt="" coords="967,345,1008,351,1464,402,1463,407,1008,356,967,351"/>
-<area shape="rect" id="Node000024" href="$PusSecondaryHeaderFactory_8cpp.html" title=" " alt="" coords="1005,401,1259,427"/>
-<area shape="poly" id="edge47_Node000023_Node000024" title=" " alt="" coords="927,347,1096,399,1094,404,926,353"/>
-<area shape="poly" id="edge57_Node000028_Node000003" title=" " alt="" coords="486,433,505,451,522,473,538,509,543,543,541,605,540,634,543,663,555,690,578,718,601,733,635,745,724,762,823,771,911,776,910,781,822,777,723,767,633,750,599,737,574,722,550,693,538,664,534,635,536,605,538,543,533,511,518,476,502,455,482,437"/>
-<area shape="poly" id="edge58_Node000028_Node000010" title=" " alt="" coords="510,428,666,472,664,477,509,433"/>
-<area shape="rect" id="Node000029" href="$CCSDSHeader_8cpp.html" title=" " alt="" coords="345,475,508,500"/>
-<area shape="poly" id="edge59_Node000028_Node000029" title=" " alt="" coords="448,441,434,476,429,474,443,439"/>
-<area shape="poly" id="edge65_Node000030_Node000003" title=" " alt="" coords="1620,109,1666,141,1721,187,1771,245,1792,277,1808,312,1819,352,1824,388,1823,420,1816,450,1805,479,1788,509,1743,575,1697,634,1651,672,1598,699,1526,723,1461,739,1393,753,1260,771,1138,780,1042,782,1042,777,1137,774,1259,765,1393,748,1460,734,1525,717,1596,694,1649,668,1693,630,1739,572,1784,506,1800,477,1811,448,1818,419,1819,388,1814,353,1803,314,1787,280,1767,248,1717,191,1663,145,1617,113"/>
-<area shape="poly" id="edge66_Node000030_Node000031" title=" " alt="" coords="1506,107,1223,155,1188,162,1187,157,1222,149,1505,102"/>
-<area shape="rect" id="Node000032" href="$CCSDSTime_8cpp.html" title=" " alt="" coords="1515,159,1664,185"/>
-<area shape="poly" id="edge69_Node000030_Node000032" title=" " alt="" coords="1590,118,1592,159,1586,159,1585,118"/>
-<area shape="poly" id="edge67_Node000031_Node000003" title=" " alt="" coords="1057,178,976,188,887,211,843,228,802,251,765,280,734,315,730,324,729,332,735,353,744,385,756,411,784,454,807,498,815,526,817,559,817,635,821,659,831,681,846,701,864,718,906,746,946,766,944,770,903,751,861,722,842,704,826,684,816,661,812,636,812,559,809,527,802,500,779,457,752,414,739,387,729,354,724,333,725,323,730,312,761,276,799,247,841,224,885,206,975,183,1056,173"/>
-<area shape="poly" id="edge68_Node000031_Node000022" title=" " alt="" coords="1137,199,1133,240,1128,240,1132,198"/>
+<area shape="rect" id="Node000001" title="Defines non&#45;throwing result/error types and propagation helpers used by CCSDSPack." alt="" coords="225,5,367,31"/>
+<area shape="rect" id="Node000002" href="$CCSDSBuffer_8h.html" title="Raw pointer&#45;plus&#45;size adapters for Packet and Manager APIs." alt="" coords="128,695,267,720"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,37,165,55,113,82,91,100,74,120,63,144,59,171,59,489,63,522,73,555,89,585,108,613,150,661,185,693,181,697,146,665,104,617,84,588,68,557,57,523,53,489,53,170,58,142,69,117,87,96,110,78,163,50,219,32"/>
+<area shape="rect" id="Node000003" href="$CCSDSPack_8h.html" title="Convenience umbrella header for the public C++17 CCSDSPack API." alt="" coords="545,768,676,793"/>
+<area shape="poly" id="edge34_Node000001_Node000003" title=" " alt="" coords="212,30,143,45,109,57,77,72,50,90,28,112,13,139,8,171,8,635,10,653,15,667,34,688,63,702,98,718,135,730,184,741,306,757,436,768,545,774,545,779,435,773,305,762,183,746,133,735,96,722,61,707,31,692,10,670,5,655,3,635,3,170,8,137,23,109,46,86,75,67,107,52,142,40,211,25"/>
+<area shape="rect" id="Node000004" href="$CCSDSConfig_8h.html" title="Defines the host&#45;only parser for CCSDSPack key:type=value configuration files." alt="" coords="690,79,833,104"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="381,30,690,77,690,82,381,35"/>
+<area shape="rect" id="Node000005" href="$CCSDSSecondaryHeaderAbstract_8h.html" title="Defines the extension interface and raw&#45;buffer implementation for packet secondary headers." alt="" coords="385,152,589,192"/>
+<area shape="poly" id="edge36_Node000001_Node000005" title=" " alt="" coords="323,37,465,150,461,154,319,41"/>
+<area shape="rect" id="Node000006" href="$CCSDSDataField_8h.html" title="Defines storage and secondary&#45;header handling for a CCSDS packet data field." alt="" coords="304,401,467,427"/>
+<area shape="poly" id="edge29_Node000001_Node000006" title=" " alt="" coords="292,45,280,102,273,171,273,254,276,278,284,300,310,342,342,376,371,399,367,403,338,380,306,345,279,303,271,279,268,254,268,171,275,101,287,44"/>
+<area shape="rect" id="Node000007" href="$CCSDSPacket_8h.html" title="CCSDS 133.0&#45;B&#45;2 Space Packet container, parsing, and packet&#45;level error control." alt="" coords="250,475,393,500"/>
+<area shape="poly" id="edge35_Node000001_Node000007" title=" " alt="" coords="279,43,261,68,242,99,228,134,223,171,223,335,225,357,232,378,255,417,283,450,308,472,305,476,279,453,250,420,227,380,220,358,217,335,217,170,223,132,237,96,256,65,274,40"/>
+<area shape="rect" id="Node000008" href="$CCSDSManager_8h.html" title=" " alt="" coords="245,621,403,647"/>
+<area shape="poly" id="edge33_Node000001_Node000008" title=" " alt="" coords="263,40,229,62,196,92,170,129,163,149,160,171,160,488,164,513,174,535,189,555,208,572,251,600,292,619,290,624,248,605,204,576,185,558,169,538,159,514,155,489,155,171,158,148,165,126,192,89,226,58,260,35"/>
+<area shape="rect" id="Node000014" href="$CCSDSHeader_8h.html" title="Defines CCSDS Space Packet primary&#45;header fields, validation, and serialization." alt="" coords="639,401,785,427"/>
+<area shape="poly" id="edge30_Node000001_Node000014" title=" " alt="" coords="382,17,469,27,514,37,557,51,596,71,627,97,647,130,655,170,655,254,656,282,661,304,680,352,706,400,701,402,675,354,656,306,651,283,649,254,649,171,642,132,623,100,593,75,555,56,513,42,468,32,381,23"/>
+<area shape="rect" id="Node000015" href="$CCSDSTime_8h.html" title="Defines numeric CCSDS Unsegmented Time Code support." alt="" coords="973,79,1107,104"/>
+<area shape="poly" id="edge37_Node000001_Node000015" title=" " alt="" coords="381,24,935,76,973,80,972,85,934,81,380,29"/>
+<area shape="rect" id="Node000016" href="$PusTailoring_8h.html" title=" " alt="" coords="973,159,1107,185"/>
+<area shape="poly" id="edge42_Node000001_Node000016" title=" " alt="" coords="381,17,478,21,595,31,721,48,846,76,898,94,948,116,1023,157,1020,162,945,121,896,99,845,81,720,53,594,36,477,26,381,22"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="278,720,546,765,545,771,277,725"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="794,109,858,155,896,186,933,223,966,265,994,311,1013,360,1020,412,1020,636,1017,649,1009,663,982,686,941,707,891,725,778,754,676,773,676,767,777,749,889,720,939,702,979,682,1005,659,1012,647,1015,635,1015,413,1008,361,989,313,962,268,929,227,892,190,855,159,791,114"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="709,110,553,154,552,149,708,105"/>
+<area shape="poly" id="edge20_Node000005_Node000003" title=" " alt="" coords="511,202,545,252,578,312,631,433,654,503,664,559,664,635,659,675,647,713,620,769,615,767,642,711,654,674,659,635,659,560,649,504,626,435,574,315,540,255,506,205"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="448,202,394,250,369,280,351,314,347,337,354,361,377,400,373,402,349,363,342,338,345,312,365,277,390,246,445,198"/>
+<area shape="rect" id="Node000011" href="$CCSDSSecondaryHeaderFactory_8h.html" title=" " alt="" coords="359,313,563,353"/>
+<area shape="poly" id="edge21_Node000005_Node000011" title=" " alt="" coords="484,206,467,314,462,313,479,205"/>
+<area shape="rect" id="Node000012" href="$PusSecondaryHeaders_8h.html" title="Defines standards&#45;oriented PUS&#45;A and PUS&#45;C TC/TM secondary headers." alt="" coords="725,240,928,265"/>
+<area shape="poly" id="edge24_Node000005_Node000012" title=" " alt="" coords="582,192,778,237,776,243,581,198"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="435,429,477,449,518,476,536,494,550,513,559,535,563,559,563,635,567,674,579,711,606,767,601,769,574,713,562,675,557,635,557,560,554,537,545,516,532,497,515,481,474,453,433,434"/>
+<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="368,439,334,476,330,473,364,435"/>
+<area shape="poly" id="edge9_Node000007_Node000002" title=" " alt="" coords="306,513,280,549,236,623,204,695,199,693,231,620,275,547,302,509"/>
+<area shape="poly" id="edge15_Node000007_Node000003" title=" " alt="" coords="286,509,217,547,180,572,147,600,120,629,104,659,101,674,102,689,108,704,118,718,138,729,177,739,293,755,428,766,545,774,545,779,428,772,293,760,176,744,136,734,114,722,103,706,97,690,96,674,99,658,116,626,143,596,177,568,214,543,283,504"/>
+<area shape="poly" id="edge10_Node000007_Node000008" title=" " alt="" coords="305,513,290,541,286,557,288,573,300,598,316,619,311,623,296,601,283,574,281,557,285,540,300,510"/>
+<area shape="rect" id="Node000009" href="$CCSDSUtils_8h.html" title="Declares CRC, diagnostic formatting, and binary file helper functions." alt="" coords="341,695,472,720"/>
+<area shape="poly" id="edge16_Node000007_Node000009" title=" " alt="" coords="407,502,442,519,470,546,479,567,481,588,476,610,468,631,444,669,420,696,416,693,439,665,463,628,471,608,475,588,474,568,466,550,439,523,405,507"/>
+<area shape="rect" id="Node000010" href="$CCSDSValidator_8h.html" title=" " alt="" coords="297,548,455,573"/>
+<area shape="poly" id="edge17_Node000007_Node000010" title=" " alt="" coords="341,509,369,546,365,550,337,513"/>
+<area shape="poly" id="edge11_Node000008_Node000002" title=" " alt="" coords="293,656,219,697,217,692,290,651"/>
+<area shape="poly" id="edge12_Node000008_Node000003" title=" " alt="" coords="321,660,320,691,324,705,331,718,345,729,365,739,420,754,484,765,545,772,545,777,483,770,419,759,363,743,342,733,327,722,319,707,315,691,316,660"/>
+<area shape="poly" id="edge13_Node000008_Node000009" title=" " alt="" coords="349,654,395,692,391,696,346,658"/>
+<area shape="poly" id="edge14_Node000009_Node000003" title=" " alt="" coords="453,722,579,765,577,770,451,727"/>
+<area shape="poly" id="edge19_Node000010_Node000003" title=" " alt="" coords="399,581,543,718,598,766,595,770,540,722,396,585"/>
+<area shape="poly" id="edge18_Node000010_Node000008" title=" " alt="" coords="362,586,335,623,330,620,357,583"/>
+<area shape="poly" id="edge23_Node000011_Node000003" title=" " alt="" coords="498,361,534,396,572,443,601,498,610,528,613,559,613,635,613,768,608,768,608,635,608,559,605,529,596,500,568,446,530,400,494,364"/>
+<area shape="poly" id="edge22_Node000011_Node000006" title=" " alt="" coords="436,365,399,403,395,399,432,361"/>
+<area shape="poly" id="edge25_Node000012_Node000003" title=" " alt="" coords="881,268,914,286,943,312,960,336,967,359,969,413,969,636,967,648,960,660,936,682,901,702,858,720,760,750,671,771,670,765,759,745,856,715,899,697,933,678,956,657,962,646,964,635,964,413,962,360,955,339,939,315,911,290,878,273"/>
+<area shape="rect" id="Node000013" href="$PusSecondaryHeaderFactory_8h.html" title=" " alt="" coords="689,321,929,346"/>
+<area shape="poly" id="edge26_Node000012_Node000013" title=" " alt="" coords="824,279,815,321,809,320,819,278"/>
+<area shape="poly" id="edge28_Node000013_Node000003" title=" " alt="" coords="816,359,822,417,825,486,825,636,821,663,809,687,791,708,768,726,716,753,664,770,663,765,714,748,765,722,787,705,804,685,816,662,820,635,820,486,817,417,810,360"/>
+<area shape="poly" id="edge27_Node000013_Node000006" title=" " alt="" coords="735,351,448,404,447,399,734,346"/>
+<area shape="poly" id="edge31_Node000014_Node000003" title=" " alt="" coords="715,440,715,559,715,635,713,661,707,681,682,722,657,749,630,770,627,766,653,745,678,718,702,679,708,660,709,635,709,559,709,440"/>
+<area shape="poly" id="edge32_Node000014_Node000007" title=" " alt="" coords="636,432,385,477,384,472,636,426"/>
+<area shape="poly" id="edge38_Node000015_Node000003" title=" " alt="" coords="1076,109,1101,127,1122,150,1137,176,1145,198,1148,251,1148,636,1142,668,1124,690,1099,706,1066,722,1035,734,992,745,887,761,774,772,676,779,676,774,773,767,886,756,991,740,1033,729,1064,718,1096,702,1121,686,1137,666,1143,635,1143,251,1140,199,1132,178,1118,154,1097,131,1073,113"/>
+<area shape="poly" id="edge39_Node000015_Node000016" title=" " alt="" coords="1043,118,1043,159,1037,159,1037,118"/>
+<area shape="poly" id="edge40_Node000016_Node000003" title=" " alt="" coords="1050,197,1063,258,1071,332,1071,635,1070,662,1066,684,1056,703,1038,722,1010,737,972,750,876,767,769,777,676,781,676,776,769,771,875,762,971,744,1008,732,1034,718,1052,700,1061,682,1065,662,1065,635,1065,332,1058,259,1044,198"/>
+<area shape="poly" id="edge41_Node000016_Node000012" title=" " alt="" coords="997,192,859,242,857,237,995,187"/>
 </map>

@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -52,6 +56,23 @@ $(function() {
 $(document).ready(function() { init_codefold(0); });
 /* @license-end */
 </script>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('CCSDSPacketTypes_8h_source.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -73,11 +94,6 @@ $(document).ready(function() { init_codefold(0); });
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="headertitle"><div class="title">CCSDSPacketTypes.h</div></div>
 </div><!--header-->
@@ -89,56 +105,66 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#define CCSDS_PACKET_TYPES_H</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceccsds.html">ccsds</a> {</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
-<div class="foldopen" id="foldopen00012" data-start="{" data-end="};">
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">   12</a></span>  <span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> : std::uint8_t {</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6fcdc090caeade09d0efd6253932b6f5">Unspecified</a> = 0,</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaaaa96a21412def0d916f43b639424f8e4">Telemetry</a> = 1,</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2">Telecommand</a> = 2</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  };</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &quot;<a class="code" href="packet__direction_8h.html">ccsdspack/c/packet_direction.h</a>&quot;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceccsds.html">ccsds</a> {</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
+<div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">   13</a></span>  <span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> : std::uint8_t {</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6fcdc090caeade09d0efd6253932b6f5">Unspecified</a> = <a class="code hl_enumvalue" href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba97bb9479056f34ba67ac8caf42d55e31">CCSDS_PACKET_DIRECTION_UNSPECIFIED</a>,</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaaaa96a21412def0d916f43b639424f8e4">Telemetry</a> = <a class="code hl_enumvalue" href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba8c041686c09769bf7a85ca5b2ddf98d5">CCSDS_PACKET_DIRECTION_TELEMETRY</a>,</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2">Telecommand</a> = <a class="code hl_enumvalue" href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba76c4cb56ff68bb5047a06b83db0f5087">CCSDS_PACKET_DIRECTION_TELECOMMAND</a></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  };</div>
 </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="foldopen" id="foldopen00019" data-start="{" data-end="};">
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">   19</a></span>  <span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">PacketErrorControlMode</a> : std::uint8_t {</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a6adf97f83acf6453d4a6a4b1070f3754">None</a> = 0,</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a8d5f4880a8a5ff2da50dc8e80c10ef60">CRC16</a> = 1</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  };</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">   20</a></span>  <span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">PacketErrorControlMode</a> : std::uint8_t {</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a6adf97f83acf6453d4a6a4b1070f3754">None</a> = 0,</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <a class="code hl_enumvalue" href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a8d5f4880a8a5ff2da50dc8e80c10ef60">CRC16</a> = 1</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  };</div>
 </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">   25</a></span>  [[nodiscard]] <span class="keyword">constexpr</span> std::uint8_t <a class="code hl_function" href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">packetTypeForDirection</a>(</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>      <span class="keyword">const</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> direction) <span class="keyword">noexcept</span> {</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keywordflow">return</span> direction == <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2">PacketDirection::Telecommand</a> ? 1U : 0U;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  }</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
+<div class="foldopen" id="foldopen00026" data-start="{" data-end="}">
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">   26</a></span>  [[nodiscard]] <span class="keyword">constexpr</span> std::uint8_t <a class="code hl_function" href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">packetTypeForDirection</a>(</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>      <span class="keyword">const</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> direction) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keywordflow">return</span> <a class="code hl_function" href="packet__direction_8h.html#a9c2a783e8ae30d6031e30f37a6ef61c1">ccsds_packet_type_for_direction</a>(<span class="keyword">static_cast&lt;</span>std::uint8_t<span class="keyword">&gt;</span>(direction));</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  }</div>
 </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
-<div class="foldopen" id="foldopen00031" data-start="{" data-end="}">
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">   31</a></span>  [[nodiscard]] <span class="keyword">constexpr</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> <a class="code hl_function" href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">directionForPacketType</a>(</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>      <span class="keyword">const</span> std::uint8_t packetType) <span class="keyword">noexcept</span> {</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">return</span> packetType == 0U ? <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaaaa96a21412def0d916f43b639424f8e4">PacketDirection::Telemetry</a></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>                            : <a class="code hl_enumvalue" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2">PacketDirection::Telecommand</a>;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="foldopen" id="foldopen00032" data-start="{" data-end="}">
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">   32</a></span>  [[nodiscard]] <span class="keyword">constexpr</span> <a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a> <a class="code hl_function" href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">directionForPacketType</a>(</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>      <span class="keyword">const</span> std::uint8_t packetType) <span class="keyword">noexcept</span> {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span><a class="code hl_enumeration" href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">PacketDirection</a><span class="keyword">&gt;</span>(<a class="code hl_function" href="packet__direction_8h.html#a4eff7fb088f96e8694ffae2602e2a4fb">ccsds_direction_for_packet_type</a>(packetType));</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  }</div>
 </div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span> </div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>} <span class="comment">// namespace ccsds</span></div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#endif </span><span class="comment">// CCSDS_PACKET_TYPES_H</span></div>
-<div class="ttc" id="anamespaceccsds_html"><div class="ttname"><a href="namespaceccsds.html">ccsds</a></div><div class="ttdef"><b>Definition</b> <a href="CCSDSBuffer_8h_source.html#l00027">CCSDSBuffer.h:27</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a46262c7885073b8cb922308fc233019e"><div class="ttname"><a href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">ccsds::directionForPacketType</a></div><div class="ttdeci">constexpr PacketDirection directionForPacketType(const std::uint8_t packetType) noexcept</div><div class="ttdoc">Converts the CCSDS primary-header Packet Type bit to a direction.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSPacketTypes_8h_source.html#l00031">CCSDSPacketTypes.h:31</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_a864b761b95018708bc6d939c316827aa"><div class="ttname"><a href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">ccsds::PacketDirection</a></div><div class="ttdeci">PacketDirection</div><div class="ttdoc">Generic CCSDS packet direction derived from the primary-header Packet Type.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSPacketTypes_8h_source.html#l00012">CCSDSPacketTypes.h:12</a></div></div>
+<div class="ttc" id="anamespaceccsds_html"><div class="ttname"><a href="namespaceccsds.html">ccsds</a></div><div class="ttdef"><b>Definition</b> CCSDSBuffer.h:27</div></div>
+<div class="ttc" id="anamespaceccsds_html_a46262c7885073b8cb922308fc233019e"><div class="ttname"><a href="namespaceccsds.html#a46262c7885073b8cb922308fc233019e">ccsds::directionForPacketType</a></div><div class="ttdeci">constexpr PacketDirection directionForPacketType(const std::uint8_t packetType) noexcept</div><div class="ttdoc">Converts the CCSDS primary-header Packet Type bit to a direction.</div><div class="ttdef"><b>Definition</b> CCSDSPacketTypes.h:32</div></div>
+<div class="ttc" id="anamespaceccsds_html_a864b761b95018708bc6d939c316827aa"><div class="ttname"><a href="namespaceccsds.html#a864b761b95018708bc6d939c316827aa">ccsds::PacketDirection</a></div><div class="ttdeci">PacketDirection</div><div class="ttdoc">Generic CCSDS packet direction derived from the primary-header Packet Type.</div><div class="ttdef"><b>Definition</b> CCSDSPacketTypes.h:13</div></div>
 <div class="ttc" id="anamespaceccsds_html_a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2"><div class="ttname"><a href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6da5f2bbd69eab20bd3f2ffb1c2301f2">ccsds::PacketDirection::Telecommand</a></div><div class="ttdeci">@ Telecommand</div></div>
 <div class="ttc" id="anamespaceccsds_html_a864b761b95018708bc6d939c316827aaa6fcdc090caeade09d0efd6253932b6f5"><div class="ttname"><a href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaa6fcdc090caeade09d0efd6253932b6f5">ccsds::PacketDirection::Unspecified</a></div><div class="ttdeci">@ Unspecified</div></div>
 <div class="ttc" id="anamespaceccsds_html_a864b761b95018708bc6d939c316827aaaaa96a21412def0d916f43b639424f8e4"><div class="ttname"><a href="namespaceccsds.html#a864b761b95018708bc6d939c316827aaaaa96a21412def0d916f43b639424f8e4">ccsds::PacketDirection::Telemetry</a></div><div class="ttdeci">@ Telemetry</div></div>
-<div class="ttc" id="anamespaceccsds_html_aa1840fa863f2d8ca650eab8eeb00aab3"><div class="ttname"><a href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">ccsds::packetTypeForDirection</a></div><div class="ttdeci">constexpr std::uint8_t packetTypeForDirection(const PacketDirection direction) noexcept</div><div class="ttdoc">Converts a concrete direction to the CCSDS primary-header Packet Type bit.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSPacketTypes_8h_source.html#l00025">CCSDSPacketTypes.h:25</a></div></div>
-<div class="ttc" id="anamespaceccsds_html_ae6bd7c4479e516705a22551199cd42b4"><div class="ttname"><a href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">ccsds::PacketErrorControlMode</a></div><div class="ttdeci">PacketErrorControlMode</div><div class="ttdoc">Packet-level CCSDSPack error-control trailer selection.</div><div class="ttdef"><b>Definition</b> <a href="CCSDSPacketTypes_8h_source.html#l00019">CCSDSPacketTypes.h:19</a></div></div>
+<div class="ttc" id="anamespaceccsds_html_aa1840fa863f2d8ca650eab8eeb00aab3"><div class="ttname"><a href="namespaceccsds.html#aa1840fa863f2d8ca650eab8eeb00aab3">ccsds::packetTypeForDirection</a></div><div class="ttdeci">constexpr std::uint8_t packetTypeForDirection(const PacketDirection direction) noexcept</div><div class="ttdoc">Converts a concrete direction to the CCSDS primary-header Packet Type bit.</div><div class="ttdef"><b>Definition</b> CCSDSPacketTypes.h:26</div></div>
+<div class="ttc" id="anamespaceccsds_html_ae6bd7c4479e516705a22551199cd42b4"><div class="ttname"><a href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4">ccsds::PacketErrorControlMode</a></div><div class="ttdeci">PacketErrorControlMode</div><div class="ttdoc">Packet-level CCSDSPack error-control trailer selection.</div><div class="ttdef"><b>Definition</b> CCSDSPacketTypes.h:20</div></div>
 <div class="ttc" id="anamespaceccsds_html_ae6bd7c4479e516705a22551199cd42b4a6adf97f83acf6453d4a6a4b1070f3754"><div class="ttname"><a href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a6adf97f83acf6453d4a6a4b1070f3754">ccsds::PacketErrorControlMode::None</a></div><div class="ttdeci">@ None</div></div>
 <div class="ttc" id="anamespaceccsds_html_ae6bd7c4479e516705a22551199cd42b4a8d5f4880a8a5ff2da50dc8e80c10ef60"><div class="ttname"><a href="namespaceccsds.html#ae6bd7c4479e516705a22551199cd42b4a8d5f4880a8a5ff2da50dc8e80c10ef60">ccsds::PacketErrorControlMode::CRC16</a></div><div class="ttdeci">@ CRC16</div></div>
+<div class="ttc" id="apacket__direction_8h_html"><div class="ttname"><a href="packet__direction_8h.html">packet_direction.h</a></div></div>
+<div class="ttc" id="apacket__direction_8h_html_a06fc87d81c62e9abb8790b6e5713c55ba76c4cb56ff68bb5047a06b83db0f5087"><div class="ttname"><a href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba76c4cb56ff68bb5047a06b83db0f5087">CCSDS_PACKET_DIRECTION_TELECOMMAND</a></div><div class="ttdeci">@ CCSDS_PACKET_DIRECTION_TELECOMMAND</div><div class="ttdef"><b>Definition</b> packet_direction.h:18</div></div>
+<div class="ttc" id="apacket__direction_8h_html_a06fc87d81c62e9abb8790b6e5713c55ba8c041686c09769bf7a85ca5b2ddf98d5"><div class="ttname"><a href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba8c041686c09769bf7a85ca5b2ddf98d5">CCSDS_PACKET_DIRECTION_TELEMETRY</a></div><div class="ttdeci">@ CCSDS_PACKET_DIRECTION_TELEMETRY</div><div class="ttdef"><b>Definition</b> packet_direction.h:17</div></div>
+<div class="ttc" id="apacket__direction_8h_html_a06fc87d81c62e9abb8790b6e5713c55ba97bb9479056f34ba67ac8caf42d55e31"><div class="ttname"><a href="packet__direction_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba97bb9479056f34ba67ac8caf42d55e31">CCSDS_PACKET_DIRECTION_UNSPECIFIED</a></div><div class="ttdeci">@ CCSDS_PACKET_DIRECTION_UNSPECIFIED</div><div class="ttdef"><b>Definition</b> packet_direction.h:16</div></div>
+<div class="ttc" id="apacket__direction_8h_html_a4eff7fb088f96e8694ffae2602e2a4fb"><div class="ttname"><a href="packet__direction_8h.html#a4eff7fb088f96e8694ffae2602e2a4fb">ccsds_direction_for_packet_type</a></div><div class="ttdeci">CCSDSPACK_DIRECTION_INLINE uint8_t ccsds_direction_for_packet_type(const uint8_t packet_type)</div><div class="ttdoc">Map zero to TM and nonzero to TC; does not validate field width.</div><div class="ttdef"><b>Definition</b> packet_direction.h:35</div></div>
+<div class="ttc" id="apacket__direction_8h_html_a9c2a783e8ae30d6031e30f37a6ef61c1"><div class="ttname"><a href="packet__direction_8h.html#a9c2a783e8ae30d6031e30f37a6ef61c1">ccsds_packet_type_for_direction</a></div><div class="ttdeci">CCSDSPACK_DIRECTION_INLINE uint8_t ccsds_packet_type_for_direction(const uint8_t direction)</div><div class="ttdoc">Map TC to one and other values to zero; not a validity check.</div><div class="ttdef"><b>Definition</b> packet_direction.h:29</div></div>
 </div><!-- fragment --></div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li><li class="navelem"><a class="el" href="CCSDSPacketTypes_8h.html">CCSDSPacketTypes.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

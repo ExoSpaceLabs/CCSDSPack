@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -47,6 +51,23 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('CCSDSTime_8h.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -68,11 +89,6 @@ $(function() {
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
@@ -139,27 +155,35 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a7d330b98edceb2a95bd23475a70deb71" id="r_a7d330b98edceb2a95bd23475a70deb71"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a7d330b98edceb2a95bd23475a70deb71">ccsds::time::validate</a> (<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">configuration</a>)</td></tr>
-<tr class="memdesc:a7d330b98edceb2a95bd23475a70deb71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates the supported basic CUC layout.  <br /></td></tr>
-<tr class="separator:a7d330b98edceb2a95bd23475a70deb71"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a41fa7647a28435a835b06cf7f7db0980" id="r_a41fa7647a28435a835b06cf7f7db0980"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a41fa7647a28435a835b06cf7f7db0980">ccsds::time::encodedSize</a> (<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">configuration</a>)</td></tr>
+<tr class="memitem:a241433ad9078c397cac38a68e19a1d71" id="r_a241433ad9078c397cac38a68e19a1d71"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a3522bba00b0c3c0e30a280b07475f37c">ResultBool</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a241433ad9078c397cac38a68e19a1d71">ccsds::time::validate</a> (<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">configuration</a>)</td></tr>
+<tr class="memdesc:a241433ad9078c397cac38a68e19a1d71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates the supported basic CUC layout.  <br /></td></tr>
+<tr class="separator:a241433ad9078c397cac38a68e19a1d71"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41fa7647a28435a835b06cf7f7db0980" id="r_a41fa7647a28435a835b06cf7f7db0980"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a41fa7647a28435a835b06cf7f7db0980">ccsds::time::encodedSize</a> (<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">configuration</a>)</td></tr>
 <tr class="memdesc:a41fa7647a28435a835b06cf7f7db0980"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the encoded P-field plus T-field size.  <br /></td></tr>
 <tr class="separator:a41fa7647a28435a835b06cf7f7db0980"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a30f30138024fa02235795e091003d52e" id="r_a30f30138024fa02235795e091003d52e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a17515d0b199242d3cb0a40649865ea15">ResultBuffer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a30f30138024fa02235795e091003d52e">ccsds::time::serialize</a> (<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">const</a> <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &amp;value, <a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">configuration</a>)</td></tr>
-<tr class="memdesc:a30f30138024fa02235795e091003d52e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encodes a numeric CUC value in network byte order.  <br /></td></tr>
-<tr class="separator:a30f30138024fa02235795e091003d52e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3cce2a1b7a8e23395986491427d82560" id="r_a3cce2a1b7a8e23395986491427d82560"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1Result.html">Result</a>&lt; <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a3cce2a1b7a8e23395986491427d82560">ccsds::time::deserialize</a> (const std::vector&lt; std::uint8_t &gt; &amp;data, const <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;configuration)</td></tr>
-<tr class="memdesc:a3cce2a1b7a8e23395986491427d82560"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes one complete CUC value using the declared layout.  <br /></td></tr>
-<tr class="separator:a3cce2a1b7a8e23395986491427d82560"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa031c7ff28af10cf11b750517280fc6c" id="r_aa031c7ff28af10cf11b750517280fc6c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceccsds.html#a17515d0b199242d3cb0a40649865ea15">ResultBuffer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#aa031c7ff28af10cf11b750517280fc6c">ccsds::time::serialize</a> (<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &amp;value, <a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">configuration</a>)</td></tr>
+<tr class="memdesc:aa031c7ff28af10cf11b750517280fc6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encodes a numeric CUC value in network byte order.  <br /></td></tr>
+<tr class="separator:aa031c7ff28af10cf11b750517280fc6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab63aaabef68990e6a1a5d0b714aa781a" id="r_ab63aaabef68990e6a1a5d0b714aa781a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1Result.html">Result</a>&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#ab63aaabef68990e6a1a5d0b714aa781a">ccsds::time::serialize</a> (<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &amp;value, <a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">const</a> <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">configuration</a>, std::uint8_t *<a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">output</a>, std::size_t capacity)</td></tr>
+<tr class="memdesc:ab63aaabef68990e6a1a5d0b714aa781a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encodes basic numeric CUC directly into caller-owned storage.  <br /></td></tr>
+<tr class="separator:ab63aaabef68990e6a1a5d0b714aa781a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5394b0cfe3049dcc8237710525efc7c1" id="r_a5394b0cfe3049dcc8237710525efc7c1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1Result.html">Result</a>&lt; <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a5394b0cfe3049dcc8237710525efc7c1">ccsds::time::deserialize</a> (const std::uint8_t *data, std::size_t size, const <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;configuration)</td></tr>
+<tr class="memdesc:a5394b0cfe3049dcc8237710525efc7c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes CUC from borrowed bytes without allocating on success.  <br /></td></tr>
+<tr class="separator:a5394b0cfe3049dcc8237710525efc7c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3000ee6192a85c9d7ea48054a2649864" id="r_a3000ee6192a85c9d7ea48054a2649864"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classccsds_1_1Result.html">Result</a>&lt; <a class="el" href="structccsds_1_1time_1_1CucTime.html">CucTime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceccsds_1_1time.html#a3000ee6192a85c9d7ea48054a2649864">ccsds::time::deserialize</a> (const std::vector&lt; std::uint8_t &gt; &amp;data, const <a class="el" href="structccsds_1_1time_1_1CucConfiguration.html">CucConfiguration</a> &amp;configuration)</td></tr>
+<tr class="memdesc:a3000ee6192a85c9d7ea48054a2649864"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes one complete CUC value using the declared layout.  <br /></td></tr>
+<tr class="separator:a3000ee6192a85c9d7ea48054a2649864"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Defines numeric CCSDS Unsegmented Time Code support. </p>
-
-<p class="definition">Definition in file <a class="el" href="CCSDSTime_8h_source.html">CCSDSTime.h</a>.</p>
 </div></div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="dir_bfccd401955b95cf8c75461437045ac0.html">inc</a></li><li class="navelem"><a class="el" href="CCSDSTime_8h.html">CCSDSTime.h</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>

@@ -1,7 +1,0 @@
-<map id="ccsds::time::encodedSize" name="ccsds::time::encodedSize">
-<area shape="rect" id="Node000001" title="Returns the encoded P&#45;field plus T&#45;field size." alt="" coords="287,45,473,70"/>
-<area shape="rect" id="Node000002" href="$classccsds_1_1pus_1_1TmSecondaryHeader.html#a98a091100a5c8cb5c3e9b26c621fbb16" title=" " alt="" coords="5,5,239,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="273,47,239,42,239,37,273,41"/>
-<area shape="rect" id="Node000003" href="$classccsds_1_1pus_1_1TmSecondaryHeader.html#a435227546d2489840d0b02d894af6192" title=" " alt="" coords="5,69,239,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="273,73,239,77,239,72,273,68"/>
-</map>

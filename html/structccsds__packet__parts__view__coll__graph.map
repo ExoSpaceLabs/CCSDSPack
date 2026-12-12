@@ -1,0 +1,7 @@
+<map id="ccsds_packet_parts_view" name="ccsds_packet_parts_view">
+<area shape="rect" id="Node000001" title="Non&#45;owning validated split&#45;header/body packet view." alt="" coords="85,137,272,163"/>
+<area shape="rect" id="Node000002" href="$structccsds__primary__header.html" title="Plain C representation of the six&#45;octet CCSDS Space Packet primary header." alt="" coords="5,5,173,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,43,112,77,133,112,160,135,157,139,129,115,107,79,94,45"/>
+<area shape="rect" id="Node000003" href="$structccsds__buffer__view.html" title="Non&#45;owning immutable byte view." alt="" coords="197,5,339,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="268,45,259,80,241,115,226,129,209,139,206,135,223,125,237,112,254,78,263,44"/>
+</map>

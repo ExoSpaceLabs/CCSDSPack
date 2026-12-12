@@ -1,19 +1,5 @@
 <map id="inc/CCSDSUtils.h" name="inc/CCSDSUtils.h">
-<area shape="rect" id="Node000001" title="Declares CRC, diagnostic formatting, and binary file helper functions." alt="" coords="569,5,700,31"/>
-<area shape="rect" id="Node000002" href="$CCSDSPack_8h.html" title="Convenience umbrella header for the public C++17 CCSDSPack API." alt="" coords="204,79,335,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="563,36,329,81,328,76,562,31"/>
-<area shape="rect" id="Node000006" href="$CCSDSManager_8cpp.html" title=" " alt="" coords="359,79,531,104"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="592,38,477,81,475,76,591,33"/>
-<area shape="rect" id="Node000007" href="$CCSDSPacket_8cpp.html" title=" " alt="" coords="555,79,714,104"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="637,44,637,79,632,79,632,44"/>
-<area shape="rect" id="Node000008" href="$CCSDSUtils_8cpp.html" title=" " alt="" coords="739,79,885,104"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="677,33,784,76,782,81,675,38"/>
-<area shape="rect" id="Node000009" href="$CCSDSValidator_8cpp.html" title=" " alt="" coords="909,79,1083,104"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="706,31,938,76,937,81,705,36"/>
-<area shape="rect" id="Node000003" href="$exec__decoder_8cpp.html" title="Command&#45;line decoder for CCSDS Space Packet streams." alt="" coords="5,152,165,177"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="228,111,116,154,114,149,226,106"/>
-<area shape="rect" id="Node000004" href="$exec__encoder_8cpp.html" title="Command&#45;line encoder for CCSDS Space Packet streams." alt="" coords="189,152,349,177"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="272,118,272,152,267,152,267,118"/>
-<area shape="rect" id="Node000005" href="$exec__validator_8cpp.html" title="Command&#45;line validator for CCSDS Space Packet streams." alt="" coords="374,152,541,177"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="313,106,428,149,426,154,311,111"/>
+<area shape="rect" id="Node000001" title="Declares CRC, diagnostic formatting, and binary file helper functions." alt="" coords="5,5,136,31"/>
+<area shape="rect" id="Node000002" href="$CCSDSPack_8h.html" title="Convenience umbrella header for the public C++17 CCSDSPack API." alt="" coords="5,79,136,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,44,73,79,68,79,68,44"/>
 </map>

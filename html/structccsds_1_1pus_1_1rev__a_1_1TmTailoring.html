@@ -9,6 +9,10 @@
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="resize.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
@@ -21,9 +25,9 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.1.0</span>
+   <div id="projectname">CCSDSPack<span id="projectnumber">&#160;2.2.0</span>
    </div>
-   <div id="projectbrief">C11 CCSDS Space Packet protocol core with compatible C++17 Packet and Manager APIs</div>
+   <div id="projectbrief">C11 Space Packet protocol core and C++17 ownership API</div>
   </td>
  </tr>
  </tbody>
@@ -47,6 +51,23 @@ $(function() {
 /* @license-end */
 </script>
 <div id="main-nav"></div>
+</div><!-- top -->
+<div id="side-nav" class="ui-resizable side-nav-resizable">
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+/* @license magnet:?xt=urn:btih:d3d9a9a6595521f9666a5e94cc830dab83b65699&amp;dn=expat.txt MIT */
+$(document).ready(function(){initNavTree('structccsds_1_1pus_1_1rev__a_1_1TmTailoring.html',''); initResizable(); });
+/* @license-end */
+</script>
+<div id="doc-content">
 <!-- window showing the filter options -->
 <div id="MSearchSelectWindow"
      onmouseover="return searchBox.OnSearchSelectShow()"
@@ -68,11 +89,6 @@ $(function() {
 </div>
 </div>
 
-<div id="nav-path" class="navpath">
-  <ul>
-<li class="navelem"><a class="el" href="namespaceccsds.html">ccsds</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus.html">pus</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus_1_1rev__a.html">rev_a</a></li><li class="navelem"><a class="el" href="structccsds_1_1pus_1_1rev__a_1_1TmTailoring.html">TmTailoring</a></li>  </ul>
-</div>
-</div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#pub-attribs">Public Attributes</a> &#124;
@@ -89,7 +105,7 @@ $(function() {
 Collaboration diagram for ccsds::pus::rev_a::TmTailoring:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="structccsds_1_1pus_1_1rev__a_1_1TmTailoring__coll__graph.svg" width="226" height="139"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -106,8 +122,6 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Optional ECSS-E-70-41A telemetry layout tailoring. </p>
-
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00043">43</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
 <a id="a585c1486afb0941ecb7d65998a654f41" name="a585c1486afb0941ecb7d65998a654f41"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a585c1486afb0941ecb7d65998a654f41">&#9670;&#160;</a></span>cuc</h2>
@@ -121,9 +135,6 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00047">47</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   47</span>{};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="ab252a1fa769b14ef316896a950342c8a" name="ab252a1fa769b14ef316896a950342c8a"></a>
@@ -138,9 +149,6 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00044">44</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   44</span>{0};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a4182699607c623889ed7f2128699cf92" name="a4182699607c623889ed7f2128699cf92"></a>
@@ -155,9 +163,6 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00045">45</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   45</span>{<span class="keyword">false</span>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a7aaadf8d9b68faa57f763202f2a31ca8" name="a7aaadf8d9b68faa57f763202f2a31ca8"></a>
@@ -172,9 +177,6 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00048">48</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   48</span>{0};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <a id="a74b5db5c8152cf0f8932b54162bf90cf" name="a74b5db5c8152cf0f8932b54162bf90cf"></a>
@@ -189,18 +191,19 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="PusTailoring_8h_source.html#l00046">46</a> of file <a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   46</span>{<span class="keyword">false</span>};</div>
-</div><!-- fragment -->
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>inc/<a class="el" href="PusTailoring_8h_source.html">PusTailoring.h</a></li>
 </ul>
 </div><!-- contents -->
+</div><!-- doc-content -->
 <!-- start footer part -->
-<hr class="footer"/><address class="footer"><small>
-Generated by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8
-</small></address>
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="navelem"><a class="el" href="namespaceccsds.html">ccsds</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus.html">pus</a></li><li class="navelem"><a class="el" href="namespaceccsds_1_1pus_1_1rev__a.html">rev_a</a></li><li class="navelem"><a class="el" href="structccsds_1_1pus_1_1rev__a_1_1TmTailoring.html">TmTailoring</a></li>
+    <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.8 </li>
+  </ul>
+</div>
 </body>
 </html>
