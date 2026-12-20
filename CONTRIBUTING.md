@@ -62,6 +62,8 @@ Do not merge unqualified changes into `main` merely because hosted CI is green. 
 
 ## Documentation maintenance
 
+Preserve hand-authored diagrams and their editable sources. Correct outdated labels or qualify illustrative content in place; do not remove or replace these assets without explicit maintainer approval. Keep the rendered asset and editable source together.
+
 Maintain user-facing contracts in the relevant [guide](docs/README.md); preserve completed source-specific campaigns in the [archive](docs/archive/README.md). Mark complete runnable Markdown programs with a `docs-check` marker. Application-dependent snippets identify their prerequisites. The documentation workflow checks local links and heading fragments, compiles and runs marked examples against the installed package, and generates the public API reference using `VERSION`.
 
 ```bash

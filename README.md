@@ -35,6 +35,10 @@ The protocol core is the wire-format authority. The C++ layer manages object own
 
 ## Space Packet model
 
+![CCSDSPack Space Packet layout](docs/imgs/ccsdsPacket.drawio.png)
+
+*Original packet illustration ([editable draw.io source](docs/imgs/ccsdsPacket.drawio)); field widths are indicated by their labels, not by scale. The illustrated spare is optional mission-specific content, not a separately defined CCSDS field. The CRC16 trailer, when selected, lies inside the Packet Data Field. The 14-bit sequence-count field may instead represent a TC Packet Name.*
+
 | Primary header (6 octets) | Packet Data Field (1–65,536 octets) |
 | --- | --- |
 | Packet Identification (16 bits), Sequence Control (16 bits), Packet Data Length (16 bits) | Optional secondary header, user data, optional library-selected CRC16 trailer |
